@@ -909,7 +909,7 @@ function checkNames(){
 form.addEventListener("input", checkNames);
 box.addEventListener("change", sync);
 sync();
-if (location.hash === "#my") setLang("my");
+if (location.hash === "#my" || location.hash === "#my-invite" || location.hash === "#my-letter") setLang("my");   // #my-letter：緬文＋信封（給長輩）   // #my-invite：緬文＋不播開場（給長輩）
 function allergyOf(f, i){
   var a = f.get("p" + i + "_allergy");
   if (!a || a === "無") return "";
@@ -1009,6 +1009,9 @@ var PHOTOS = ["photo01b.jpg","photo02.jpg","photo03.jpg","photo04b.jpg","photo05
   document.getElementById('moreIntro').addEventListener('click',function(e){ e.preventDefault(); pick(); });
   var h=location.hash.replace('#','');
   if(!h || h==='my') show();
+  else if(h==='letter' || h==='my-letter'){   // 給長輩的網址：不播開場，從信封打開開始（點一下可跳過）；#invite（LINE 用）不播信封
+    envelope(); env.addEventListener('click',function(){ if(!env.hidden) envDone(); },{once:true});
+  }
 })();
 
 // 側邊選單
