@@ -435,6 +435,7 @@ footer{margin-top:-18px}
 <div id="attendFields" hidden style="display:none;gap:14px">
 <label>大人 (含本人)<select name="n" id="nSel"><option value="">請選擇</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option><option value="4">4 位</option><option value="5">5 位</option><option value="6">6 位</option></select></label>
 <label>小孩<select name="kn" id="kSel"><option value="0">沒有</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option><option value="4">4 位</option></select></label>
+<p class="fhint" id="totalHint" hidden style="margin:-6px 0 0;font-size:15px;color:var(--accent);font-weight:600"></p>
 <div id="persons" style="display:grid;gap:14px"></div>
 <div id="kidsBox" style="display:grid;gap:14px"></div>
 <label>行動協助<select name="access"><option value="不需要">不需要</option><option value="需要輪椅位置">需要輪椅位置</option><option value="行動較不便，需要協助">行動較不便，需要協助</option></select><span class="fhint">讓我們事先知道，當天好幫您安排</span></label>
@@ -730,7 +731,7 @@ var MY = {
 "姓名": "အမည် (တရုတ် သို့မဟုတ် အင်္ဂလိပ်လို ရေးပါ)",
 "例如：配偶或家人的名字": "အိမ်ထောင်ဖက် သို့မဟုတ် ကလေး၏ အမည်",
 "餐點": "အစားအစာ",
-"餐點與過敏同第 1 位": "အစားအစာနှင့် မတည့်မှုသည် ပထမလူနှင့် အတူတူ",
+"餐點與過敏同本人": "အစားအစာနှင့် မတည့်မှုသည် ကိုယ်တိုင်နှင့် အတူတူ",
 "葷食": "အသားစား",
 "蛋奶素": "သက်သတ်လွတ် (ကြက်ဥ၊ နို့ စားသည်)",
 "全素": "သက်သတ်လွတ် (လုံးဝ)",
@@ -813,7 +814,7 @@ function personCard(i){
   var db = el("div", {"class": "dietBox"});
   if (i > 0) {
     var ls = el("label", {"class": "same"}); var cb = el("input", {type: "checkbox", name: "p" + i + "_same", value: "1"}); cb.checked = true;
-    ls.appendChild(cb); ls.appendChild(document.createTextNode("餐點與過敏同第 1 位")); fs.appendChild(ls);
+    ls.appendChild(cb); ls.appendChild(document.createTextNode("餐點與過敏同本人")); fs.appendChild(ls);
     db.hidden = true;
     cb.addEventListener("change", function(){ db.hidden = cb.checked; });
   }
@@ -848,8 +849,10 @@ var kSel = document.getElementById("kSel"), kbox = document.getElementById("kids
 function labelSelf(){
   var c = box.querySelector('[data-i="0"] legend');
   var my = LANG === "my";
-  if (c) c.textContent = (my ? "ပထမ - ကိုယ်တိုင်" : "第 1 位：本人") + (nameIn.value ? (my ? " (" + nameIn.value + ")" : "(" + nameIn.value + ")") : "");
-  for (var i = 1; i < 6; i++) { var g = box.querySelector('[data-i="' + i + '"] legend'); if (g) g.textContent = my ? "(" + MYNUM(i + 1) + ") ဦးမြောက်" : "第 " + (i + 1) + " 位"; }
+  if (c) c.textContent = (my ? "လူကြီး (၁) - ကိုယ်တိုင်" : "大人 1：本人") + (nameIn.value ? (my ? " (" + nameIn.value + ")" : "(" + nameIn.value + ")") : "");
+  for (var i = 1; i < 6; i++) { var g = box.querySelector('[data-i="' + i + '"] legend'); if (g) g.textContent = my ? "လူကြီး (" + MYNUM(i + 1) + ")" : "大人 " + (i + 1); }
+  var th = document.getElementById("totalHint"), na = parseInt(nSel.value, 10) || 0, nk = parseInt(kSel.value, 10) || 0;
+  if (th) { th.hidden = !(na && nk); th.textContent = my ? "စုစုပေါင်း " + MYNUM(na + nk) + " ဦး (လူကြီး " + MYNUM(na) + "・ကလေး " + MYNUM(nk) + ")" : "共 " + (na + nk) + " 位（大人 " + na + "、小孩 " + nk + "）"; }
   for (var j = 0; j < 4; j++) { var h = kbox.querySelector('[data-k="' + j + '"] legend'); if (h) h.textContent = my ? "ကလေး (" + MYNUM(j + 1) + ")" : "小孩 " + (j + 1); }
 }
 function sync(){
