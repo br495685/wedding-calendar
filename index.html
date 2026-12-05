@@ -285,6 +285,21 @@ footer{margin-top:-18px}
 .albNav svg{width:18px;height:18px;fill:none;stroke:#A9484E;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .albNav.next svg{transform:scaleX(-1)}
 .albNav[disabled]{opacity:.3;pointer-events:none}
+
+.opt{font-size:.85em;color:var(--soft);font-weight:400}
+html.my .opt{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 4px;align-items:center}
+.chipsT{width:100%;font-size:14px;color:var(--soft)}
+.chip{border:1px solid #E3C1C8;background:#fff;color:var(--accent);border-radius:999px;padding:7px 14px;font-size:15px;font-family:inherit;cursor:pointer}
+.chip:active{background:#F8E9E6}
+html.my .chip.zh,html:not(.my) .chip.en{display:none}
+#sendOverlay{position:fixed;inset:0;z-index:200;background:rgba(255,250,250,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px}
+#sendOverlay[hidden]{display:none}
+#sendOverlay .spin{width:54px;height:54px;border-radius:50%;border:5px solid #F1D7DC;border-top-color:#A9484E;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#sendOverlay b{font-size:22px;color:var(--accent);letter-spacing:.06em}
+#sendOverlay p{margin:0;font-size:17px;line-height:1.8;color:var(--ink)}
+#sentToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:150;background:#fff;border:1px solid #E3C1C8;border-radius:16px;padding:12px 18px;box-shadow:0 6px 20px rgba(120,40,50,.18);color:var(--accent);font-size:15px;text-align:center;max-width:86vw}
 </style>
 <link rel="preload" as="image" href="seal.webp">
 </head>
@@ -299,6 +314,8 @@ footer{margin-top:-18px}
 <button type="button" class="btn" id="pkAll">▶ 三個輪流看</button>
 <button type="button" class="btn ghost" id="pkBack">回到喜帖</button>
 </div></div>
+<div id="sendOverlay" hidden role="alert"><div class="spin"></div><b>正在送出您的回覆…</b><p>大約需要幾秒鐘<br>請先不要關閉畫面喔 🙏</p></div>
+<div id="sentToast" hidden></div>
 <div id="scrollCue" aria-hidden="true"><div class="hd"><div class="dot"></div><svg viewBox="0 0 48 48"><path d="M17 26V9.5a3.5 3.5 0 0 1 7 0V22l1-.2V18a3.3 3.3 0 0 1 6.6 0v4.2l1 .1v-2.3a3.2 3.2 0 0 1 6.4 0V31c0 7-4.6 12-11.5 12h-3.2c-3.6 0-6.4-1.5-8.6-4.6L9 31.5c-1.3-1.9-.8-4.2 1-5.3 1.7-1 3.8-.6 5 1z" fill="#fff" stroke="#A9484E" stroke-width="2" stroke-linejoin="round"/></svg></div></div>
 <div id="intro" hidden><iframe id="introF" title="開場動畫"></iframe><button type="button" id="introSkip">略過 ›</button></div>
 <button id="menuBtn" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="drawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="mlbl">選單</span></button>
@@ -449,7 +466,8 @@ footer{margin-top:-18px}
 </div>
 <label>電子喜帖 (Email)<select name="emailOpt" id="emailSel" required><option value="">請選擇</option><option value="不需要">不需要</option><option value="需要">需要，寄到我的 Email</option></select></label>
 <label id="emailWrap" hidden>Email<input name="email" id="emailIn" type="email" inputmode="email" autocomplete="email" placeholder="例如：name@gmail.com"></label>
-<label>祝福留言<textarea name="msg" placeholder="想對新人說的話…"></textarea></label>
+<label><span>祝福留言 <span class="opt">(可不填)</span></span><textarea name="msg" placeholder="想對新人說的話…"></textarea></label>
+<div class="chips"><span class="chipsT">不知道寫什麼？點一下就好：</span><button type="button" class="chip zh">恭喜恭喜！🎉</button><button type="button" class="chip zh">新婚快樂 ♡</button><button type="button" class="chip zh">百年好合、永浴愛河</button><button type="button" class="chip zh">3/13 見！</button><button type="button" class="chip en">Congratulations! 🎉</button><button type="button" class="chip en">Happy wedding ♡</button><button type="button" class="chip en">See you on 3/13!</button></div>
 <div class="ferr" id="formErr" role="alert" hidden></div>
 <button class="btn" type="submit" id="submitBtn">送出回覆 ›</button>
 <a class="btn" id="sendLink" href="#" target="_blank" rel="noopener" hidden>送出回覆 ›</a>
@@ -647,6 +665,11 @@ var MY = {
 "開車・停車位置": "ကိုယ်ပိုင်ကား ・ ကားရပ်နေရာ",
 "加入婚禮 LINE": "မင်္ဂလာပွဲ LINE တွင် ပါဝင်ရန်",
 "交通・流程・桌位・上傳照片": "လမ်းညွှန်・အစီအစဉ်・စားပွဲ・ဓာတ်ပုံတင်ရန်",
+"(可不填)": "(မဖြည့်လည်း ရပါသည်)",
+"不知道寫什麼？點一下就好：": "ဘာရေးရမလဲ မသိရင် တစ်ခုကို နှိပ်ရုံပါပဲ -",
+"正在送出您的回覆…": "သင့်အကြောင်းပြန်စာကို ပို့နေပါသည်…",
+"大約需要幾秒鐘": "စက္ကန့်အနည်းငယ် ကြာပါမည်",
+"請先不要關閉畫面喔 🙏": "စာမျက်နှာကို မပိတ်ပါနှင့်ဦး 🙏",
 "停車折抵": "ကားရပ်ခ လျှော့ပေးချက်",
 "：桌上備有 QR Code，掃描折抵 5 小時": " – စားပွဲပေါ်ရှိ QR Code ကို စကင်ဖတ်ပါက ၅ နာရီ အခမဲ့",
 "超過 5 小時請洽現場穿西裝的酒店人員": "၅ နာရီထက် ကျော်လွန်ပါက ကုတ်အင်္ကျီဝတ် ဟိုတယ်ဝန်ထမ်းများထံ ဆက်သွယ်ပါ",
@@ -1182,18 +1205,40 @@ sendLink.addEventListener("click", function(e){
   if (!window.fetch) { setTimeout(function(){ showResult(true); }, 50); return; }   // 很舊的手機：照舊開新分頁送出
   e.preventDefault();
   if (sending) return; sending = true;
-  var url = sendLink.href;
+  var url = sendLink.href; window.__sendUrl = url; savePending(url);
   document.getElementById("thxBox").hidden = true; document.getElementById("sendFail").hidden = true;
-  showResult(true);
+  showResult(true); document.getElementById("sendOverlay").hidden = false;
   var done = false, timer = setTimeout(fail, 25000);
-  function fail(){ if (done) return; done = true; sending = false;
+  function fail(){ if (done) return; done = true; sending = false; document.getElementById("sendOverlay").hidden = true;
     document.getElementById("sentMsg").hidden = true;
     var r = document.getElementById("sendRetry"); r.href = url; document.getElementById("sendFail").hidden = false; }
   fetch(url + "&fmt=json", { credentials: "omit", redirect: "follow" })
     .then(function(x){ return x.json(); })
-    .then(function(r){ if (done) return; if (!r || !r.ok) return fail(); done = true; clearTimeout(timer); sending = false; showThanks(r); })
+    .then(function(r){ if (done) return; if (!r || !r.ok) return fail(); done = true; clearTimeout(timer); sending = false; clearPending(); document.getElementById("sendOverlay").hidden = true; showThanks(r); })
     .catch(fail);
 });
+
+// 祝福留言快速選：點了就填進去（再點別的會接在後面）
+document.querySelectorAll(".chips .chip").forEach(function(b){ b.addEventListener("click", function(){
+  var t = form.querySelector('textarea[name="msg"]'), v = b.textContent;
+  t.value = t.value.trim() ? (t.value.trim().indexOf(v) >= 0 ? t.value : t.value.trim() + " " + v) : v;
+  t.dispatchEvent(new Event("input", {bubbles: true}));
+}); });
+// 送出保險：送出中如果關掉畫面，用 sendBeacon 補送；也記在手機裡，下次打開自動補送（同一份不會重複登記）
+var PEND = "rsvpPending";
+function savePending(u){ try{ localStorage.setItem(PEND, JSON.stringify({u: u, t: Date.now()})); }catch(e){} }
+function clearPending(){ try{ localStorage.removeItem(PEND); }catch(e){} }
+function beaconIfSending(){ if (sending && window.__sendUrl && navigator.sendBeacon) { try{ navigator.sendBeacon(window.__sendUrl); }catch(e){} } }
+addEventListener("pagehide", beaconIfSending);
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") beaconIfSending(); });
+(function(){ var p = null; try{ p = JSON.parse(localStorage.getItem(PEND) || "null"); }catch(e){}
+  if (!p || !p.u || Date.now() - p.t > 30 * 864e5 || !window.fetch) return;
+  fetch(p.u + "&fmt=json", { credentials: "omit", redirect: "follow" }).then(function(x){ return x.json(); }).then(function(r){
+    if (!r || !r.ok) return; clearPending();
+    var to = document.getElementById("sentToast"); to.textContent = LANG === "my" ? "ယခင်က အကြောင်းပြန်စာကို ပို့ပြီးပါပြီ ♡" : "您上次的回覆已幫您送出成功 ♡"; to.hidden = false;
+    setTimeout(function(){ to.hidden = true; }, 6000);
+  }).catch(function(){});
+})();
 document.getElementById("copyBtn").addEventListener("click", function(){
   var note = document.getElementById("copyNote");
   try {
