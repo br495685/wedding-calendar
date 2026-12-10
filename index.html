@@ -181,7 +181,6 @@ html.introOn,html.introOn body{overflow:hidden}
 #env .eseal{position:absolute;left:50%;top:57%;z-index:5;width:31%;aspect-ratio:1;background:url(seal.webp) center/contain no-repeat;filter:drop-shadow(0 3px 5px rgba(90,20,30,.35));transform:translate(-50%,-50%);transition:transform .45s cubic-bezier(.5,-0.5,.5,1),opacity .4s}
 #env.unseal .eseal{transform:translate(-50%,-90%) scale(.6) rotate(-18deg);opacity:0}
 
-#drawer a.more{border-bottom:0;margin-top:10px;color:var(--accent)}
 #drawerBg{position:fixed;inset:0;z-index:21;background:rgba(90,53,48,.25)}
 #drawer{position:fixed;top:0;right:0;bottom:0;z-index:22;width:min(78vw,300px);background:#FFFBFA;box-shadow:-8px 0 30px rgba(90,53,48,.15);padding:80px 28px 28px;display:flex;flex-direction:column;gap:6px}
 #drawer a{display:flex;flex-direction:column;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:19px;letter-spacing:.06em}
@@ -333,7 +332,7 @@ html.my .chip.zh,html:not(.my) .chip.en{display:none}
 <a href="#album">婚紗照<small>Our Moments</small></a>
 <a href="#rsvp">回覆出席<small>12/31 前</small></a>
 <a href="https://line.me/R/ti/p/@144mwyvr" target="_blank" rel="noopener" class="lineLink"><span><i class="lg">LINE</i>加入婚禮 LINE</span><small>交通・流程・桌位・上傳照片</small></a>
-<a href="#" class="more" id="moreIntro">♡ 看其他開場</a>
+<a href="#" class="more" id="moreIntro">看其他開場<small>共 3 種，每種都不一樣</small></a>
 </div>
 <div class="wrap">
 <div id="focusBar"><button type="button" id="focusBack">‹ 回到完整喜帖</button></div>
@@ -595,6 +594,8 @@ var MY = {
 "一樓精品區設有指引牌，商場其他電梯無法到達 8F": "ပထမထပ် ဇိမ်ခံဆိုင်များဧရိယာတွင် ညွှန်ပြဆိုင်းဘုတ် ရှိပါသည်၊ ဈေးဝယ်စင်တာရှိ အခြား ဓာတ်လှေကားများ 8F သို့ မရောက်ပါ",
 "停車優惠": "ကားရပ်ခ လျှော့စျေး",
 "♡ 看其他開場": "♡ အခြား အဖွင့်ကို ကြည့်ရန်",
+"看其他開場": "အခြား အဖွင့်ကို ကြည့်ရန်",
+"共 3 種，每種都不一樣": "စုစုပေါင်း ၃ မျိုး၊ တစ်မျိုးစီ မတူပါ",
 "略過 ›": "ကျော်ရန် ›",
 "搭捷運、計程車或開車都看這張": "MRT၊ တက္ကစီ သို့မဟုတ် ကိုယ်ပိုင်ကား – အားလုံး ဤမြေပုံကို ကြည့်ပါ",
 "計程車／開車": "တက္ကစီ / ကိုယ်ပိုင်ကား",
@@ -1006,7 +1007,7 @@ var PHOTOS = ["photo01b.jpg","photo02.jpg","photo03.jpg","photo04b.jpg","photo05
   function show(k){
     var first=!load();  // 第一次打開：不給略過，一定看完開場 (避免長輩一進來就誤按)
     if(k){ var st=load()||{}; st.i=ORDER.indexOf(k); save(st); } else k=next();
-    seen[k]=1; fr.src='intro/'+k+'/index.html?v=44'+(LANG==='my'?'&l=my':''); box.classList.remove('out'); box.hidden=false; document.documentElement.classList.add('introOn');
+    seen[k]=1; fr.src='intro/'+k+'/index.html?v=45'+(LANG==='my'?'&l=my':''); box.classList.remove('out'); box.hidden=false; document.documentElement.classList.add('introOn');
     clearTimeout(skipT); skip.classList.remove('on');
     if(!first) skipT=setTimeout(function(){ skip.classList.add('on'); },5000);  // 看過的人 5 秒後才出現略過
   }

@@ -46,7 +46,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 .ends .go{animation:hlPop 3s ease-out 1s infinite,hlGlow 3s ease-in-out 1s infinite}
 @keyframes hlPop{0%,30%,100%{transform:scale(1)}8%{transform:scale(1.08) translateY(-1px)}16%{transform:scale(.98)}23%{transform:scale(1.02)}}
 @keyframes hlGlow{0%,100%{box-shadow:0 6px 16px rgba(169,72,78,.3)}50%{box-shadow:0 0 0 5px rgba(212,168,92,.5),0 4px 18px rgba(192,138,74,.55)}}
-.ends .nx{background:transparent;color:#A9484E;padding:6px 20px;font-size:14px;min-width:0;text-decoration:underline;text-underline-offset:4px;opacity:.85}
+.ends .nx{background:#fff;color:#A9484E;padding:9px 24px;font-size:15px;min-width:200px;box-shadow:inset 0 0 0 1.5px #D9959B,0 2px 8px rgba(169,72,78,.1);letter-spacing:.08em}
+.ends .nx small{display:block;font-size:12px;color:#C9727A;letter-spacing:.04em;margin-top:2px}
 .sw{font-size:15px;color:var(--accent);letter-spacing:.1em;margin:2px 0 12px;font-weight:700}
 .idle{position:relative;z-index:2;font-size:13px;color:#8C6A5E;letter-spacing:.12em;opacity:0;transition:opacity .6s;height:18px;text-align:center}
 .idle.on{opacity:1}.done .idle{opacity:0!important}
@@ -61,7 +62,7 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 </div>
 <div class="low"><p class="cta" id="cta">幫我們換回來 ♡</p>
 <div class="after" id="after">
-  <div class="sw" id="swt">新娘不服氣？滑回去換她娶 ↻</div><div class="ends"><button class="go" data-go="top">看喜帖 ↓</button><button class="nx" data-go="next">看其他開場 ↻</button></div>
+  <div class="sw" id="swt">新娘不服氣？滑回去換她娶 ↻</div><div class="ends"><button class="go" data-go="top">看喜帖 ↓</button><button class="nx" data-go="next">還有其他開場 ↻<small>共 3 種，每種都不一樣</small></button></div>
 </div>
 </div>
 <div class="idle" id="idle">用手指滑一下，或點一下也可以喔</div>
@@ -124,5 +125,5 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 })();
 </script>
 <script>window.HAND={target:'#scene',y:.5,tap:function(){return (window.SW_N||0)>=3?document.querySelector('.ends .go'):null;},path:function(){return window.SW_ST?[.72,.50,.26,.50]:[.26,.50,.72,.50];}};</script><script src="../hand.js?v=9"></script>
-<script src="../i18n.js?v=2"></script>
+<script src="../i18n.js?v=3"></script>
 </body></html>
