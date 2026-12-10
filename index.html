@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// 2027/1/1 起 (或網址加 ?late=1 預覽)：紙本喜帖 QR (#rsvp) 改成直接看喜帖、不跳到表單
+// 回覆期限：1/1–1/31 寫 1/31；2/1 起 (紙本喜帖寄出後) 寫 2/28 (或網址加 ?late=2 預覽)
+window.LATE = Date.now() >= Date.parse("2027-01-01T00:00:00+08:00") || /[?&]late=[12]/.test(location.search);
+window.DUE = (Date.now() >= Date.parse("2027-02-01T00:00:00+08:00") || /[?&]late=2/.test(location.search)) ? "2/28" : "1/31";
+if (LATE && location.hash === "#rsvp") history.replaceState(null, "", location.pathname + location.search + "#invite");
+</script>
 <title>Chun-Hao &amp; Liang-Jou · 婚禮邀請</title>
 <meta name="description" content="2027.3.13(六) 午宴｜台北文華東方酒店 8F 文華閣｜誠摯邀請您蒞臨，敬請於 12/31 前回覆 ♡">
 <meta property="og:type" content="website">
@@ -442,7 +449,15 @@ html.my .chip.zh,html:not(.my) .chip.en{display:none}
 
 <section id="rsvp">
 <h2>Kindly Reply</h2><p class="sub">回覆出席</p>
-<p class="invite" style="margin:0 0 20px">期待與您分享這個幸福時刻<br>敬請於 12/31 前回覆</p>
+<p class="invite" id="rsvpInvite" style="margin:0 0 20px">期待與您分享這個幸福時刻<br>敬請於 12/31 前回覆</p>
+<p class="invite" id="doneNote" hidden style="margin:-6px 0 20px;color:var(--accent)">已經回覆過的親友不用再填<br>期待 3/13 見到您 ♡</p>
+<script>
+if (window.LATE) {
+  document.querySelectorAll('#drawer a[href="#rsvp"] small, nav .dl').forEach(function(e){ e.textContent = DUE + " 前"; });
+  document.getElementById("rsvpInvite").innerHTML = "期待與您分享這個幸福時刻<br>敬請於 " + DUE + " 前回覆";
+  document.getElementById("doneNote").hidden = false;
+}
+</script>
 <div class="card" style="max-width:400px;margin:0 auto 18px;text-align:center;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:16px;line-height:1.8;color:var(--ink)">同住家人填<b style="color:var(--accent)">一份</b>即可<br>其他親友請<b style="color:var(--accent)">各自填寫</b> ♡</div>
 <form class="rsvp" id="rsvpForm">
 <label>賓客姓名<input name="name" required placeholder="請填寫姓名" autocomplete="name"></label>
@@ -710,6 +725,12 @@ var MY = {
 "期待與您分享這個幸福時刻": "ဤပျော်ရွှင်ဖွယ်အချိန်ကို အတူတကွ မျှဝေရန် မျှော်လင့်ပါသည်",
 "12/31 前": "12/31 မတိုင်မီ",
 "敬請於 12/31 前回覆": "12/31 မတိုင်မီ အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်",
+"1/31 前": "1/31 မတိုင်မီ",
+"敬請於 1/31 前回覆": "1/31 မတိုင်မီ အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်",
+"2/28 前": "2/28 မတိုင်မီ",
+"敬請於 2/28 前回覆": "2/28 မတိုင်မီ အကြောင်းပြန်ပေးပါရန် မေတ္တာရပ်ခံအပ်ပါသည်",
+"已經回覆過的親友不用再填": "အကြောင်းပြန်ပြီးသူများ ထပ်ဖြည့်ရန် မလိုပါ",
+"期待 3/13 見到您 ♡": "3/13 တွင် တွေ့ဆုံရန် မျှော်လင့်ပါသည် ♡",
 "同住家人填": "အတူနေမိသားစုအတွက် ",
 "一份": "တစ်စောင်",
 "即可": "သာ ဖြည့်ရန်",
