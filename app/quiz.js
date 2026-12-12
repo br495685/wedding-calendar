@@ -128,8 +128,9 @@
         '<p class="qmark">' + (ok ? "⭕" : none ? "⏰" : "❌") + "</p>" +
         '<p class="qbig">' + (ok ? T("答對了！") : none ? T("這題沒有作答") : T("可惜～答錯了")) + "</p>" +
         (ok ? '<p class="qpts">+' + fmt(me[2]) + " " + T("分") + "</p>" : "") +
-        '<p class="qsub">' + T("答案是") + "</p><div class=\"qpick\">" + optBtn(qd, st.ans, " on") + "</div>" + rankLine +
-        '<p class="qsub">' + T("請看大螢幕 👀") + "</p></div>";
+        revCard(qd) +
+        '<p class="qsub">' + T("答案是") + "</p><div class=\"qpick" + (qd.img ? " sm" : "") + "\">" + optBtn(qd, st.ans, " on") + "</div>" + rankLine +
+        (revCard(qd) ? "" : '<p class="qsub">' + T("請看大螢幕 👀") + "</p>") + "</div>";
       return;
     }
     var top = (st.top || []).slice(0, 5).map(function (t) {
@@ -138,6 +139,14 @@
     box.innerHTML = '<div class="qcard qboard"><p class="qbig">' + (st.ph === "end" ? T("最終排名") : T("排行榜")) + "</p>" + rankLine +
       '<ol class="qtop">' + top + "</ol>" +
       '<p class="qsub">' + (st.ph === "end" ? T("謝謝大家一起玩 ♡") : T("下一題馬上來")) + "</p></div>";
+  }
+
+  // 公布答案時，手機也放大螢幕的揭曉照片＋那句話（坐後面看不到大螢幕的人也看得到）
+  function revCard(qd, review) {
+    var r = qd.rev || {}, txt = my() ? (review ? r.rmy || r.my : r.my) : (review ? r.rzh || r.zh : r.zh);
+    if (!r.img && !txt) return "";
+    return '<div class="qrvrev">' + (r.img ? '<img src="' + r.img + '" alt="" onerror="this.remove()">' : "") +
+      (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄|🎵)/g, "&nbsp;$1") + "</p>" : "") + "</div>";
   }
 
   // ---------- 題目回顧（遊戲結束、或婚禮當天 18:00 後）：不用名字、不計分，一題一題看答案和揭曉 ----------
@@ -149,9 +158,7 @@
       '<ol class="qtop">' + top.map(function (t) { return "<li><b>" + N(t[2]) + "</b><span>" + esc(t[0]) + "</span><em>" + fmt(t[1]) + "</em></li>"; }).join("") + "</ol></div>" : "";
     var a = key[rvI], r = qd.rev || {};
     var opts = '<div class="qopts' + (qd.img ? " grid" : "") + ' qrvopts">' + [0, 1, 2, 3].map(function (k) { return optBtn(qd, k, k === a ? " ok" : " dim"); }).join("") + "</div>";
-    var txt = my() ? (r.rmy || r.my) : (r.rzh || r.zh);
-    var revBox = (r.img || txt) ? '<div class="qrvrev">' + (r.img ? '<img src="' + r.img + '" alt="" onerror="this.remove()">' : "") +
-      (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄|🎵)/g, "&nbsp;$1") + "</p>" : "") + "</div>" : "";
+    var revBox = revCard(qd, true);
     box.innerHTML = board + '<p class="qrvh">' + T("題目回顧") + "</p>" +
       '<div class="qcard qrv" id="qRv">' + head(rvI) + '<h3 class="qtext">' + esc(L(qd)) + "</h3>" + opts +
       '<p class="qsub qans">' + T("答案是") + " " + OPT[a].s + " " + esc(my() ? qd.o[a][1] : qd.o[a][0]) + "</p>" + revBox + "</div>" +

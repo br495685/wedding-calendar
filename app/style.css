@@ -717,3 +717,7 @@ html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;fon
 .menucard .mnote{margin:16px 0 0;font-size:12px;color:var(--soft)}
 .menucard .mwait{margin:10px 0;font-size:17px;color:var(--soft);line-height:1.7}
 html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16px;line-height:1.8}
+.qres .qrvrev{margin-top:16px}
+.qpick.sm{max-width:150px}
+.qpick.sm .qo .qq{font-size:40px}
+.qpick.sm .qo .ql{font-size:17px;padding:8px 6px}

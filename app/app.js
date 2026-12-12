@@ -195,7 +195,7 @@
     }
     var now = document.getElementById("now"), next = document.getElementById("next"), upd = document.getElementById("upd");
     // 卡通跟著進度換姿勢
-    var POSE = ["hello", "hello", "eat2", "hand", "toast", "heart", "bye", "sleep2"];
+    var POSE = ["hello", "hello", "feast", "hand", "toast", "dance", "bye", "sleep2"];
     var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, 7)];
     var pimg = document.getElementById("pose");
     if (pimg.getAttribute("data-k") !== pk) { pimg.setAttribute("data-k", pk); pimg.src = "img/pose/" + pk + ".webp"; pimg.className = "pose p-" + pk; void pimg.offsetWidth; pimg.classList.add("in"); }
