@@ -1,5 +1,5 @@
 // 找座位：輸入名字 → 大字桌號＋文華閣桌位圖（那一桌發光、從入口畫路線）＋方向文字
-// 3/10 起開放（跟 LINE 座位查詢一樣）。預覽：index.html?demo=1&seat=5#/seat
+// 一直開放（網址 3/10 才發給賓客）。預覽假資料：index.html?demo=1&seat=5#/seat
 (function () {
   var T = APP.T, MY = APP.MY;
   var DEMO = /[?&]demo=\d/.test(location.search);
@@ -164,7 +164,7 @@
   });
 
   // 首頁那一格：查過就直接顯示桌號；3/10 前顯示「3/10 開放」
-  function open() { return DEMO || APP.todayTW() >= OPEN_DAY; }
+  function open() { return true; }   // 網址 3/10 才發給賓客，所以不另外鎖日期
   APP.seatTile = function () {
     var tile = document.querySelector('.tile[data-f="seat"]'), st = tile.querySelector(".s"), mine = null;
     try { mine = JSON.parse(localStorage.getItem("mySeat") || "null"); } catch (e) {}
