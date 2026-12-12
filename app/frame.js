@@ -3,6 +3,9 @@
 (function () {
   var T = APP.T, MY = APP.MY;
   var add = {
+    "把你的照片，做成跟俊皓良柔的紀念照 ♡": "သင့်ဓာတ်ပုံကို သတို့သား သတို့သမီးနှင့် အမှတ်တရ ဓာတ်ပုံ လုပ်ပါ ♡",
+    "選上面一個卡通": "အပေါ်က ကာတွန်းတစ်ခု ရွေးပါ", "按下面的按鈕，拍照或選照片": "အောက်က ခလုတ်ကိုနှိပ်ပြီး ဓာတ်ပုံရိုက် (သို့) ရွေးပါ",
+    "存下來，傳到婚禮 LINE": "သိမ်းပြီး မင်္ဂလာ LINE သို့ ပို့ပါ", "範例：做出來會像這樣": "နမူနာ — ဒီလို ထွက်လာပါမယ်", "（您的照片）": "（သင့်ဓာတ်ပုံ）",
     "Photo Booth 說明": "ဘောင်ရွေးပြီး သတို့သားသတို့သမီး ကာတွန်းနှင့် ဓာတ်ပုံရိုက်ပါ ♡",
     "選一個框，拍一張跟俊皓良柔的合照 ♡": "ဘောင်ရွေးပြီး သတို့သားသတို့သမီး ကာတွန်းနှင့် ဓာတ်ပုံရိုက်ပါ ♡",
     "揮手": "လက်ပြ", "偷看": "ချောင်းကြည့်", "愛心": "နှလုံး",
@@ -29,7 +32,7 @@
   FRAMES.forEach(function (f, i) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i2", i);
     b.innerHTML = '<span class="fp"><img src="' + f.img + '" alt=""></span><small data-i="' + NAMES[f.k] + '">' + T(NAMES[f.k]) + "</small>";
-    b.onclick = function () { if (b.classList.contains("locked")) { APP.toast(T("開場影片播完就解鎖 ♡")); return; } cur = i; drawPick(); if (photo) compose(); };
+    b.onclick = function () { if (b.classList.contains("locked")) { APP.toast(T("開場影片播完就解鎖 ♡")); return; } cur = i; drawPick(); if (photo) compose(); else compose(true); };
     if (f.k === "peek") b.insertAdjacentHTML("beforeend", '<span class="lockq">?</span>');
     pick.appendChild(b);
   });
@@ -38,7 +41,7 @@
   // 門後偷看是開場影片的結尾：影片播完才能選
   function lockFrame(u) {
     pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("locked", !u && FRAMES[i].k === "peek"); });
-    if (!u && FRAMES[cur].k === "peek") { cur = 0; drawPick(); if (photo) compose(); }
+    if (!u && FRAMES[cur].k === "peek") { cur = 0; drawPick(); if (photo) compose(); else compose(true); }
   }
   APP.unlockHooks.push(lockFrame); lockFrame(APP.unlocked());
 
@@ -58,8 +61,19 @@
   $("fAgain").onclick = function () { $("fFile").click(); };
 
   // 合成：1080 × 1440（3:4）
-  function compose() {
-    var W = 1080, H = 1440, f = FRAMES[cur];
+  // 範例用的假照片
+  var sample = null;
+  (function () {
+    var cv = document.createElement("canvas"); cv.width = 900; cv.height = 1200; var x = cv.getContext("2d");
+    var gg = x.createLinearGradient(0, 0, 900, 1200); gg.addColorStop(0, "#c9d7e8"); gg.addColorStop(1, "#e8cdbf"); x.fillStyle = gg; x.fillRect(0, 0, 900, 1200);
+    x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.arc(450, 470, 150, 0, 7); x.fill();
+    x.beginPath(); x.ellipse(450, 860, 280, 250, 0, Math.PI, 0); x.fill();
+    x.fillStyle = "#6b5550"; x.font = "56px sans-serif"; x.textAlign = "center"; x.fillText(T("（您的照片）"), 450, 1080);
+    var im = new Image(); im.onload = function () { sample = im; if (!photo) compose(true); }; im.src = cv.toDataURL();
+  })();
+  function compose(ex) {
+    var W = 1080, H = 1440, f = FRAMES[cur], photo0 = ex ? sample : photo;
+    if (!photo0) return;
     var c = document.createElement("canvas"); c.width = W; c.height = H; var g = c.getContext("2d");
     var fonts = document.fonts && document.fonts.load ? Promise.all([
       document.fonts.load("80px 'Great Vibes'"), document.fonts.load("44px Iansui"), document.fonts.load("34px Cinzel")
@@ -67,8 +81,8 @@
     Promise.all([load(f.img), load("img/logo.webp"), fonts]).then(function (r) {
       var art = r[0], logo = r[1];
       // 照片鋪滿
-      var s = Math.max(W / photo.width, H / photo.height), pw = photo.width * s, ph = photo.height * s;
-      g.drawImage(photo, (W - pw) / 2, (H - ph) / 2, pw, ph);
+      var s = Math.max(W / photo0.width, H / photo0.height), pw = photo0.width * s, ph = photo0.height * s;
+      g.drawImage(photo0, (W - pw) / 2, (H - ph) / 2, pw, ph);
       // 下方淡粉漸層，讓字看得清楚
       var gr = g.createLinearGradient(0, H * 0.62, 0, H);
       gr.addColorStop(0, "rgba(253,247,245,0)"); gr.addColorStop(0.55, "rgba(253,247,245,.78)"); gr.addColorStop(1, "rgba(253,247,245,.95)");
@@ -97,6 +111,7 @@
       // 外框：白邊＋金色細線
       g.lineWidth = 22; g.strokeStyle = "#FFFFFF"; g.strokeRect(11, 11, W - 22, H - 22);
       g.lineWidth = 3; g.strokeStyle = "#D9B06C"; g.strokeRect(34, 34, W - 68, H - 68);
+      if (ex) { $("fEx").src = c.toDataURL("image/jpeg", 0.8); return; }
       out(c);
     }).catch(function () { $("fMsg").textContent = ""; });
   }

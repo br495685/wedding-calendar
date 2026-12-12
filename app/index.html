@@ -63,11 +63,11 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
       <span class="t" data-i="祝福簽名簿">祝福簽名簿</span>
       <span class="s on" data-i="歡迎留言">歡迎留言</span>
     </button>
-    <button class="tile off" type="button" data-f="photo">
+    <button class="tile" type="button" data-f="photo">
       <span class="ic"><svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="20" rx="3"/><circle cx="20" cy="21" r="5"/><path d="M15 11l2-3h6l2 3"/></svg></span>
       <span class="en">Photo Wall</span>
       <span class="t" data-i="照片牆">照片牆</span>
-      <span class="s" data-i="婚禮當天開放">婚禮當天開放</span>
+      <span class="s on" data-i="看大家的照片">看大家的照片</span>
     </button>
     <button class="tile off" type="button" data-f="quiz">
       <span class="ic"><svg viewBox="0 0 40 40"><path d="M20 32s-11-6.8-11-14.5a6.3 6.3 0 0 1 11-4.4 6.3 6.3 0 0 1 11 4.4C31 25.2 20 32 20 32z"/><path d="M17.7 17.2a2.4 2.4 0 1 1 3.3 2.2c-.7.4-1 .8-1 1.6M20 24.6v.1"/></svg></span>
@@ -89,6 +89,31 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
   <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
   </main>
 
+  <button class="scrollhint" id="scrollHint" type="button" hidden><span data-i="往下滑：留言・照片牆・找座位・扭蛋">往下滑：留言・照片牆・找座位・扭蛋</span><i>⌄</i></button>
+
+  <!-- ===== 照片牆 ===== -->
+  <section id="photoView" class="sub" hidden>
+    <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
+    <div class="subhead">
+      <p class="script">Photo Wall</p>
+      <h2 data-i="照片牆">照片牆</h2>
+      <p class="lead" data-i="傳到婚禮 LINE 的照片，都會在這裡 ♡">傳到婚禮 LINE 的照片，都會在這裡 ♡</p>
+    </div>
+    <a class="bigbtn pline" id="pLine" href="#" target="_blank" rel="noopener"><span data-i="📤 傳照片到婚禮 LINE">📤 傳照片到婚禮 LINE</span></a>
+    <p class="pcount" id="pCount"></p>
+    <p class="pmsg" id="pMsg"></p>
+    <div class="pempty" id="pEmpty" hidden><b data-i="還沒有照片">還沒有照片</b><span data-i="拍了照片，傳到婚禮 LINE，就會出現在這裡喔 ♡">拍了照片，傳到婚禮 LINE，就會出現在這裡喔 ♡</span></div>
+    <div class="pgrid" id="pGrid"></div>
+  </section>
+  <button class="pnew" id="pNew" type="button" hidden>↑ <span data-i="有新照片">有新照片</span> <b id="pNewN"></b> <span data-i="張">張</span></button>
+  <div class="pbox" id="pBox" hidden>
+    <button class="px" id="pX" type="button" aria-label="close">✕</button>
+    <div class="pstage"><img id="pBig" alt=""><p class="pbmsg" id="pBigMsg"></p></div>
+    <p class="pby" id="pBigBy"></p>
+    <p class="phint" data-i="長按照片可以存到手機">長按照片可以存到手機</p>
+    <div class="pnav"><button class="pnb" id="pPrev" type="button" aria-label="prev">‹</button><span id="pBigNo"></span><button class="pnb" id="pNext" type="button" aria-label="next">›</button></div>
+  </div>
+
   <!-- ===== 皓柔扭蛋 ===== -->
   <section id="gachaView" class="sub" hidden>
     <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
@@ -106,10 +131,16 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <p class="gleft" id="gLeft"></p>
     <div class="gcol">
       <div class="gcolh"><b data-i="我的收藏">我的收藏</b><span id="gCount"></span></div>
+      <p class="ggoal" id="gGoal"></p>
       <div class="gprog"><i id="gBar"></i></div>
       <div class="ggrid" id="gGrid"></div>
     </div>
   </section>
+  <div class="gmodal gdone" id="gDone" hidden>
+    <div class="gdbox"><img src="img/logo.webp" alt=""><b id="gDoneT"></b><span id="gDoneS"></span>
+      <button class="bigbtn" id="gDoneGo" type="button"><span data-i="📖 打開我們的故事">📖 打開我們的故事</span></button>
+      <button class="gdx" id="gDoneX" type="button"><span data-i="等一下再看">等一下再看</span></button></div>
+  </div>
   <!-- 我們的故事（集滿 20 張＋開場影片播完才打開） -->
   <div class="gstory" id="gStory" hidden>
     <button class="gsx" id="gStoryX" type="button" aria-label="close">✕</button>
@@ -149,11 +180,6 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
         <p class="fl1"><span data-i="選一個貼圖">選一個貼圖</span> <small data-i="（可以不選）">（可以不選）</small></p>
         <div class="stk" id="wStk"></div>
       </div>
-      <div id="wCapBox" hidden>
-        <label class="fl1" for="wContact"><span data-i="留下聯絡方式">留下聯絡方式</span> <small data-i="（選填）">（選填）</small></label>
-        <input id="wContact" maxlength="80" data-ph="LINE ID 或 Email">
-        <p class="capsub" data-i="一年後，俊皓和良柔可能會回信給您 ♡">一年後，俊皓和良柔可能會回信給您 ♡</p>
-      </div>
       <button class="bigbtn" id="wSend" type="submit"><span id="wSendTxt" data-i="送出祝福">送出祝福</span> ♡</button>
       <p class="msg" id="wMsgOut" aria-live="polite"></p>
     </form>
@@ -178,12 +204,18 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <div class="subhead">
       <p class="script">Photo Booth</p>
       <h2 data-i="卡通合照框">卡通合照框</h2>
-      <p class="lead" data-i="選一個框，拍一張跟俊皓良柔的合照 ♡">選一個框，拍一張跟俊皓良柔的合照 ♡</p>
+      <p class="lead" data-i="把你的照片，做成跟俊皓良柔的紀念照 ♡">把你的照片，做成跟俊皓良柔的紀念照 ♡</p>
     </div>
     <div class="fpick" id="fPick"></div>
     <div id="fStart">
+      <ol class="fsteps">
+        <li><b>1</b><span data-i="選上面一個卡通">選上面一個卡通</span></li>
+        <li><b>2</b><span data-i="按下面的按鈕，拍照或選照片">按下面的按鈕，拍照或選照片</span></li>
+        <li><b>3</b><span data-i="存下來，傳到婚禮 LINE">存下來，傳到婚禮 LINE</span></li>
+      </ol>
       <label class="bigbtn fbtn"><span data-i="📷 拍照或選照片">📷 拍照或選照片</span><input type="file" id="fFile" accept="image/*" hidden></label>
       <p class="msg" id="fMsg"></p>
+      <div class="fex"><span class="fexb" data-i="範例：做出來會像這樣">範例：做出來會像這樣</span><img id="fEx" alt=""></div>
     </div>
     <div class="card fres" id="fRes" hidden>
       <img id="fOut" alt="合照">
@@ -227,5 +259,6 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
 <script src="seat.js?v=5"></script>
 <script src="frame.js?v=5"></script>
 <script src="gacha.js?v=5"></script>
+<script src="photo.js?v=5"></script>
 </body>
 </html>

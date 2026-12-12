@@ -62,7 +62,8 @@
     mode = m;
     document.querySelectorAll("#wMode button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-m") === m); });
     var cap = m === "cap";
-    $("capNote").hidden = !cap; $("wStkBox").hidden = cap; $("wCapBox").hidden = !cap;
+    $("capNote").hidden = !cap; $("wStkBox").hidden = cap;
+    $("wCap").classList.toggle("incap", cap);   // 正在寫時光膠囊時，下面那張說明卡不重複出現
     var lbl = $("wMsgLbl"); lbl.setAttribute("data-i", cap ? "寫給一年後的俊皓和良柔" : "想對新人說的話"); lbl.textContent = T(lbl.getAttribute("data-i"));
     msgEl.setAttribute("data-ph", cap ? "一年後的你們，現在過得好嗎？…" : "恭喜你們！祝…"); msgEl.placeholder = T(msgEl.getAttribute("data-ph"));
     msgEl.maxLength = cap ? MAXC : MAXM; msgEl.rows = cap ? 6 : 4; $("wMax").textContent = cap ? MAXC : MAXM;
@@ -109,11 +110,11 @@
     var w = { id: pendingId, n: n, m: m, s: cap ? "" : picked, t: Date.now() };
     sendBtn.disabled = true; say(T("送出中…"), "");
     var p = DEMO ? new Promise(function (r) { setTimeout(function () { r({ ok: true }); }, 500); })
-                 : APP.call(cap ? { action: "addWish", id: w.id, n: n, m: m, s: "", l: LANG, k: "cap", c: $("wContact").value.trim().slice(0, 80) }
+                 : APP.call(cap ? { action: "addWish", id: w.id, n: n, m: m, s: "", l: LANG, k: "cap" }
                               : { action: "addWish", id: w.id, n: n, m: m, s: picked, l: LANG }, 5);
     p.then(function (j) {
       if (!j || !j.ok) throw new Error((j && j.err) || "fail");
-      if (cap) { capN++; $("wContact").value = ""; } else { var a = mine(); a.push(w); saveMine(a); }
+      if (cap) { capN++; } else { var a = mine(); a.push(w); saveMine(a); }
       doneText(cap);
       pendingId = null; msgEl.value = ""; cnt.textContent = "0"; picked = ""; draw(); say("", "");
       form.hidden = true; done.hidden = false;

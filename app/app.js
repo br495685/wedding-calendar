@@ -9,6 +9,8 @@
   // ---------- 中緬文 ----------
   // 緬文為 Claude 翻譯，待懂緬文的家人確認
   var MY = {
+    "往下滑：留言・照片牆・找座位・扭蛋": "အောက်ကို ဆွဲပါ — ဆုတောင်း・ဓာတ်ပုံ・ထိုင်ခုံ・ကံစမ်း",
+    "看大家的照片": "ဓာတ်ပုံများ ကြည့်ရန်",
     "開場影片播完了！有些小卡變身囉 🎰": "ဖွင့်ပွဲဗီဒီယို ပြီးပါပြီ! ကတ်အချို့ ပြောင်းသွားပါပြီ 🎰",
     "婚禮進度": "မင်္ဂလာပွဲ အစီအစဉ်",
     "祝福簽名簿": "ဆုတောင်းစာ ရေးရန်",
@@ -160,8 +162,21 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
-  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView" };
+  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView" };
   APP.viewHooks = [];
+  // 首頁一打開只看得到進度卡：底部提示「往下滑」，滑下去就消失
+  (function () {
+    var hint = document.getElementById("scrollHint"), tiles = document.getElementById("tiles");
+    function upd() {
+      var r = tiles.getBoundingClientRect();
+      hint.hidden = !!APP.view || window.scrollY > 80 || r.top < window.innerHeight - 60;
+    }
+    window.addEventListener("scroll", upd, { passive: true });
+    window.addEventListener("resize", upd);
+    APP.viewHooks.push(function () { setTimeout(upd, 50); });
+    hint.onclick = function () { window.scrollTo({ top: tiles.getBoundingClientRect().top + window.scrollY - 20, behavior: "smooth" }); };
+    setTimeout(upd, 300);
+  })();
   function route() {
     var m = location.hash.match(/^#\/(\w+)/), v = m && VIEWS[m[1]] ? m[1] : "";
     document.getElementById("home").hidden = !!v;

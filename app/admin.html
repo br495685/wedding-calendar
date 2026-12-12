@@ -25,6 +25,7 @@
     <div class="tabs" id="tabs">
       <button type="button" data-tab="prog" class="on">當天進度</button>
       <button type="button" data-tab="wish">祝福管理</button>
+      <button type="button" data-tab="photo">照片管理</button>
     </div>
     <div id="tabProg">
     <section class="prog">
@@ -51,6 +52,12 @@
       <div id="wAdm"></div>
       <div id="capAdm"></div>
       <button class="bigbtn ghost" id="wReload" type="button" style="font-size:16px;min-height:46px">重新整理</button>
+    </div>
+    <div id="tabPhoto" hidden>
+      <p class="sect" style="margin-top:6px">不適合的照片按「隱藏」，照片牆就拿掉（雲端原檔還在）<br>灰色「3/10 前」的照片本來就不會上牆</p>
+      <p class="wcount" id="pCount"></p>
+      <div class="padm" id="pAdm"></div>
+      <button class="bigbtn ghost" id="pReload" type="button" style="font-size:16px;min-height:46px">重新整理</button>
     </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
@@ -125,8 +132,9 @@
     var b = e.target.closest("button"); if (!b) return;
     var t = b.getAttribute("data-tab");
     $("tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-    $("tabProg").hidden = t !== "prog"; $("tabWish").hidden = t !== "wish";
+    $("tabProg").hidden = t !== "prog"; $("tabWish").hidden = t !== "wish"; $("tabPhoto").hidden = t !== "photo";
     if (t === "wish") loadWishes();
+    if (t === "photo") loadPhotos();
   };
 
   // ---------- 祝福管理 ----------
@@ -170,9 +178,50 @@
     }).catch(function () { alert("網路不穩，沒有成功，請再按一次"); drawWishes(); });
   };
 
-  // 預覽：admin.html?demo=3（加 &tab=wish 看祝福管理）
+  // ---------- 照片管理 ----------
+  var photos = [], pimg = {};
+  function drawPhotos() {
+    var on = photos.filter(function (p) { return !p.old && !p.h; }).length, hid = photos.filter(function (p) { return p.h; }).length;
+    $("pCount").innerHTML = "照片牆上 <b>" + on + "</b> 張" + (hid ? "（隱藏 " + hid + " 張）" : "");
+    $("pAdm").innerHTML = photos.length ? photos.map(function (p) {
+      return '<div class="pa' + (p.h ? " hid" : "") + (p.old ? " old" : "") + '" data-pid="' + esc(p.id) + '"><span class="pai"><img alt=""' + (pimg[p.id] ? ' src="' + pimg[p.id] + '"' : "") + '></span>' +
+        '<small>' + esc(p.by || "") + "<br>" + tstr(p.t) + "</small>" +
+        (p.old ? '<em>3/10 前</em>' : '<button type="button" data-id="' + esc(p.id) + '" data-h="' + (p.h ? 0 : 1) + '">' + (p.h ? "恢復" : "隱藏") + "</button>") + "</div>";
+    }).join("") : '<p class="sect">資料夾裡還沒有照片</p>';
+    // 縮圖一張一張抓
+    var todo = photos.filter(function (p) { return !pimg[p.id]; }).slice(0, 60), i = 0;
+    (function next() {
+      var p = todo[i++]; if (!p) return;
+      if (demo != null) { pimg[p.id] = "img/gacha/" + p.id + ".webp"; setImg(p.id); return next(); }
+      APP.call({ action: "photo", id: p.id, s: 400, pw: pw }, 2).then(function (j) { if (j && j.ok) { pimg[p.id] = "data:image/jpeg;base64," + j.d; setImg(p.id); } }).catch(function () {}).then(next);
+    })();
+  }
+  function setImg(id) { var el = document.querySelector('.pa[data-pid="' + id + '"] img'); if (el) el.src = pimg[id]; }
+  function loadPhotos() {
+    if (demo != null) { photos = [{ id: "n_drunk", by: "雅新", t: Date.now() - 6e4 }, { id: "n_kiss", by: "魏子堂", t: Date.now() - 3e5, h: 1 }, { id: "c12b", by: "良柔", t: Date.now() - 9e7, old: 1 }]; drawPhotos(); return; }
+    $("pCount").textContent = "讀取中…";
+    APP.call({ action: "adminPhotos", pw: pw }, 3).then(function (j) {
+      if (j && j.ok) { photos = j.list || []; drawPhotos(); }
+      else $("pCount").textContent = j && j.err === "pw" ? "密碼錯誤，請重新登入" : "讀不到，請按重新整理";
+    }).catch(function () { $("pCount").textContent = "網路不穩，請按重新整理"; });
+  }
+  $("pReload").onclick = loadPhotos;
+  $("pAdm").onclick = function (e) {
+    var b = e.target.closest("button[data-id]"); if (!b) return;
+    var id = b.getAttribute("data-id"), h = b.getAttribute("data-h");
+    if (h === "1" && !confirm("要把這張照片從照片牆拿掉嗎？（之後可以恢復）")) return;
+    b.disabled = true; b.textContent = "處理中…";
+    if (demo != null) { photos.forEach(function (p) { if (p.id === id) p.h = h === "1" ? 1 : 0; }); drawPhotos(); return; }
+    APP.call({ action: "hidePhoto", id: id, h: h, pw: pw }, 4).then(function (j) {
+      if (j && j.ok) photos.forEach(function (p) { if (p.id === id) p.h = h === "1" ? 1 : 0; });
+      else alert("沒有成功，請再按一次");
+      drawPhotos();
+    }).catch(function () { alert("網路不穩，沒有成功，請再按一次"); drawPhotos(); });
+  };
+
+  // 預覽：admin.html?demo=3（加 &tab=wish 看祝福管理、&tab=photo 看照片管理）
   var demo = (location.search.match(/[?&]demo=(\d)/) || [])[1];
-  if (demo != null) { step = +demo; $("login").hidden = true; $("panel").hidden = false; render(); if (/tab=wish/.test(location.search)) $("tabs").querySelectorAll("button")[1].click(); }
+  if (demo != null) { step = +demo; $("login").hidden = true; $("panel").hidden = false; render(); if (/tab=wish/.test(location.search)) $("tabs").querySelectorAll("button")[1].click(); if (/tab=photo/.test(location.search)) $("tabs").querySelectorAll("button")[2].click(); }
   else if (pw) enter();
 })();
 </script>

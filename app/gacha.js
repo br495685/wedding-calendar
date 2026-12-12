@@ -37,13 +37,17 @@
     "轉一下 ♡": "လှည့်မည် ♡", "這小時還可以轉": "ဤနာရီ လှည့်နိုင်သေး", "次": "ကြိမ်",
     "我的收藏": "ကျွန်ုပ်၏ စုဆောင်းမှု", "點一下打開扭蛋": "ဆေးတောင့်ကို နှိပ်ပြီး ဖွင့်ပါ",
     "收進收藏 ♡": "သိမ်းမည် ♡",
+    "點圖片可以再看一次": "ပုံကို နှိပ်ပြီး ပြန်ကြည့်နိုင်ပါသည်",
+    "再收集": "နောက်ထပ်", "張，就能打開我們的故事": "ကတ် စုရင် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ်",
+    "🎉 集滿 20 張了！": "🎉 ကတ် ၂၀ ခု စုပြီးပါပြီ!", "20 張小卡，其實是一個故事 ♡": "ကတ် ၂၀ ခုက ဇာတ်လမ်းတစ်ပုဒ်ပါ ♡",
+    "新人進場後，就能打開我們的故事 📖": "သတို့သား သတို့သမီး ဝင်ရောက်ပြီးနောက် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ် 📖",
+    "📖 打開我們的故事": "📖 ဇာတ်လမ်းကို ဖွင့်မည်", "等一下再看": "နောက်မှ ကြည့်မည်",
     "集滿啦！打開我們的故事": "အကုန်စုပြီးပါပြီ! ကျွန်ုပ်တို့၏ ဇာတ်လမ်းကို ဖွင့်ကြည့်ပါ", "20 張小卡，串成一個故事 ♡": "ကတ် ၂၀ ခုဖြင့် ဇာတ်လမ်းတစ်ပုဒ် ♡",
     "開場影片播完後，可以打開我們的故事 📖": "ဖွင့်ပွဲဗီဒီယို ပြီးရင် ဇာတ်လမ်းကို ဖွင့်ကြည့်နိုင်ပါမယ် 📖",
     "‹ 上一頁": "‹ နောက်သို့", "下一頁 ›": "ရှေ့သို့ ›", "回到收藏 ♡": "စုဆောင်းမှုသို့ ပြန်သွားမည် ♡",
     "謝謝你，陪我們走完這個故事 ♡": "ဒီဇာတ်လမ်းကို အတူလျှောက်ပေးလို့ ကျေးဇူးတင်ပါတယ် ♡",
     "這張背後有故事，開場影片見 👀": "ဒီကတ်နောက်မှာ ဇာတ်လမ်းရှိတယ်၊ ဖွင့်ပွဲဗီဒီယိုမှာ တွေ့ရမယ် 👀", "這張等一下會變身喔 👀": "ဒီကတ် ခဏနေရင် ပြောင်းသွားမယ် 👀",
     "第一章　兩個內科醫師": "အခန်း ၁ — ဆရာဝန်နှစ်ဦး", "第二章　交往日常": "အခန်း ၂ — ချစ်သူဘဝ", "第三章　婚禮當天": "အခန်း ၃ — မင်္ဂလာနေ့",
-    "再看一張 ♡": "နောက်တစ်ကတ် ကြည့်မည် ♡",
     "影片前": "ဗီဒီယို မတိုင်မီ", "影片後": "ဗီဒီယို ပြီးနောက်",
     "點卡片翻面，看影片前的樣子": "ကတ်ကို နှိပ်ပြီး လှန်ကြည့်ပါ", "點卡片翻回影片後": "ကတ်ကို နှိပ်ပြီး ပြန်လှန်ပါ", "集滿啦！謝謝你這麼愛我們 ♡": "အကုန်စုပြီးပါပြီ! ချစ်ပေးလို့ ကျေးဇူးပါ ♡",
     "轉轉看，收集所有俊皓和良柔的小卡！": "လှည့်ပြီး ကတ်အားလုံး စုဆောင်းပါ!",
@@ -90,12 +94,15 @@
   function render() {
     var o = own(), n = CARDS.filter(function (c) { return o[c[0]]; }).length;
     $("gSpin").disabled = busy;
+    // 集滿後：按鈕變成「打開我們的故事」（影片前先不顯示）
     var full = CARDS.every(function (c) { return o[c[0]]; }), sp = $("gSpin").querySelector("span");
-    sp.setAttribute("data-i", full ? "再看一張 ♡" : "轉一下 ♡"); sp.textContent = T(sp.getAttribute("data-i"));
+    sp.setAttribute("data-i", full ? "📖 打開我們的故事" : "轉一下 ♡"); sp.textContent = T(sp.getAttribute("data-i"));
+    $("gSpin").hidden = full && !APP.unlocked();
     $("gLeft").innerHTML = APP.unlocked() ? "" : '<span class="gnote"><b>' + esc(T("開場影片播完後，卡片會更新喔 👀")) + "</b>" + esc(T("有些卡會變身喔！")) + "</span>";
     $("gCount").innerHTML = "<b>" + APP.MYNUM(n) + "</b> / " + APP.MYNUM(CARDS.length);
     $("gBar").style.width = (n / CARDS.length * 100) + "%";
     var full = n === CARDS.length;
+    $("gGoal").innerHTML = full ? "" : "📖 " + esc(T("再收集")) + " <b>" + APP.MYNUM(CARDS.length - n) + "</b> " + esc(T("張，就能打開我們的故事"));
     $("gGrid").innerHTML = (full ? (APP.unlocked()
         ? '<button type="button" class="gfull gopen" id="gOpenStory"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！打開我們的故事")) + "</b><small>" + esc(T("20 張小卡，串成一個故事 ♡")) + '</small></span><i>›</i></button>'
         : '<div class="gfull"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！謝謝你這麼愛我們 ♡")) + "</b><small>" + esc(T("開場影片播完後，可以打開我們的故事 📖")) + "</small></span></div>") : "") +
@@ -104,7 +111,7 @@
         var has = o[c[0]];
         return (head ? '<p class="gch">' + esc(T(head)) + "</p>" : "") + '<button type="button" class="gc ' + c[2] + (c[4] ? " flip" : "") + (has ? " has" : "") + '" data-k="' + c[0] + '">' +
           (has ? '<img loading="lazy" src="img/gacha/' + pic(c) + '.webp" alt="">' : '<span class="q">' + "?" + "</span>") +
-          '<small>' + APP.MYNUM(i + 1) + "</small>" + "" + (has && c[4] && APP.unlocked() ? '<i class="fl">↻</i>' : "") + "</button>";
+          '<small>' + APP.MYNUM(i + 1) + "</small>" + "" + (has && c[4] ? (APP.unlocked() ? '<i class="fl' + (seenFlip()[c[0]] ? "" : " pulse") + '">↻</i>' : '<i class="fl lk">🔒</i>') : "") + "</button>";
       }).join("");
   }
   $("gGrid").addEventListener("click", function (e) {
@@ -127,7 +134,7 @@
   $("gSpin").onclick = function () {
     if (busy) return;
     var o = own(), done = CARDS.every(function (c) { return o[c[0]]; });
-    if (done) { var all = CARDS[Math.floor(Math.random() * CARDS.length)]; showCard(all[0], false); return; }
+    if (done) { if (APP.unlocked()) openStory(); return; }
     var k = draw();
     if (!k) return;
     busy = true; render();
@@ -136,7 +143,9 @@
     try { navigator.vibrate && navigator.vibrate([30, 40, 30, 40, 30]); } catch (e) {}
     var cap = $("gCap"), col = COLORS[Math.floor(Math.random() * COLORS.length)];
     cap.style.setProperty("--c1", col[0]); cap.style.setProperty("--c2", col[1]);
-    setTimeout(function () { box.classList.add("drop"); cap.hidden = false; cap.setAttribute("data-k", k); $("gTap").hidden = false; }, 1300);
+    // 扭蛋掉出來後自動打開（不用再點一次）
+    setTimeout(function () { box.classList.add("drop"); cap.hidden = false; cap.setAttribute("data-k", k); }, 1300);
+    setTimeout(function () { $("gCap").click(); }, 2100);
   };
   $("gCap").onclick = function () {
     var k = this.getAttribute("data-k"); if (!k) return;
@@ -154,6 +163,9 @@
       '<p class="gno">No.' + APP.MYNUM(i + 1) + " / " + APP.MYNUM(CARDS.length) + (canFlip ? "・" + esc(T(before ? "影片前" : "影片後")) : "") + "</p>" +
       (canFlip ? '<p class="gflip">↻ ' + esc(T(before ? "點卡片翻回影片後" : "點卡片翻面，看影片前的樣子")) + "</p>" : "");
   }
+  // 影片後還沒點開看過的變身卡，↻ 會閃
+  function seenFlip() { try { return JSON.parse(localStorage.getItem("gachaSeenFlip") || "{}"); } catch (e) { return {}; } }
+  function markSeen(k) { var s = seenFlip(); if (!s[k]) { s[k] = 1; try { localStorage.setItem("gachaSeenFlip", JSON.stringify(s)); } catch (e) {} } }
   function showCard(k, fresh) {
     var o = own(), isNew = fresh && !o[k];
     if (fresh) { o[k] = (o[k] || 0) + 1; saveOwn(o); }
@@ -162,6 +174,7 @@
     flipK = k; flipBefore = false;
     card.className = "gcard " + c[2] + (c[4] ? " flip" : "") + (c[4] && APP.unlocked() ? " canflip" : "");
     card.innerHTML = face(c, i, isNew, false);
+    if (c[4] && APP.unlocked()) markSeen(k);
     m.hidden = false; m.classList.remove("pop"); void m.offsetWidth; m.classList.add("pop");
     busy = false; render();
   }
@@ -209,19 +222,46 @@
     } else {
       var i = sp - 1, c = CARDS[i], s = STORY[c[0]] || [""];
       var chap = CHAP[i] || (i < 4 ? CHAP[0] : i < 12 ? CHAP[4] : CHAP[12]);
-      h = '<p class="gschap">' + esc(chap) + '</p><div class="gsimg"><img src="img/gacha/' + c[0] + '.webp" alt=""></div>' +
-        '<p class="gst">' + esc(s[0]) + '</p><p class="gscap">' + esc(c[1]).replace("｜", "<br>").replace(/……(?=.)/, "……<br>").replace(" ♡", "&nbsp;♡") + "</p>" + (s[1] ? '<p class="gst after">' + esc(s[1]) + "</p>" : "");
+      var fl = !!c[4];   // 有影片前後兩種的卡：先出現影片前，1.5 秒後自動翻成影片後
+      h = '<p class="gschap">' + esc(chap) + '</p><div class="gsimg' + (fl ? " gsflip" : "") + '" id="gsImg"><img id="gsPic" src="img/gacha/' + (fl ? c[4] : c[0]) + '.webp" alt=""></div>' +
+        '<p class="gst">' + esc(s[0]) + '</p><p class="gscap' + (fl ? " wait" : "") + '" id="gsCap">' + esc(c[1]).replace("｜", "<br>").replace(/……(?=.)/, "……<br>").replace(" ♡", "&nbsp;♡") + "</p>" +
+        (s[1] ? '<p class="gst after' + (fl ? " wait" : "") + '" id="gsAfter">' + esc(s[1]) + "</p>" : "") +
+        (fl ? '<p class="gstap" id="gsTap" hidden>↻ ' + esc(T("點圖片可以再看一次")) + "</p>" : "");
     }
+    clearTimeout(gsTimer);
     var pg = $("gStoryPage"); pg.innerHTML = h; pg.classList.remove("in"); void pg.offsetWidth; pg.classList.add("in");
     $("gStoryNo").textContent = (sp + 1) + " / " + SPN;
     $("gStoryPrev").style.visibility = sp === 0 ? "hidden" : "";
     var nx = $("gStoryNext").querySelector("span"); nx.setAttribute("data-i", sp === SPN - 1 ? "回到收藏 ♡" : "下一頁 ›"); nx.textContent = T(nx.getAttribute("data-i"));
+    if ($("gsImg") && $("gsImg").classList.contains("gsflip")) {
+      var cc = CARDS[sp - 1], pre = new Image(); pre.src = "img/gacha/" + cc[0] + ".webp";
+      gsTimer = setTimeout(function () { gsFlip(cc, true); }, 1000);
+      $("gsImg").onclick = function () { clearTimeout(gsTimer); gsFlip(cc, !$("gsImg").classList.contains("after")); };
+    }
+  }
+  var gsTimer = null;
+  function gsFlip(c, toAfter) {
+    var box = $("gsImg"); if (!box) return;
+    box.classList.add("turning");
+    setTimeout(function () {
+      $("gsPic").src = "img/gacha/" + (toAfter ? c[0] : c[4]) + ".webp";
+      box.classList.toggle("after", toAfter); box.classList.remove("turning"); box.classList.add("turnin");
+      $("gsCap").classList.toggle("wait", !toAfter); if (toAfter) { $("gsCap").classList.remove("pop"); void $("gsCap").offsetWidth; $("gsCap").classList.add("pop"); }
+      if ($("gsAfter")) $("gsAfter").classList.toggle("wait", !toAfter);
+      if (toAfter && $("gsTap")) $("gsTap").hidden = false;
+      setTimeout(function () { box.classList.remove("turnin"); }, 320);
+    }, 260);
   }
   function openStory() { sp = 0; $("gStory").hidden = false; document.body.style.overflow = "hidden"; storyPage(); }
-  function closeStory() { $("gStory").hidden = true; document.body.style.overflow = ""; }
+  function closeStory() { clearTimeout(gsTimer); $("gStory").hidden = true; document.body.style.overflow = ""; }
   $("gGrid").addEventListener("click", function (e) { if (e.target.closest("#gOpenStory")) openStory(); });
   $("gStoryPrev").onclick = function () { if (sp > 0) { sp--; storyPage(); } };
-  $("gStoryNext").onclick = function () { if (sp < SPN - 1) { sp++; storyPage(); } else closeStory(); };
+  $("gStoryNext").onclick = function () {
+    // 變身卡還沒翻面就按下一頁：先翻面看答案，再按一次才換頁
+    var box = $("gsImg");
+    if (box && box.classList.contains("gsflip") && !box.classList.contains("after")) { clearTimeout(gsTimer); gsFlip(CARDS[sp - 1], true); return; }
+    if (sp < SPN - 1) { sp++; storyPage(); } else closeStory();
+  };
   $("gStoryX").onclick = closeStory;
   (function () {   // 左右滑也可以翻頁
     var x0 = null, el = $("gStory");
@@ -233,7 +273,23 @@
   })();
   var gs = (qs.match(/[?&]gstory=(\d+)/) || [])[1]; if (gs) setTimeout(function () { openStory(); sp = +gs; storyPage(); }, 600);
 
-  $("gClose").onclick = function () { $("gModal").hidden = true; };
+  // 集滿那一刻（或影片播完後第一次回來）自動跳出「打開我們的故事」
+  function fullNow() { var o = own(); return CARDS.every(function (c) { return o[c[0]]; }); }
+  function storyPrompt() {
+    if (!fullNow()) return;
+    var key = APP.unlocked() ? "gachaStoryAsked2" : "gachaStoryAsked1";
+    try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
+    var u = APP.unlocked();
+    $("gDoneT").textContent = T("🎉 集滿 20 張了！");
+    $("gDoneS").textContent = T(u ? "20 張小卡，其實是一個故事 ♡" : "新人進場後，就能打開我們的故事 📖").replace(/ (\S+)$/, "\u00a0$1").replace("，", "，\n");
+    $("gDoneGo").hidden = !u; $("gDone").hidden = false;
+  }
+  $("gDoneGo").onclick = function () { $("gDone").hidden = true; openStory(); };
+  $("gDoneX").onclick = function () { $("gDone").hidden = true; };
+  APP.viewHooks.push(function (v) { if (v === "gacha") setTimeout(storyPrompt, 400); });
+  APP.unlockHooks.push(function () { if (APP.view === "gacha") setTimeout(storyPrompt, 400); });
+  if (APP.view === "gacha") setTimeout(storyPrompt, 600);   // 直接打開扭蛋頁的情況
+  $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(storyPrompt, 250); };
   $("gModal").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
 
   APP.viewHooks.push(function (v) { if (v === "gacha") render(); });
