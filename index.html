@@ -306,6 +306,7 @@ html.my .chip.zh,html:not(.my) .chip.en{display:none}
 #sendOverlay b{font-size:22px;color:var(--accent);letter-spacing:.06em}
 #sendOverlay p{margin:0;font-size:17px;line-height:1.8;color:var(--ink)}
 #sentToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:150;background:#fff;border:1px solid #E3C1C8;border-radius:16px;padding:12px 18px;box-shadow:0 6px 20px rgba(120,40,50,.18);color:var(--accent);font-size:15px;text-align:center;max-width:86vw}
+.thxBow{display:block;width:180px;height:auto;margin:0 auto 4px}
 </style>
 <link rel="preload" as="image" href="seal.webp">
 </head>
@@ -446,6 +447,7 @@ html.my .chip.zh,html:not(.my) .chip.en{display:none}
 <p class="tabhint" style="margin-top:10px">👈 用手指左右滑，看更多照片 👉</p>
 </section>
 
+<span id="reply" aria-hidden="true"></span><!-- LINE「回覆出席」用 #reply：永遠打開表單（紙本 QR 的 #rsvp 1/1 起改成看喜帖） -->
 <section id="rsvp">
 <h2>Kindly Reply</h2><p class="sub">回覆出席</p>
 <p class="invite" id="rsvpInvite" style="margin:0 0 20px">期待與您分享這個幸福時刻<br>敬請於 12/31 前回覆</p>
@@ -957,7 +959,7 @@ function checkNames(){
 form.addEventListener("input", checkNames);
 box.addEventListener("change", sync);
 sync();
-if (location.hash === "#my" || location.hash === "#my-invite" || location.hash === "#my-letter") setLang("my");   // #my-letter：緬文＋信封（給長輩）   // #my-invite：緬文＋不播開場（給長輩）
+if (location.hash === "#my" || location.hash === "#my-invite" || location.hash === "#my-letter" || /[?&]l=my\b/.test(location.search)) setLang("my");   // ?l=my：LINE 給緬文親友的連結（例如 ?l=my#details、?l=my#reply）   // #my-letter：緬文＋信封（給長輩）   // #my-invite：緬文＋不播開場（給長輩）
 function allergyOf(f, i){
   var a = f.get("p" + i + "_allergy");
   if (!a || a === "無") return "";
@@ -1204,7 +1206,7 @@ document.getElementById("langBtn").addEventListener("click", function(){ setTime
 var LINE_ADD = "https://line.me/R/ti/p/@144mwyvr", sending = false;
 function thanksHtml(x, r){
   var who = r.name ? r.name.replace(/[<>&"]/g, "") + x.name_suffix : "";
-  var h = '<p class="s">Thank you</p><h3>' + x.ok_title + '</h3><p>' + (r.going ? x.ok_going : x.ok_notgoing).replace(/\{名字\}/g, who).replace(/<br>可以關閉此頁面了。|<br>ဤစာမျက်နှာကို ပိတ်နိုင်ပါပြီ။/g, "") + '</p>';
+  var h = '<img class="thxBow" src="thx-bow.png" alt="" width="180">' + '<p class="s">Thank you</p><h3>' + x.ok_title + '</h3><p>' + (r.going ? x.ok_going : x.ok_notgoing).replace(/\{名字\}/g, who).replace(/<br>可以關閉此頁面了。|<br>ဤစာမျက်နှာကို ပိတ်နိုင်ပါပြီ။/g, "") + '</p>';
   if (r.going) h += '<div class="lnbox"><p>' + x.line_text + '</p><span class="lnwrap"><a class="lnbtn" href="' + LINE_ADD + '" target="_blank" rel="noopener">' + x.line_btn + '</a><span class="tapHand" aria-hidden="true"><span class="dot"></span><svg viewBox="0 0 48 48"><path d="M17 26V9.5a3.5 3.5 0 0 1 7 0V22l1-.2V18a3.3 3.3 0 0 1 6.6 0v4.2l1 .1v-2.3a3.2 3.2 0 0 1 6.4 0V31c0 7-4.6 12-11.5 12h-3.2c-3.6 0-6.4-1.5-8.6-4.6L9 31.5c-1.3-1.9-.8-4.2 1-5.3 1.7-1 3.8-.6 5 1z" fill="#fff" stroke="#A9484E" stroke-width="2" stroke-linejoin="round"/></svg></span></span></div>';
   h += '<p class="menuHint">' + (LANG === "my" ? "နောက်ပိုင်း လမ်းညွှန် သို့မဟုတ် အချိန်ကို ပြန်ကြည့်လိုပါက ညာဘက်အပေါ်ရှိ「☰」ကို နှိပ်ပါ" : '<span class="ln">之後想再看交通或時間，</span><span class="ln">點右上角「☰ 選單」就找得到喔</span>') + '</p>';
   return h;
