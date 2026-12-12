@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>俊皓 &amp; 良柔 婚禮 App</title>
+<meta name="description" content="2027.3.13 俊皓 &amp; 良柔 婚禮當天：進度、祝福簽名簿、照片牆、小遊戲、找座位">
+<meta name="theme-color" content="#FBEEEB">
+<meta property="og:title" content="俊皓 &amp; 良柔 婚禮 App">
+<meta property="og:description" content="婚禮當天：進度・祝福・照片・小遊戲・找座位">
+<meta property="og:image" content="https://br495685.github.io/wedding-calendar/app/img/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="皓柔婚禮">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script>
+// 語言：網址 #my 或 ?l=my → 緬文；否則沿用上次選的
+(function(){var l="zh";try{l=localStorage.getItem("appLang")||"zh"}catch(e){}
+if(/^#my/.test(location.hash)||/[?&]l=my/.test(location.search))l="my";
+if(/[?&]l=zh/.test(location.search))l="zh";
+window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <img class="fl fl-l" src="img/bl.jpg" alt="" aria-hidden="true">
+  <img class="fl fl-r" src="img/br.jpg" alt="" aria-hidden="true">
+
+  <header>
+    <button class="lang" id="langBtn" type="button">မြန်မာ</button>
+    <img class="logo" src="img/logo.webp" alt="CL" width="132" height="96">
+    <p class="script">Our Wedding Day</p>
+    <p class="names">俊皓<span class="h">♥</span>良柔</p>
+    <div class="dateline">
+      <span>SAT</span><i></i><span class="md"><small>MAR</small><b>13</b></span><i></i><span>2027</span>
+    </div>
+  </header>
+
+  <section class="prog" id="prog" aria-live="polite">
+    <p class="kicker"><span class="scr">Today</span><span class="zh" data-i="婚禮進度">婚禮進度</span></p>
+    <div class="now" id="now"></div>
+    <p class="next" id="next"></p>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <p class="upd" id="upd"></p>
+  </section>
+
+  <div class="orn" aria-hidden="true"><i></i><span>♡</span><i></i></div>
+
+  <div class="tiles" id="tiles">
+    <button class="tile off" type="button" data-f="wish">
+      <span class="ic"><svg viewBox="0 0 40 40"><path d="M11 7h15l5 5v21H11z"/><path d="M15.5 16h11M15.5 21h11M15.5 26h7"/><path d="M26 7v5h5"/></svg></span>
+      <span class="en">Guestbook</span>
+      <span class="t" data-i="祝福簽名簿">祝福簽名簿</span>
+      <span class="s" data-i="即將開放">即將開放</span>
+    </button>
+    <button class="tile off" type="button" data-f="photo">
+      <span class="ic"><svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="20" rx="3"/><circle cx="20" cy="21" r="5"/><path d="M15 11l2-3h6l2 3"/></svg></span>
+      <span class="en">Photo Wall</span>
+      <span class="t" data-i="照片牆">照片牆</span>
+      <span class="s" data-i="婚禮當天開放">婚禮當天開放</span>
+    </button>
+    <button class="tile off" type="button" data-f="quiz">
+      <span class="ic"><svg viewBox="0 0 40 40"><path d="M20 32s-11-6.8-11-14.5a6.3 6.3 0 0 1 11-4.4 6.3 6.3 0 0 1 11 4.4C31 25.2 20 32 20 32z"/><path d="M17.7 17.2a2.4 2.4 0 1 1 3.3 2.2c-.7.4-1 .8-1 1.6M20 24.6v.1"/></svg></span>
+      <span class="en">Love Quiz</span>
+      <span class="t" data-i="皓柔知多少">皓柔知多少</span>
+      <span class="s" data-i="婚禮當天開放">婚禮當天開放</span>
+    </button>
+    <button class="tile off" type="button" data-f="seat">
+      <span class="ic"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="6.5"/><circle cx="20" cy="8.5" r="2.2"/><circle cx="20" cy="31.5" r="2.2"/><circle cx="8.5" cy="20" r="2.2"/><circle cx="31.5" cy="20" r="2.2"/><circle cx="11.9" cy="11.9" r="2.2"/><circle cx="28.1" cy="28.1" r="2.2"/><circle cx="28.1" cy="11.9" r="2.2"/><circle cx="11.9" cy="28.1" r="2.2"/></svg></span>
+      <span class="en">Find Your Seat</span>
+      <span class="t" data-i="找座位">找座位</span>
+      <span class="s" data-i="3/10 開放">3/10 開放</span>
+    </button>
+  </div>
+
+  <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
+
+  <footer>
+    <p>Thank you for being<br>part of our story</p>
+    <img class="fb fb-l" src="img/bl.jpg" alt="" aria-hidden="true">
+    <img class="fb fb-r" src="img/br.jpg" alt="" aria-hidden="true">
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body>
+</html>
