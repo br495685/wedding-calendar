@@ -7,7 +7,7 @@
 <title>婚禮 App 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <div class="wrap adm">
@@ -49,13 +49,14 @@
       <p class="sect" style="margin-top:6px">不適合的祝福按「隱藏」，賓客就看不到（試算表裡還在）</p>
       <p class="wcount" id="wCount"></p>
       <div id="wAdm"></div>
+      <div id="capAdm"></div>
       <button class="bigbtn ghost" id="wReload" type="button" style="font-size:16px;min-height:46px">重新整理</button>
     </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
 </div>
 
-<script src="config.js?v=3"></script>
+<script src="config.js?v=5"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -136,16 +137,22 @@
     var hid = wishes.filter(function (w) { return w.h; }).length;
     $("wCount").innerHTML = "共 <b>" + wishes.length + "</b> 則" + (hid ? "（隱藏 " + hid + " 則）" : "");
     $("wAdm").innerHTML = wishes.length ? wishes.map(function (w) {
-      return '<div class="wa' + (w.h ? " hid" : "") + '"><div class="wa-t"><b>' + esc(w.n) + "</b> " + (w.s ? esc(w.s) : "") +
+      return '<div class="wa' + (w.h ? " hid" : "") + '"><div class="wa-t"><b>' + esc(w.n) + "</b> " + (w.r ? '<small class="wa-r">✉ 回覆表單</small> ' : "") + (/^[a-z]+$/.test(w.s || "") ? '<img class="wa-s" src="img/stk/' + esc(w.s) + '.webp" alt="">' : (w.s ? esc(w.s) : "")) +
         '<span>' + tstr(w.t) + "</span></div><p>" + esc(w.m) + '</p><button type="button" data-id="' + esc(w.id) + '" data-h="' + (w.h ? 0 : 1) + '">' +
         (w.h ? "恢復顯示" : "隱藏") + "</button></div>";
     }).join("") : '<p class="sect">還沒有祝福</p>';
   }
+  function drawCaps(j) {
+    var el = $("capAdm"); if (!el) return;
+    if (!j.cap) { el.innerHTML = ""; return; }
+    el.innerHTML = '<p class="sect">💌 時光膠囊：已封存 <b>' + j.cap + '</b> 封' + (j.capOpen ? "" : "（2028.03.13 才能打開）") + "</p>" +
+      (j.capOpen ? (j.caps || []).map(function (c) { return '<div class="wa"><div class="wa-t"><b>' + esc(c.n) + "</b><span>" + tstr(c.t) + "</span></div><p>" + esc(c.m) + "</p>" + (c.c ? "<small>聯絡：" + esc(c.c) + "</small>" : "") + "</div>"; }).join("") : "");
+  }
   function loadWishes() {
-    if (demo != null) { wishes = [{ id: "a", n: "（範例）小明阿姨", m: "恭喜恭喜！", s: "💐", t: Date.now() - 6e4 }, { id: "b", n: "（範例）路人", m: "（不適合的內容）", s: "", t: Date.now() - 3e5, h: 1 }]; drawWishes(); return; }
+    if (demo != null) { wishes = [{ id: "a", n: "（範例）小明阿姨", m: "恭喜恭喜！", s: "deal", t: Date.now() - 6e4 }, { id: "b", n: "（範例）路人", m: "（不適合的內容）", s: "", t: Date.now() - 3e5, h: 1 }]; drawWishes(); drawCaps({ cap: 7, capOpen: false }); return; }
     $("wCount").textContent = "讀取中…";
     APP.call({ action: "adminWishes", pw: pw }, 3).then(function (j) {
-      if (j && j.ok) { wishes = j.list || []; drawWishes(); }
+      if (j && j.ok) { wishes = j.list || []; drawWishes(); drawCaps(j); }
       else $("wCount").textContent = j && j.err === "pw" ? "密碼錯誤，請重新登入" : "讀不到，請按重新整理";
     }).catch(function () { $("wCount").textContent = "網路不穩，請按重新整理"; });
   }

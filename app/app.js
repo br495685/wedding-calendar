@@ -9,6 +9,7 @@
   // ---------- 中緬文 ----------
   // 緬文為 Claude 翻譯，待懂緬文的家人確認
   var MY = {
+    "開場影片播完了！有些小卡變身囉 🎰": "ဖွင့်ပွဲဗီဒီယို ပြီးပါပြီ! ကတ်အချို့ ပြောင်းသွားပါပြီ 🎰",
     "婚禮進度": "မင်္ဂလာပွဲ အစီအစဉ်",
     "祝福簽名簿": "ဆုတောင်းစာ ရေးရန်",
     "照片牆": "ဓာတ်ပုံများ",
@@ -22,12 +23,21 @@
     "這個功能很快就會開放 ♡": "ဤအပိုင်းကို မကြာမီ ဖွင့်ပါမည် ♡",
     "歡迎留言": "ဆုတောင်းစာ ရေးနိုင်ပါပြီ",
     "回首頁": "ပင်မစာမျက်နှာ",
+    "卡通合照框": "ကာတွန်း ဓာတ်ပုံဘောင်",
+    "拍一張跟新人卡通的合照": "သတို့သားသတို့သမီး ကာတွန်းနှင့် အတူ ဓာတ်ပုံရိုက်ရန်",
+    "點一下關閉": "ပိတ်ရန် နှိပ်ပါ",
+    "新人進場囉！請抬頭看 ♡": "သတို့သားသတို့သမီး ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
+    "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡"
   };
   APP.MY = MY;
   function T(zh) { return LANG === "my" && MY[zh] ? MY[zh] : zh; }
   APP.T = T;
   APP.langHooks = [];
+  // 開場影片播完（新人進場＝第 3 步）之前，梗卡用平常版本；求婚貼圖、門後合照框先藏起來
+  APP.UNLOCK_STEP = 3;
+  APP.unlockHooks = [];
+  APP.unlocked = function () { return !!APP._u; };
   APP.MYNUM = function (s) { return MYNUM(s); };
   function MYNUM(s) { return LANG === "my" ? String(s).replace(/[0-9]/g, function (d) { return "၀၁၂၃၄၅၆၇၈၉"[d]; }) : String(s); }
 
@@ -77,6 +87,10 @@
   }
   var isDay = function () { return FORCE_DAY || APP.todayTW() >= APP.WEDDING_DAY; };
 
+  function daysLeft() {
+    var t = Date.parse(APP.WEDDING_DAY + "T00:00:00+08:00"), today = Date.parse(APP.todayTW() + "T00:00:00+08:00");
+    return Math.max(0, Math.round((t - today) / 864e5));
+  }
   function hhmm(ms) { var d = new Date(ms + 8 * 3600 * 1000); return d.toISOString().slice(11, 16); }
 
   function render() {
@@ -92,7 +106,18 @@
     var pct = step <= 1 ? 0 : Math.min(step, N) - 1;
     fill.style.width = (pct / (N - 1) * 83.34) + "%";
 
+    var u = step >= APP.UNLOCK_STEP;
+    if (APP._u !== u) {
+      var was = APP._u; APP._u = u;
+      APP.unlockHooks.forEach(function (f) { f(u); });
+      if (was === false && u && state.fetched) setTimeout(function () { APP.toast(T("開場影片播完了！有些小卡變身囉 🎰")); }, 1500);
+    }
     var now = document.getElementById("now"), next = document.getElementById("next"), upd = document.getElementById("upd");
+    // 卡通跟著進度換姿勢
+    var POSE = ["hello", "hello", "eat2", "hand", "toast", "heart", "bye", "sleep2"];
+    var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, 7)];
+    var pimg = document.getElementById("pose");
+    if (pimg.getAttribute("data-k") !== pk) { pimg.setAttribute("data-k", pk); pimg.src = "img/pose/" + pk + ".webp"; pimg.className = "pose p-" + pk; void pimg.offsetWidth; pimg.classList.add("in"); }
     if (step >= 1 && step <= N) {
       var cur = S[step - 1], nx = S[step];
       now.innerHTML = '<small>' + (my ? "ယခု" : "現在") + '</small>' + (my ? cur.myLong : cur.zhLong) + (my ? "" : " ♡");
@@ -104,8 +129,9 @@
       now.innerHTML = '<small>' + (my ? "ယနေ့" : "今天") + '</small>' + (my ? "၁၁:၃၀ မှ ဧည့်ကြို စတင်ပါမည်" : "11:30 開始迎賓");
       next.textContent = my ? "စောစော ရောက်ရှိ ထိုင်ခုံယူနိုင်ပါသည်" : "歡迎提早入座 ♡";
     } else {
-      now.innerHTML = '<small>' + (my ? "၂၀၂၇ ခုနှစ်၊ မတ်လ ၁၃ ရက် (စနေနေ့)" : "2027 年 3 月 13 日 (六)") + '</small>' + (my ? "မင်္ဂလာနေ့တွင် ဤနေရာ၌ ပြပါမည်" : "婚禮當天即時顯示");
-      next.textContent = my ? "ယခုအချိန်ဖြစ်နေသော အစီအစဉ်ကို ဤနေရာတွင် ကြည့်နိုင်ပါသည်" : "當天打開這裡，就知道現在進行到哪裡";
+      var days = daysLeft();
+      now.innerHTML = '<small>' + (my ? "မင်္ဂလာနေ့အထိ" : "距離 3/13 婚禮還有") + '</small><span class="cd"><b>' + MYNUM(days) + "</b>" + (my ? " ရက်" : " 天") + "</span>";
+      next.textContent = my ? "မင်္ဂလာနေ့တွင် ယခုအစီအစဉ်ကို ဤနေရာ၌ ကြည့်နိုင်ပါသည်" : "當天打開這裡，就知道現在進行到哪裡";
     }
     upd.textContent = (state.ok && state.fetched && (step >= 1)) ? (my ? "နောက်ဆုံး ပြင်ဆင်ချိန် " + MYNUM(hhmm(state.fetched)) : "更新時間 " + hhmm(state.fetched)) : "";
   }
@@ -117,6 +143,8 @@
     busy = true;
     APP.call({ action: "progress" }, 3).then(function (j) {
       if (j && j.ok && typeof j.step === "number") {
+        var prev = state.fetched ? state.step : null;
+        if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };
         try { localStorage.setItem("appProgress", JSON.stringify(state)); } catch (e) {}
         render();
@@ -132,7 +160,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
-  var VIEWS = { wish: "wishView" };
+  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView" };
   APP.viewHooks = [];
   function route() {
     var m = location.hash.match(/^#\/(\w+)/), v = m && VIEWS[m[1]] ? m[1] : "";
@@ -155,6 +183,52 @@
   route();
   // 第一次開：0–2 秒隨機延遲再讀，避免大家同一秒打開
   setTimeout(load, Math.random() * 2000);
+
+  // ---------- 進場撒花（櫻花瓣）＋震動 ----------
+  function celebrate(step) {
+    var box = document.getElementById("petals"); box.innerHTML = "";
+    for (var i = 0; i < 46; i++) {
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.animationDelay = (Math.random() * 2.2) + "s";
+      p.style.animationDuration = (4 + Math.random() * 3) + "s";
+      p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      p.style.setProperty("--s", (0.6 + Math.random() * 0.8).toFixed(2));
+      box.appendChild(p);
+    }
+    box.classList.add("on");
+    try { navigator.vibrate && navigator.vibrate([120, 80, 120]); } catch (e) {}
+    toast(T(step === 5 ? "新人二次進場囉！請抬頭看 ♡" : "新人進場囉！請抬頭看 ♡"));
+    setTimeout(function () { box.classList.remove("on"); box.innerHTML = ""; }, 9000);
+  }
+  APP.celebrate = celebrate;
+  if (/[?&]petals=1/.test(qs)) setTimeout(function () { celebrate(3); }, 600);
+
+  // ---------- 彩蛋：連點 logo 5 下 ----------
+  var EGG = [
+    ["e_sleepy", "噓～新娘在偷睡 💤", "သတို့သမီး အိပ်ပျော်နေပါသည် 💤"],
+    ["e_messy", "是誰把我吵醒的！", "ဘယ်သူ နှိုးလိုက်တာလဲ!"],
+    ["e_eat", "新郎的真面目：大胃王 🍔", "သတို့သားက စားကြီးပါ 🍔"],
+    ["e_pop", "吃太飽…釦子飛出去了！", "ဗိုက်ပြည့်လွန်းလို့ ကြယ်သီးပြုတ်သွားပြီ!"],
+    ["e_bed", "婚前日常：滑手機滑到睡著 😴", "ဖုန်းကြည့်ရင်း အိပ်ပျော်သွားတယ် 😴"]
+  ];
+  var taps = 0, tapT = null, lastEgg = -1;
+  document.getElementById("logo").addEventListener("click", function () {
+    taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 1500);
+    if (taps >= 5) { taps = 0; showEgg(); }
+  });
+  function showEgg(n) {
+    var L = EGG;
+    var k = n != null ? n : Math.floor(Math.random() * L.length);
+    if (n == null && k === lastEgg) k = (k + 1) % L.length; lastEgg = k;
+    var e = L[k], box = document.getElementById("egg");
+    document.getElementById("eggImg").src = "img/pose/" + e[0] + ".webp";
+    document.getElementById("eggTxt").textContent = LANG === "my" ? e[2] : e[1];
+    box.hidden = false; box.classList.remove("pop"); void box.offsetWidth; box.classList.add("pop");
+    try { navigator.vibrate && navigator.vibrate(60); } catch (x) {}
+  }
+  document.getElementById("egg").addEventListener("click", function () { this.hidden = true; });
+  var em = qs.match(/[?&]egg=(\d)/); if (em) setTimeout(function () { showEgg(+em[1]); }, 600);
 
   // ---------- 加到主畫面（離線也能開外殼） ----------
   // 首頁才讀進度；子頁不用
