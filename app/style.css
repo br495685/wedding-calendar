@@ -494,3 +494,9 @@ button.gfull i{margin-left:auto;font-style:normal;font-size:24px;color:var(--acc
 .gsbtn{flex:1;min-height:58px;border-radius:18px;border:1px solid var(--rose);background:#fff;color:var(--accent);font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;font-weight:700;cursor:pointer}
 .gsbtn.next{background:linear-gradient(180deg,#C9727A,#A9484E);color:#fff;border:0;box-shadow:0 6px 16px rgba(169,72,78,.25)}
 .gsno{min-width:54px;text-align:center;font-family:'Cinzel',serif;font-size:14px;color:var(--soft)}
+
+/* 語言切換：跟喜帖一樣藏在頁尾右下角的櫻花上（一朵花的位置＋下面很淡的小字） */
+footer .fbw{position:absolute;right:0;bottom:0;width:58%;line-height:0}
+footer .fbw .fb-r{position:static;width:100%}
+#langBtn{position:absolute;left:55%;top:63%;width:64px;height:64px;transform:translate(-50%,-50%);border:0;border-radius:50%;background:transparent;color:transparent;font-size:0;cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:normal;padding:0}
+#langBtn::after{content:attr(data-label);position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-25%);white-space:nowrap;font-family:'Noto Sans Myanmar','Noto Serif TC',sans-serif;font-size:11px;color:#B89A97;opacity:.75}

@@ -18,11 +18,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=5">
 <script>
-// 語言：網址 #my 或 ?l=my → 緬文；否則沿用上次選的
-(function(){var l="zh";try{l=localStorage.getItem("appLang")||"zh"}catch(e){}
+// 語言：網址 #my 或 ?l=my、或手機語言是緬文 → 緬文；否則沿用上次選的
+// 切換鍵跟喜帖一樣，藏在頁尾右下角的櫻花上
+(function(){var l="zh",seen=false;try{l=localStorage.getItem("appLang")||"zh";seen=localStorage.getItem("appMySeen")==="1"}catch(e){}
+var nav=(navigator.languages&&navigator.languages[0])||navigator.language||"";
+if(!seen&&/^my\b/i.test(nav))l="my";
 if(/^#my/.test(location.hash)||/[?&]l=my/.test(location.search))l="my";
 if(/[?&]l=zh/.test(location.search))l="zh";
-window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
+if(l==="my"){seen=true;try{localStorage.setItem("appMySeen","1")}catch(e){}}
+window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");if(seen)d.classList.add("mys");})();
 </script>
 </head>
 <body>
@@ -30,7 +34,6 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
   <img class="fl fl-l" src="img/bl.jpg" alt="" aria-hidden="true">
   <img class="fl fl-r" src="img/br.jpg" alt="" aria-hidden="true">
 
-  <button class="lang" id="langBtn" type="button">မြန်မာ</button>
 
   <main id="home">
   <header>
@@ -211,7 +214,7 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
   <footer>
     <p>Thank you for being<br>part of our story</p>
     <img class="fb fb-l" src="img/bl.jpg" alt="" aria-hidden="true">
-    <img class="fb fb-r" src="img/br.jpg" alt="" aria-hidden="true">
+    <div class="fbw"><img class="fb fb-r" src="img/br.jpg" alt="" aria-hidden="true"><button id="langBtn" type="button" data-label="မြန်မာ" aria-label="切換語言 / ဘာသာစကား ပြောင်းရန်">မြန်မာ</button></div>
   </footer>
 </div>
 <div class="toast" id="toast" hidden></div>

@@ -46,7 +46,7 @@
   function applyLang() {
     document.documentElement.classList.toggle("my", LANG === "my");
     document.documentElement.lang = LANG === "my" ? "my" : "zh-Hant";
-    langBtn.textContent = LANG === "my" ? "中文" : "မြန်မာ";
+    langBtn.textContent = LANG === "my" ? "中文" : "မြန်မာ"; langBtn.setAttribute("data-label", langBtn.textContent);
     document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); });
     document.querySelectorAll("[data-ph]").forEach(function (el) { el.placeholder = T(el.getAttribute("data-ph")); });
     APP.langHooks.forEach(function (f) { f(); });
