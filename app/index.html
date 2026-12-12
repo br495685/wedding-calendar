@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="皓柔婚禮">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 <script>
 // 語言：網址 #my 或 ?l=my、或手機語言是緬文 → 緬文；否則沿用上次選的
 // 切換鍵跟喜帖一樣，藏在頁尾右下角的櫻花上
@@ -54,6 +54,23 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <p class="upd" id="upd"></p>
   </section>
 
+  <section class="card wifi" id="wifi" hidden>
+    <p class="wt">📶 <span data-i="會場 Wi-Fi">會場 Wi-Fi</span></p>
+    <p class="wrow"><small data-i="名稱">名稱</small><b id="wifiName"></b></p>
+    <p class="wrow"><small data-i="密碼">密碼</small><b id="wifiPw"></b><button type="button" id="wifiCopy" data-i="複製密碼">複製密碼</button></p>
+  </section>
+
+  <section class="card memo" id="memo" hidden>
+    <p class="script">Thank You</p>
+    <h3 data-i="謝謝您來參加我們的婚禮 ♡">謝謝您來參加我們的婚禮 ♡</h3>
+    <p class="mcnt" id="memoCnt"></p>
+    <div class="mbtns">
+      <button type="button" data-go="photo"><span>📷</span><b data-i="照片牆">照片牆</b></button>
+      <button type="button" data-go="quiz"><span>💞</span><b data-i="題目回顧">題目回顧</b></button>
+      <button type="button" data-go="gacha"><span>📖</span><b data-i="我們的故事">我們的故事</b></button>
+    </div>
+  </section>
+
   <div class="orn" aria-hidden="true"><i></i><span>♡</span><i></i></div>
 
   <div class="tiles" id="tiles">
@@ -84,6 +101,7 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
   </div>
 
   <button class="booth" type="button" data-go="frame"><span class="cam">📸</span><span><b data-i="卡通合照框">卡通合照框</b><small data-i="拍一張跟新人卡通的合照">拍一張跟新人卡通的合照</small></span><span class="arr">›</span></button>
+  <button class="booth mbooth" type="button" data-go="menu" hidden><span class="cam">🍽️</span><span><b data-i="婚宴菜單">婚宴菜單</b><small data-i="今天吃什麼">今天吃什麼</small></span><span class="arr">›</span></button>
   <button class="booth gbooth" type="button" data-go="gacha"><span class="cam">🎰</span><span><b data-i="皓柔扭蛋">皓柔扭蛋</b><small data-i="轉一下抽一張小卡">轉一下抽一張小卡</small></span><span class="arr">›</span></button>
 
   <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
@@ -239,6 +257,16 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <div id="qBox"></div>
   </section>
 
+  <!-- ===== 婚宴菜單 ===== -->
+  <section id="menuView" class="sub" hidden>
+    <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
+    <div class="subhead">
+      <p class="script">Wedding Banquet</p>
+      <h2 data-i="婚宴菜單">婚宴菜單</h2>
+    </div>
+    <div class="card menucard" id="menuBox"></div>
+  </section>
+
   <!-- ===== 找座位 ===== -->
   <section id="seatView" class="sub" hidden>
     <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
@@ -267,14 +295,15 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
 <div class="petals" id="petals" aria-hidden="true"></div>
 <div class="egg" id="egg" hidden><div class="eggbox"><img id="eggImg" alt=""><p id="eggTxt"></p><small data-i="點一下關閉">點一下關閉</small></div></div>
 
-<script src="config.js?v=9"></script>
-<script src="app.js?v=9"></script>
-<script src="wish.js?v=9"></script>
-<script src="seat.js?v=9"></script>
-<script src="frame.js?v=9"></script>
-<script src="gacha.js?v=9"></script>
-<script src="photo.js?v=9"></script>
-<script src="quiz-data.js?v=9"></script>
-<script src="quiz.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="app.js?v=10"></script>
+<script src="wish.js?v=10"></script>
+<script src="seat.js?v=10"></script>
+<script src="frame.js?v=10"></script>
+<script src="gacha.js?v=10"></script>
+<script src="photo.js?v=10"></script>
+<script src="quiz-data.js?v=10"></script>
+<script src="quiz.js?v=10"></script>
+<script src="menu.js?v=10"></script>
 </body>
 </html>

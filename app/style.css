@@ -686,3 +686,31 @@ html.my .qrvh,html.my .qrvrev p{font-family:'Noto Sans Myanmar',sans-serif;lette
 /* 管理頁：還缺的照片 */
 .qmiss{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#FFF4E0;border:1px solid #F0D9A8;color:#8a5a12;font-size:15px;line-height:1.6;text-align:left}
 .qmiss:empty{display:none}
+
+/* 婚禮當天 Wi-Fi 卡 */
+.wifi{margin:14px 0 0;padding:14px 18px}
+.wifi .wt{margin:0 0 6px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:18px;color:var(--accent)}
+.wrow{display:flex;align-items:center;gap:10px;margin:6px 0 0;font-size:17px}
+.wrow small{width:42px;color:var(--soft);font-size:14px}
+.wrow b{flex:1;font-family:ui-monospace,Menlo,monospace;font-weight:600;letter-spacing:.03em;color:var(--ink);word-break:break-all}
+.wrow button{border:1px solid var(--rose);background:#fff;color:var(--accent);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+/* 婚禮後紀念卡 */
+.memo{margin:14px 0 0;text-align:center;padding:18px 16px 20px}
+.memo .script{margin:0;font-size:34px}
+.memo h3{margin:4px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:21px;color:var(--ink);line-height:1.5}
+.mcnt{margin:8px 0 0;font-size:16px;color:var(--soft)}
+.mcnt b{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--accent);margin:0 2px}
+.mcnt:empty{display:none}
+.mbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.mbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:#FFF8F6;font:inherit;color:var(--accent);cursor:pointer}
+.mbtns span{font-size:26px}.mbtns b{font-size:15px;font-weight:500}
+html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;font-size:15px;line-height:1.7}
+/* 婚宴菜單 */
+.menucard{padding:22px 18px 18px;text-align:center}
+.menucard .msec{margin:18px 0 6px;font-size:13px;letter-spacing:.3em;color:var(--gold);font-family:'Cinzel',serif}
+.menucard .msec:first-child{margin-top:0}
+.menucard .dish{margin:0;padding:9px 0;border-bottom:1px dashed var(--line);font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;color:var(--ink);line-height:1.5}
+.menucard .dish small{display:block;font-family:'Noto Serif TC',serif;font-size:13px;color:var(--soft);margin-top:2px}
+.menucard .mnote{margin:16px 0 0;font-size:12px;color:var(--soft)}
+.menucard .mwait{margin:10px 0;font-size:17px;color:var(--soft);line-height:1.7}
+html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16px;line-height:1.8}

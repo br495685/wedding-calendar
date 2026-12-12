@@ -22,6 +22,10 @@
     "看大家的照片": "ဓာတ်ပုံများ ကြည့်ရန်",
     "婚禮當天現場玩": "မင်္ဂလာနေ့တွင် အတူကစားမည်",
     "進行中！點我加入": "စတင်နေပါပြီ! နှိပ်ပြီး ဝင်ပါ",
+    "會場 Wi-Fi": "ခန်းမ Wi-Fi", "名稱": "အမည်", "密碼": "စကားဝှက်", "複製密碼": "ကူးယူရန်", "已複製 ✓": "ကူးပြီးပါပြီ ✓",
+    "謝謝您來參加我們的婚禮 ♡": "ကျွန်ုပ်တို့၏ မင်္ဂလာပွဲသို့ လာရောက်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည် ♡",
+    "題目回顧": "မေးခွန်းများ ပြန်ကြည့်ရန်", "我們的故事": "ကျွန်ုပ်တို့ ဇာတ်လမ်း",
+    "婚宴菜單": "မင်္ဂလာ မီနူး", "今天吃什麼": "ယနေ့ ဟင်းလျာများ",
     "名字請用中文或英文輸入": "အမည်ကို တရုတ် သို့မဟုတ် အင်္ဂလိပ်လို ရိုက်ပေးပါ",
     "祝福請用中文或英文寫": "ဆုတောင်းစကားကို တရုတ် သို့မဟုတ် အင်္ဂလိပ်လို ရေးပေးပါ",
     "3/13 當天開放": "၃/၁၃ မင်္ဂလာနေ့တွင် ဖွင့်မည်",
@@ -93,11 +97,45 @@
   APP.gateTiles = gateTiles;
   setInterval(function () { gateTiles(); if (APP.view === "gacha" || APP.view === "photo") document.getElementById(APP.view === "gacha" ? "gachaView" : "photoView").classList.toggle("locked", APP.gated()); }, 60000);
 
+  // ---------- 婚禮當天 Wi-Fi 卡、婚禮後的紀念卡、菜單入口 ----------
+  var memoFetched = false;
+  function homeExtras(step) {
+    var W = APP.WIFI || {}, t = APP.now(), after = step > N || t >= Date.parse(APP.REVIEW_AT);
+    var wifi = document.getElementById("wifi");
+    wifi.hidden = !(W.name && isDay() && !after);
+    if (!wifi.hidden) { document.getElementById("wifiName").textContent = W.name; document.getElementById("wifiPw").textContent = W.pw || "—"; }
+    document.getElementById("memo").hidden = !after;
+    APP._after = after;
+    var qt = document.querySelector('.tile[data-f="quiz"]');
+    if (!qt.classList.contains("live")) qt.querySelector(".s").textContent = T(after ? "題目回顧" : "婚禮當天現場玩");
+    if (after && !memoFetched) { memoFetched = true; memoCount(); }
+    document.querySelector(".mbooth").hidden = !(APP.MENU && (isDay() || APP.tester()));
+  }
+  function memoCount() {
+    var el = document.getElementById("memoCnt"), w = null, p = null;
+    function show() {
+      el.innerHTML = LANG === "my" ? "ဆုတောင်းစာ <b>" + MYNUM(w || 0) + "</b>・ဓာတ်ပုံ <b>" + MYNUM(p || 0) + "</b>"
+        : "大家一共留下 <b>" + (w || 0) + "</b> 則祝福、<b>" + (p || 0) + "</b> 張照片";
+    }
+    if (DEMO != null) { w = 86; p = 342; return show(); }
+    APP.call({ action: "wishes" }, 2).then(function (j) { if (j && j.ok) { w = (j.list || []).length; show(); } }).catch(function () {});
+    APP.call({ action: "photos" }, 2).then(function (j) { if (j && j.ok) { p = (j.list || []).length; show(); } }).catch(function () {});
+  }
+  document.getElementById("wifiCopy").onclick = function () {
+    var b = this, pw = (APP.WIFI || {}).pw || "";
+    var done = function () { b.textContent = T("已複製 ✓"); setTimeout(function () { b.textContent = T("複製密碼"); }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(pw).then(done, function () {});
+    else { var ta = document.createElement("textarea"); ta.value = pw; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} ta.remove(); }
+  };
+  // 預覽：?wifi=1 假 Wi-Fi、?menu=A／B 假裝菜單已決定
+  if (/[?&]wifi=1/.test(qs)) APP.WIFI = { name: "MO_Wedding_Guest", pw: "wedding0313" };
+  if (/[?&]menu=[AB]/.test(qs)) APP.MENU = qs.match(/[?&]menu=([AB])/)[1];
+
   // 皓柔知多少進行中：首頁那格閃一下、標「進行中！點我加入」
   function quizLive(on) {
     var t = document.querySelector('.tile[data-f="quiz"]'), s = t.querySelector(".s");
     t.classList.toggle("live", on);
-    s.textContent = T(on ? "進行中！點我加入" : "婚禮當天現場玩");
+    s.textContent = T(on ? "進行中！點我加入" : APP._after ? "題目回顧" : "婚禮當天現場玩");
   }
   APP.quizLive = quizLive;
   if (/[?&]qlive=1/.test(qs)) setTimeout(function () { quizLive(true); }, 300);
@@ -176,6 +214,7 @@
       now.innerHTML = '<small>' + (my ? "မင်္ဂလာနေ့အထိ" : "距離 3/13 婚禮還有") + '</small><span class="cd"><b>' + MYNUM(days) + "</b>" + (my ? " ရက်" : " 天") + "</span>";
       next.textContent = my ? "မင်္ဂလာနေ့တွင် ယခုအစီအစဉ်ကို ဤနေရာ၌ ကြည့်နိုင်ပါသည်" : "當天打開這裡，就知道現在進行到哪裡";
     }
+    homeExtras(step);
     upd.textContent = (state.ok && state.fetched && (step >= 1)) ? (my ? "နောက်ဆုံး ပြင်ဆင်ချိန် " + MYNUM(hhmm(state.fetched)) : "更新時間 " + hhmm(state.fetched)) : "";
   }
 
@@ -204,7 +243,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
-  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView" };
+  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView", menu: "menuView" };
   APP.viewHooks = [];
   // 首頁一打開只看得到進度卡：底部提示「往下滑」，滑下去就消失
   (function () {
