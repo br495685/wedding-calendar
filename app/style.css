@@ -678,3 +678,11 @@ html.nofoot .sub{padding-bottom:36px}
 .qrvnav{display:flex;gap:10px;margin-top:14px}
 .qrvnav .gsbtn:disabled{opacity:.35}
 html.my .qrvh,html.my .qrvrev p{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-weight:500}
+
+/* 皓柔知多少進行中：首頁那格 */
+.tile.live{border-color:var(--rose);animation:qlive 1.6s ease-in-out infinite}
+.tile.live .s{background:var(--accent);color:#fff;border-color:var(--accent)}
+@keyframes qlive{0%,100%{box-shadow:0 6px 18px rgba(169,72,78,.06)}50%{box-shadow:0 0 0 4px rgba(201,114,122,.35),0 8px 22px rgba(169,72,78,.18)}}
+/* 管理頁：還缺的照片 */
+.qmiss{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:#FFF4E0;border:1px solid #F0D9A8;color:#8a5a12;font-size:15px;line-height:1.6;text-align:left}
+.qmiss:empty{display:none}

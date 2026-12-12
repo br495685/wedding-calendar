@@ -104,7 +104,9 @@
     var cap = mode === "cap";
     var n = nameEl.value.trim().slice(0, MAXN), m = msgEl.value.trim().slice(0, cap ? MAXC : MAXM);
     if (!n) { say(T("請寫上您的大名"), "err"); nameEl.focus(); return; }
+    if (APP.hasMy(n)) { say(T("名字請用中文或英文輸入"), "err"); nameEl.focus(); return; }
     if (!m) { say(T("請寫一句祝福"), "err"); msgEl.focus(); return; }
+    if (APP.hasMy(m)) { say(T("祝福請用中文或英文寫"), "err"); msgEl.focus(); return; }   // 新人 2026-12-13：名字和祝福都不收緬文字
     try { localStorage.setItem("wishName", n); } catch (e2) {}
     if (!pendingId) pendingId = newId();
     var w = { id: pendingId, n: n, m: m, s: cap ? "" : picked, t: Date.now() };

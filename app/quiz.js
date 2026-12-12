@@ -149,9 +149,9 @@
       '<ol class="qtop">' + top.map(function (t) { return "<li><b>" + N(t[2]) + "</b><span>" + esc(t[0]) + "</span><em>" + fmt(t[1]) + "</em></li>"; }).join("") + "</ol></div>" : "";
     var a = key[rvI], r = qd.rev || {};
     var opts = '<div class="qopts' + (qd.img ? " grid" : "") + ' qrvopts">' + [0, 1, 2, 3].map(function (k) { return optBtn(qd, k, k === a ? " ok" : " dim"); }).join("") + "</div>";
-    var txt = my() ? r.my : r.zh;
+    var txt = my() ? (r.rmy || r.my) : (r.rzh || r.zh);
     var revBox = (r.img || txt) ? '<div class="qrvrev">' + (r.img ? '<img src="' + r.img + '" alt="" onerror="this.remove()">' : "") +
-      (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄)/g, "&nbsp;$1") + "</p>" : "") + "</div>" : "";
+      (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄|🎵)/g, "&nbsp;$1") + "</p>" : "") + "</div>" : "";
     box.innerHTML = board + '<p class="qrvh">' + T("題目回顧") + "</p>" +
       '<div class="qcard qrv" id="qRv">' + head(rvI) + '<h3 class="qtext">' + esc(L(qd)) + "</h3>" + opts +
       '<p class="qsub qans">' + T("答案是") + " " + OPT[a].s + " " + esc(my() ? qd.o[a][1] : qd.o[a][0]) + "</p>" + revBox + "</div>" +
@@ -177,6 +177,7 @@
       e.preventDefault();
       var n = inp.value.trim();
       if (!n) { $("qMsg").textContent = T("請先寫名字喔"); return; }
+      if (APP.hasMy(n)) { $("qMsg").textContent = T("名字請用中文或英文輸入"); return; }
       var btn = this.querySelector("button"); btn.disabled = true;
       var done = function () { name = n; joined = true; editing = false; try { localStorage.setItem("quizName", n); localStorage.setItem("quizJoined", pid + "|" + n); } catch (x) {} render(); load(); };
       if (DEMO) return done();

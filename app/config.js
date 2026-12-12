@@ -73,3 +73,6 @@ APP.gated = function () {
   var t = APP.now();
   return t >= Date.parse(APP.GATE_CLOSE) && t < Date.parse(APP.GATE_OPEN) && !APP.tester();
 };
+
+// 名字欄不收緬文字（名單只有中文／英文，排行榜大螢幕也只有中文）；祝福內容可以寫緬文
+APP.hasMy = function (s) { return /[\u1000-\u109F\uAA60-\uAA7F\uA9E0-\uA9FF]/.test(String(s || "")); };

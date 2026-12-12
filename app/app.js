@@ -21,6 +21,9 @@
     "往下滑：留言・照片牆・找座位・扭蛋": "အောက်ကို ဆွဲပါ — ဆုတောင်း・ဓာတ်ပုံ・ထိုင်ခုံ・ကံစမ်း",
     "看大家的照片": "ဓာတ်ပုံများ ကြည့်ရန်",
     "婚禮當天現場玩": "မင်္ဂလာနေ့တွင် အတူကစားမည်",
+    "進行中！點我加入": "စတင်နေပါပြီ! နှိပ်ပြီး ဝင်ပါ",
+    "名字請用中文或英文輸入": "အမည်ကို တရုတ် သို့မဟုတ် အင်္ဂလိပ်လို ရိုက်ပေးပါ",
+    "祝福請用中文或英文寫": "ဆုတောင်းစကားကို တရုတ် သို့မဟုတ် အင်္ဂလိပ်လို ရေးပေးပါ",
     "3/13 當天開放": "၃/၁၃ မင်္ဂလာနေ့တွင် ဖွင့်မည်",
     "3/13 婚禮當天開放": "၃/၁၃ မင်္ဂလာနေ့တွင် ဖွင့်မည်",
     "轉一下抽一張小卡": "လှည့်ပြီး ကတ်တစ်ကတ် ရယူပါ",
@@ -89,6 +92,15 @@
   }
   APP.gateTiles = gateTiles;
   setInterval(function () { gateTiles(); if (APP.view === "gacha" || APP.view === "photo") document.getElementById(APP.view === "gacha" ? "gachaView" : "photoView").classList.toggle("locked", APP.gated()); }, 60000);
+
+  // 皓柔知多少進行中：首頁那格閃一下、標「進行中！點我加入」
+  function quizLive(on) {
+    var t = document.querySelector('.tile[data-f="quiz"]'), s = t.querySelector(".s");
+    t.classList.toggle("live", on);
+    s.textContent = T(on ? "進行中！點我加入" : "婚禮當天現場玩");
+  }
+  APP.quizLive = quizLive;
+  if (/[?&]qlive=1/.test(qs)) setTimeout(function () { quizLive(true); }, 300);
 
   // ---------- 提示 ----------
   var toastEl = document.getElementById("toast"), toastT;
@@ -177,6 +189,7 @@
         var prev = state.fetched ? state.step : null;
         if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };
+        quizLive(!!j.qz);
         try { localStorage.setItem("appProgress", JSON.stringify(state)); } catch (e) {}
         render();
       }

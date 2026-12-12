@@ -149,6 +149,7 @@
     e.preventDefault();
     var n = nameEl.value.replace(/\s+/g, "").trim();
     if (!n) { say(T("請輸入您的姓名"), "err"); return; }
+    if (APP.hasMy(n)) { say(T("名字請用中文或英文輸入"), "err"); return; }
     btn.disabled = true; say(T("查詢中…"));
     var p = DEMO ? new Promise(function (ok) { setTimeout(function () { ok(/^找不到/.test(n) ? { ok: true, found: false } : { ok: true, found: true, table: DEMO_T || "5", name: n, family: true }); }, 400); })
                  : APP.call({ action: "seat", name: n }, 4);
