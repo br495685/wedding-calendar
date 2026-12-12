@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="皓柔婚禮">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script>
 // 語言：網址 #my 或 ?l=my → 緬文；否則沿用上次選的
 (function(){var l="zh";try{l=localStorage.getItem("appLang")||"zh"}catch(e){}
@@ -30,8 +30,10 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
   <img class="fl fl-l" src="img/bl.jpg" alt="" aria-hidden="true">
   <img class="fl fl-r" src="img/br.jpg" alt="" aria-hidden="true">
 
+  <button class="lang" id="langBtn" type="button">မြန်မာ</button>
+
+  <main id="home">
   <header>
-    <button class="lang" id="langBtn" type="button">မြန်မာ</button>
     <img class="logo" src="img/logo.webp" alt="CL" width="132" height="96">
     <p class="script">Our Wedding Day</p>
     <p class="names">俊皓<span class="h">♥</span>良柔</p>
@@ -51,11 +53,11 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
   <div class="orn" aria-hidden="true"><i></i><span>♡</span><i></i></div>
 
   <div class="tiles" id="tiles">
-    <button class="tile off" type="button" data-f="wish">
+    <button class="tile" type="button" data-f="wish">
       <span class="ic"><svg viewBox="0 0 40 40"><path d="M11 7h15l5 5v21H11z"/><path d="M15.5 16h11M15.5 21h11M15.5 26h7"/><path d="M26 7v5h5"/></svg></span>
       <span class="en">Guestbook</span>
       <span class="t" data-i="祝福簽名簿">祝福簽名簿</span>
-      <span class="s" data-i="即將開放">即將開放</span>
+      <span class="s on" data-i="歡迎留言">歡迎留言</span>
     </button>
     <button class="tile off" type="button" data-f="photo">
       <span class="ic"><svg viewBox="0 0 40 40"><rect x="7" y="11" width="26" height="20" rx="3"/><circle cx="20" cy="21" r="5"/><path d="M15 11l2-3h6l2 3"/></svg></span>
@@ -78,6 +80,40 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
   </div>
 
   <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
+  </main>
+
+  <!-- ===== 祝福簽名簿 ===== -->
+  <section id="wishView" class="sub" hidden>
+    <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
+    <div class="subhead">
+      <p class="script">Guestbook</p>
+      <h2 data-i="祝福簽名簿">祝福簽名簿</h2>
+      <p class="lead" data-i="留一句話給俊皓和良柔 ♡">留一句話給俊皓和良柔 ♡</p>
+    </div>
+
+    <form class="card wform" id="wForm" novalidate>
+      <label class="fl1" for="wName" data-i="您的名字">您的名字</label>
+      <input id="wName" maxlength="20" autocomplete="name" data-ph="例如：王小明、小明阿姨">
+      <label class="fl1" for="wMsg" data-i="想對新人說的話">想對新人說的話</label>
+      <textarea id="wMsg" rows="4" maxlength="100" data-ph="恭喜你們！祝…"></textarea>
+      <div class="cnt"><span id="wCnt">0</span> / 100</div>
+      <p class="fl1"><span data-i="選一個貼圖">選一個貼圖</span> <small data-i="（可以不選）">（可以不選）</small></p>
+      <div class="stk" id="wStk"></div>
+      <button class="bigbtn" id="wSend" type="submit"><span data-i="送出祝福">送出祝福</span> ♡</button>
+      <p class="msg" id="wMsgOut" aria-live="polite"></p>
+    </form>
+
+    <div class="card wdone" id="wDone" hidden>
+      <div class="big">♡</div>
+      <p class="t1" data-i="收到您的祝福了！">收到您的祝福了！</p>
+      <p class="t2" data-i="謝謝您，俊皓和良柔都會看到 ♡">謝謝您，俊皓和良柔都會看到 ♡</p>
+      <button class="bigbtn ghost" id="wAgain" type="button" data-i="再寫一則">再寫一則</button>
+    </div>
+
+    <div class="orn" aria-hidden="true"><i></i><span>♡</span><i></i></div>
+    <p class="wcount" id="wCount"></p>
+    <div class="wlist" id="wList"></div>
+  </section>
 
   <footer>
     <p>Thank you for being<br>part of our story</p>
@@ -87,7 +123,8 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="config.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="wish.js?v=3"></script>
 </body>
 </html>

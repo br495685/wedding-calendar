@@ -116,3 +116,77 @@ html.my .toast{font-size:15px}
 .msg.err{color:#B3261E}
 .msg.ok{color:#2E7D4F}
 .sect{margin:22px 0 6px;font-size:14px;color:var(--soft);text-align:center;letter-spacing:.08em}
+
+/* ===== 子頁共用 ===== */
+.sub{position:relative;z-index:1;padding-top:16px}
+.back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 16px 6px 12px;border:1px solid rgba(192,138,74,.45);background:rgba(255,255,255,.8);border-radius:999px;color:var(--accent);font-family:inherit;font-size:16px;cursor:pointer;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.back span:first-child{font-size:24px;line-height:1;margin-top:-3px}
+html.my .back{font-size:14px}
+.subhead{text-align:center;margin:14px 0 18px}
+.subhead .script{font-size:40px;margin:0}
+.subhead h2{margin:0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:24px;letter-spacing:.2em;text-indent:.2em;color:var(--ink)}
+html.my .subhead h2{font-family:'Noto Sans Myanmar',sans-serif;font-size:20px;letter-spacing:0;text-indent:0;line-height:1.7}
+.subhead .lead{margin:6px 0 0;font-size:16px;color:var(--soft);letter-spacing:.06em}
+html.my .subhead .lead{font-size:14px;letter-spacing:0;line-height:1.8}
+html.insub .fl{opacity:.75}
+
+.card{position:relative;background:linear-gradient(180deg,#fff 0%,#FFFBFA 100%);border:1px solid var(--line);border-radius:22px;padding:22px 18px 20px;box-shadow:0 10px 30px rgba(169,72,78,.08)}
+.card::before{content:"";position:absolute;inset:6px;border:1px solid var(--goldl);border-radius:17px;pointer-events:none;opacity:.75}
+
+/* ===== 祝福表單 ===== */
+.wform .fl1{display:block;margin:4px 0 8px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:18px;letter-spacing:.08em;color:var(--ink)}
+.wform .fl1 small{font-family:'Noto Serif TC',serif;font-weight:400;font-size:14px;color:var(--soft);letter-spacing:0}
+html.my .wform .fl1{font-family:'Noto Sans Myanmar',sans-serif;font-weight:500;font-size:16px;letter-spacing:0}
+.wform input,.wform textarea{position:relative;width:100%;font-family:'Noto Serif TC','Noto Sans Myanmar',serif;font-size:19px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px;-webkit-appearance:none;appearance:none}
+.wform textarea{resize:none;line-height:1.6;margin-bottom:4px}
+.wform input:focus,.wform textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(169,72,78,.12)}
+.wform ::placeholder{color:#C9B3AF}
+.cnt{text-align:right;font-size:13px;color:#BFA5A1;margin:0 2px 12px;font-family:'Cormorant Garamond',serif;font-weight:600}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:0 0 6px}
+.stk button{position:relative;aspect-ratio:1;border-radius:50%;border:1px solid var(--line);background:radial-gradient(circle at 35% 30%,#fff,#FBEDEA);font-size:24px;line-height:1;cursor:pointer;padding:0;transition:transform .15s}
+.stk button.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);transform:scale(1.08);background:#fff}
+.wform .bigbtn{margin-top:18px}
+.wdone{text-align:center;padding:28px 18px 22px}
+.wdone .big{font-size:42px;color:var(--rose);line-height:1}
+.wdone .t1{margin:10px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:24px;color:var(--accent);letter-spacing:.08em}
+.wdone .t2{margin:6px 0 4px;font-size:16px;color:var(--soft)}
+html.my .wdone .t1{font-family:'Noto Sans Myanmar',sans-serif;font-size:20px;letter-spacing:0;line-height:1.7}
+html.my .wdone .t2{font-size:15px}
+
+/* ===== 大家的祝福：剪貼簿紙片 ===== */
+.wcount{text-align:center;margin:0 0 14px;font-size:15px;color:var(--soft);letter-spacing:.08em}
+.wcount b{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:22px;color:var(--accent);margin:0 2px}
+.wcount:empty{display:none}
+.wlist{display:flex;flex-direction:column;gap:20px;padding:6px 4px 4px}
+.note{position:relative;padding:22px 20px 14px;border-radius:4px;box-shadow:0 6px 16px rgba(90,53,48,.09),0 1px 2px rgba(90,53,48,.06);
+  background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0)),radial-gradient(rgba(120,80,70,.035) 1px,transparent 1px);background-size:auto,5px 5px}
+.note.n0{background-color:#FFFDF8;transform:rotate(-.7deg)}
+.note.n1{background-color:#FCEEEC;transform:rotate(.6deg)}
+.note.n2{background-color:#FBF5EA;transform:rotate(-.3deg)}
+.note .tape{position:absolute;top:-10px;left:50%;width:86px;height:22px;transform:translateX(-50%) rotate(-3deg);background:rgba(232,207,163,.55);border-left:2px dotted rgba(255,255,255,.6);border-right:2px dotted rgba(255,255,255,.6)}
+.note.n1 .tape{background:rgba(201,114,122,.32);transform:translateX(-50%) rotate(2deg)}
+.note .nst{position:absolute;top:10px;right:12px;font-size:28px;line-height:1}
+.note .nm{margin:0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;line-height:1.7;color:var(--ink);white-space:pre-wrap;word-break:break-word;padding-right:30px}
+html.my .note .nm{font-family:'Noto Sans Myanmar','LXGW WenKai TC',sans-serif;font-size:17px;line-height:1.9}
+.note .nn{margin:8px 0 0;text-align:right;font-family:'Iansui','LXGW WenKai TC',serif;font-size:16px;color:var(--accent);letter-spacing:.06em}
+.wempty{text-align:center;color:var(--soft);font-size:16px;padding:10px 0 20px}
+.tile .s.on{color:#fff;background:linear-gradient(180deg,#C9727A,#A9484E);border-color:transparent}
+.wform .msg:empty{display:none}
+.wform .msg{margin-top:12px}
+html.my .bigbtn{font-family:'Noto Sans Myanmar',sans-serif;font-weight:700;letter-spacing:0;font-size:20px}
+html.my .wform .fl1 small{font-family:'Noto Sans Myanmar',sans-serif;font-size:13px}
+html.my .wform input,html.my .wform textarea{font-family:'Noto Sans Myanmar','Noto Serif TC',sans-serif;font-size:17px}
+html.my .wcount{letter-spacing:0;font-family:'Noto Sans Myanmar',sans-serif}
+
+/* 管理頁：分頁＋祝福管理 */
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:16px 0 4px;border:1px solid var(--rose);border-radius:14px;overflow:hidden;background:#fff}
+.tabs button{min-height:50px;border:0;background:transparent;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:18px;letter-spacing:.1em;color:var(--accent);cursor:pointer}
+.tabs button.on{background:linear-gradient(180deg,#C9727A,#A9484E);color:#fff}
+.wa{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.wa.hid{background:#F4EFEE;opacity:.7}
+.wa.hid p{text-decoration:line-through}
+.wa-t{font-size:16px;color:var(--ink)}
+.wa-t span{float:right;font-size:13px;color:#BFA5A1;font-family:'Cormorant Garamond',serif;font-weight:600}
+.wa p{margin:6px 0 8px;font-size:16px;line-height:1.6;color:var(--soft);word-break:break-word}
+.wa button{min-height:40px;padding:4px 18px;border:1px solid var(--rose);background:#fff;color:var(--accent);border-radius:999px;font-family:inherit;font-size:15px;cursor:pointer}
+.wa.hid button{background:var(--accent);color:#fff;border-color:var(--accent)}

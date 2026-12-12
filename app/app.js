@@ -20,17 +20,26 @@
     "看喜帖・交通": "ဖိတ်စာ・လမ်းညွှန်",
     "這個功能婚禮當天才開放，敬請期待 ♡": "ဤအပိုင်းကို မင်္ဂလာနေ့တွင် ဖွင့်ပါမည် ♡",
     "這個功能很快就會開放 ♡": "ဤအပိုင်းကို မကြာမီ ဖွင့်ပါမည် ♡",
+    "歡迎留言": "ဆုတောင်းစာ ရေးနိုင်ပါပြီ",
+    "回首頁": "ပင်မစာမျက်နှာ",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡"
   };
+  APP.MY = MY;
   function T(zh) { return LANG === "my" && MY[zh] ? MY[zh] : zh; }
+  APP.T = T;
+  APP.langHooks = [];
+  APP.MYNUM = function (s) { return MYNUM(s); };
   function MYNUM(s) { return LANG === "my" ? String(s).replace(/[0-9]/g, function (d) { return "၀၁၂၃၄၅၆၇၈၉"[d]; }) : String(s); }
 
+  try { localStorage.setItem("appLang", LANG); } catch (e) {}
   var langBtn = document.getElementById("langBtn");
   function applyLang() {
     document.documentElement.classList.toggle("my", LANG === "my");
     document.documentElement.lang = LANG === "my" ? "my" : "zh-Hant";
     langBtn.textContent = LANG === "my" ? "中文" : "မြန်မာ";
     document.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); });
+    document.querySelectorAll("[data-ph]").forEach(function (el) { el.placeholder = T(el.getAttribute("data-ph")); });
+    APP.langHooks.forEach(function (f) { f(); });
     document.getElementById("inviteLink").href = LANG === "my" ? "../#my-invite" : "../#invite";
     render();
   }
@@ -42,13 +51,15 @@
 
   // ---------- 提示 ----------
   var toastEl = document.getElementById("toast"), toastT;
+  APP.toast = function (m) { toast(m); };
   function toast(msg) {
     toastEl.textContent = msg; toastEl.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 3200);
   }
   document.getElementById("tiles").addEventListener("click", function (e) {
-    var b = e.target.closest(".tile"); if (!b || !b.classList.contains("off")) return;
+    var b = e.target.closest(".tile"); if (!b) return;
     var f = b.getAttribute("data-f");
+    if (!b.classList.contains("off")) { APP.cameFromHome = true; location.hash = "#/" + f; return; }
     toast(T(f === "seat" ? "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡"
       : f === "wish" ? "這個功能很快就會開放 ♡" : "這個功能婚禮當天才開放，敬請期待 ♡"));
   });
@@ -120,11 +131,35 @@
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
+  // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
+  var VIEWS = { wish: "wishView" };
+  APP.viewHooks = [];
+  function route() {
+    var m = location.hash.match(/^#\/(\w+)/), v = m && VIEWS[m[1]] ? m[1] : "";
+    document.getElementById("home").hidden = !!v;
+    Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).hidden = k !== v; });
+    document.documentElement.classList.toggle("insub", !!v);
+    window.scrollTo(0, 0);
+    APP.view = v;
+    APP.viewHooks.forEach(function (f) { f(v); });
+  }
+  APP.route = route;
+  window.addEventListener("hashchange", route);
+  document.addEventListener("click", function (e) {
+    var g = e.target.closest("[data-go]"); if (!g) return;
+    var to = g.getAttribute("data-go");
+    if (!to && APP.cameFromHome) { APP.cameFromHome = false; history.back(); } else location.hash = to ? "#/" + to : "#";
+  });
+
   applyLang();
+  route();
   // 第一次開：0–2 秒隨機延遲再讀，避免大家同一秒打開
   setTimeout(load, Math.random() * 2000);
 
   // ---------- 加到主畫面（離線也能開外殼） ----------
+  // 首頁才讀進度；子頁不用
+  APP.viewHooks.push(function (v) { if (!v) { clearTimeout(timer); load(); } else clearTimeout(timer); });
+
   if ("serviceWorker" in navigator && DEMO == null) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
