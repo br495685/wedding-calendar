@@ -7,7 +7,7 @@
 <title>婚禮 App 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <div class="wrap adm">
@@ -26,6 +26,7 @@
       <button type="button" data-tab="prog" class="on">當天進度</button>
       <button type="button" data-tab="wish">祝福管理</button>
       <button type="button" data-tab="photo">照片管理</button>
+      <button type="button" data-tab="quiz">皓柔知多少</button>
     </div>
     <div id="tabProg">
     <section class="prog">
@@ -59,11 +60,30 @@
       <div class="padm" id="pAdm"></div>
       <button class="bigbtn ghost" id="pReload" type="button" style="font-size:16px;min-height:46px">重新整理</button>
     </div>
+    <div id="tabQuiz" hidden>
+      <section class="prog qadm">
+        <p class="kicker"><span class="zh">大螢幕現在是</span></p>
+        <div class="now" id="qNow">—</div>
+        <p class="qstat" id="qStat"></p>
+        <div class="qcur" id="qCur"></div>
+      </section>
+      <button class="bigbtn" id="qMain" type="button">—</button>
+      <p class="msg" id="qMsg"></p>
+      <a class="bigbtn ghost qscr" href="screen.html" target="_blank" rel="noopener">📺 打開大螢幕畫面（投影用）</a>
+      <p class="sect">— 跳到第幾題（按錯或要重出時用） —</p>
+      <div class="jump qjump" id="qJump"></div>
+      <div class="row2" style="grid-template-columns:1fr 1fr">
+        <button class="bigbtn ghost" id="qBoard" type="button" style="font-size:16px">排行榜</button>
+        <button class="bigbtn ghost" id="qWait" type="button" style="font-size:16px">回等待畫面</button>
+      </div>
+      <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">清空分數重新開始（試玩後用）</button>
+    </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
 </div>
 
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="quiz-data.js?v=6"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -132,7 +152,8 @@
     var b = e.target.closest("button"); if (!b) return;
     var t = b.getAttribute("data-tab");
     $("tabs").querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
-    $("tabProg").hidden = t !== "prog"; $("tabWish").hidden = t !== "wish"; $("tabPhoto").hidden = t !== "photo";
+    $("tabProg").hidden = t !== "prog"; $("tabWish").hidden = t !== "wish"; $("tabPhoto").hidden = t !== "photo"; $("tabQuiz").hidden = t !== "quiz";
+    if (t === "quiz") qLoad(); else clearTimeout(qTimer);
     if (t === "wish") loadWishes();
     if (t === "photo") loadPhotos();
   };
@@ -223,6 +244,84 @@
   var demo = (location.search.match(/[?&]demo=(\d)/) || [])[1];
   if (demo != null) { step = +demo; $("login").hidden = true; $("panel").hidden = false; render(); if (/tab=wish/.test(location.search)) $("tabs").querySelectorAll("button")[1].click(); if (/tab=photo/.test(location.search)) $("tabs").querySelectorAll("button")[2].click(); }
   else if (pw) enter();
+
+  // ---------- 皓柔知多少（主持人控制） ----------
+  // 正確答案（給主持人看；要跟 app.gs 的 APP_QUIZ 一樣）
+  var QA = [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3];
+  var Q = window.QUIZ, OPTS = window.QUIZ_OPT, qs = null, qTimer = null, qBusy = false, qTick = null;
+  var PH = { wait: "等待畫面", q: "作答中", rev: "公布答案", board: "排行榜", end: "最終排名" };
+  for (var qi = 0; qi < Q.length; qi++) { var jb = document.createElement("button"); jb.type = "button"; jb.textContent = qi + 1; jb.setAttribute("data-q", qi); $("qJump").appendChild(jb); }
+  function qMsg(t, c) { $("qMsg").textContent = t || ""; $("qMsg").className = "msg " + (c || ""); }
+  function qNext() {   // 主按鈕：依目前階段做「下一步」
+    if (!qs) return null;
+    var last = Q.length - 1;
+    if (qs.ph === "wait" || qs.q < 0) return { op: "open", q: qs.q < 0 ? 0 : qs.q + (qs.ph === "wait" && qs.q >= 0 ? 1 : 0), t: "出第 " + ((qs.q < 0 ? 0 : qs.q + 1) + 1) + " 題 ▶" };
+    if (qs.ph === "q") return { op: "rev", t: "公布答案 ▶" };
+    if (qs.ph === "rev") return qs.q >= last ? { op: "end", t: "最終排名 🏆" } : { op: "board", t: "看排行榜 ▶" };
+    if (qs.ph === "board") return qs.q >= last ? { op: "end", t: "最終排名 🏆" } : { op: "open", q: qs.q + 1, t: "出第 " + (qs.q + 2) + " 題 ▶" };
+    return null;
+  }
+  function qDraw() {
+    if (!qs) return;
+    var qd = Q[qs.q], nx = qNext();
+    $("qNow").innerHTML = qs.q < 0 ? "等待畫面" : "第 " + (qs.q + 1) + " 題・" + (PH[qs.ph] || qs.ph);
+    var left = qs.ph === "q" ? Math.max(0, Math.ceil((qs.t0 + qs.lim - (Date.now() - qOff)) / 1000)) : null;
+    $("qStat").innerHTML = "已加入 <b>" + (qs.np || 0) + "</b> 人" + (qs.ph === "q" ? "・已作答 <b>" + (qs.cnt || 0) + "</b> 人・" + (left ? "剩 <b>" + left + "</b> 秒" : "<b>時間到</b>") : "");
+    $("qCur").innerHTML = qd ? "<p>" + esc(qd.zh) + "</p><small>答案：" + OPTS[QA[qs.q]].s + " " + esc(qd.o[QA[qs.q]][0]) + (qd.rev && qd.rev.live ? "　🎤 揭曉後請柔柔現場吹口哨" : "") + "</small>" : "<p>大螢幕正在等大家加入</p>";
+    $("qMain").textContent = nx ? nx.t : "遊戲結束 ♡";
+    $("qMain").disabled = !nx || qBusy;
+    $("qJump").querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === qs.q && qs.ph !== "wait"); b.disabled = qBusy; });
+  }
+  var qOff = 0;
+  function qCall(params, confirmText) {
+    if (qBusy) return;
+    if (confirmText && !confirm(confirmText)) return;
+    qBusy = true; qDraw(); qMsg("送出中…");
+    if (demo != null) { qBusy = false; qDemoApply(params); qMsg("✓ 已更新", "ok"); return; }
+    params.action = "qctl"; params.pw = pw;
+    var t1 = Date.now();
+    APP.call(params, 4).then(function (j) {
+      if (!j || !j.ok) throw new Error(j && j.err);
+      qOff = (t1 + Date.now()) / 2 - j.now; qs = j; qMsg("✓ 已更新，大螢幕約 1 秒內換畫面", "ok");
+    }).catch(function (e) { qMsg("沒有成功（" + (e && e.message || "網路不穩") + "），請再按一次", "err"); })
+      .then(function () { qBusy = false; qDraw(); });
+  }
+  $("qMain").onclick = function () {
+    var nx = qNext(); if (!nx) return;
+    if (nx.op === "rev" && qs.t0 + qs.lim - (Date.now() - qOff) > 0 && !confirm("還沒到時間，確定要現在公布答案嗎？")) return;
+    qCall({ op: nx.op, q: nx.q != null ? nx.q : "" });
+  };
+  $("qJump").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var k = +b.getAttribute("data-q");
+    qCall({ op: "open", q: k }, "要直接出第 " + (k + 1) + " 題嗎？（這題如果答過，會清掉重答）");
+  };
+  $("qBoard").onclick = function () { qCall({ op: "board" }); };
+  $("qWait").onclick = function () { qCall({ op: "wait" }, "大螢幕要回到等待畫面嗎？"); };
+  $("qReset").onclick = function () {
+    if (!confirm("要清空所有分數、作答，從頭開始嗎？（試玩完、正式開始前用）")) return;
+    qCall({ op: "reset", all: confirm("加入的名單也要清掉嗎？\n（按「確定」＝大家要重新輸入名字；按「取消」＝保留名單）") ? "1" : "0" });
+  };
+  function qLoad() {
+    clearTimeout(qTimer); clearInterval(qTick);
+    qTick = setInterval(qDraw, 1000);
+    if (demo != null) { if (!qs) qs = { q: -1, ph: "wait", np: 42, cnt: 0, lim: 20000, t0: 0, now: Date.now() }; qDraw(); return; }
+    if (!qBusy) {
+      var t1 = Date.now();
+      APP.call({ action: "qctl", op: "get", pw: pw }, 2).then(function (j) {
+        if (j && j.ok) { qOff = (t1 + Date.now()) / 2 - j.now; qs = j; qDraw(); }
+      }).catch(function () {});
+    }
+    qTimer = setTimeout(function () { if (!$("tabQuiz").hidden) qLoad(); }, 2000);
+  }
+  function qDemoApply(p) {
+    if (p.op === "open") { qs.q = +p.q; qs.ph = "q"; qs.t0 = Date.now(); qs.cnt = 0; }
+    else if (p.op === "reset") { qs.q = -1; qs.ph = "wait"; }
+    else qs.ph = p.op;
+    qDraw();
+  }
+  var qt = (location.search.match(/[?&]tab=quiz/)); if (qt) setTimeout(function () { var b = document.querySelector('[data-tab="quiz"]'); if (b) b.click(); }, 50);
+  var qdm = location.search.match(/[?&]qph=(\w+)&qq=(\d+)/); if (qdm && demo != null) setTimeout(function () { qs = { q: +qdm[2] - 1, ph: qdm[1], np: 86, cnt: 63, lim: 20000, t0: Date.now() - 8000, now: Date.now() }; qDraw(); }, 120);
 })();
 </script>
 </body>

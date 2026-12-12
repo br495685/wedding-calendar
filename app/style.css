@@ -539,7 +539,7 @@ footer .fbw .fb-r{position:static;width:100%}
 .pa.hid{opacity:.45}.pa.hid button{background:var(--accent);color:#fff;opacity:1}
 .pa.old{opacity:.5}.pa em{display:block;font-style:normal;font-size:12px;color:var(--soft);padding:8px 0}
 
-#tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+#tabs{display:grid;grid-template-columns:repeat(2,1fr)}
 #tabs button{white-space:nowrap}
 .gc .fl.lk{background:#fff;border:1px solid #E0BE86;font-size:10px}
 .gc .fl.pulse{animation:flpulse 1.4s ease-in-out infinite}
@@ -575,3 +575,68 @@ footer .fbw .fb-r{position:static;width:100%}
 .gscap.pop{animation:gspop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes gspop{0%{opacity:0;transform:scale(.7)}100%{opacity:1;transform:none}}
 .gstap{margin:10px 0 0;font-size:14px;color:var(--soft)}
+
+/* ===== 皓柔知多少（手機） ===== */
+#qBox{padding-bottom:30px}
+.qhd{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 8px;font-size:16px;color:var(--soft);letter-spacing:.08em}
+.qdbl{background:var(--gold);color:#fff;font-weight:500;font-size:14px;padding:3px 12px;border-radius:999px;letter-spacing:.04em}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px 18px;text-align:center;box-shadow:0 6px 18px rgba(169,72,78,.06)}
+.qbig{margin:0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:28px;color:var(--accent);letter-spacing:.06em;line-height:1.35}
+.qsub{margin:10px 0 0;font-size:16px;color:var(--soft);line-height:1.6}
+.qpose{width:150px;display:block;margin:-6px auto 6px}
+.qme{margin:18px 0 0;font-size:17px;color:var(--ink)}
+.qedit{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font:inherit;font-size:14px;color:var(--soft);margin-left:6px;cursor:pointer}
+.qnp{margin:10px 0 0;font-size:15px;color:var(--gold)}
+.qtime{display:flex;align-items:baseline;justify-content:center;gap:4px;flex-wrap:wrap;margin:0 0 6px;color:var(--accent)}
+.qtime b{font-family:'Cormorant Garamond',serif;font-size:46px;line-height:1}
+.qtime small{font-size:15px}
+.qtime i{flex-basis:100%;height:6px;border-radius:3px;background:var(--pink);overflow:hidden;margin-top:6px}
+.qtime i span{display:block;height:100%;width:100%;background:var(--rose);transition:width .25s linear}
+.qtime.hurry{color:#d0453a}
+.qtext{margin:6px 2px 16px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:26px;line-height:1.4;color:var(--ink);text-align:center}
+.qopts{display:grid;gap:12px}
+.qopts.grid{grid-template-columns:1fr 1fr}
+.qo{display:flex;flex-direction:column;align-items:stretch;border:0;border-radius:18px;background:var(--c);color:#fff;font:inherit;padding:0;overflow:hidden;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.14);min-height:64px;transition:transform .1s}
+.qo:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.qo .ql{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px 12px;font-size:23px;font-weight:500;letter-spacing:.04em;line-height:1.3}
+.qo .ql i{font-style:normal;font-size:20px;opacity:.9}
+.qo.qimg img,.qo .qq{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.qo .qq{display:flex;align-items:center;justify-content:center;background:#F6ECE6;color:#C8B2A4;font-size:64px;font-family:'Cormorant Garamond',serif}
+.qopts.grid .qo .ql{padding:10px 6px;font-size:20px}
+.qpick{max-width:260px;margin:14px auto 0}
+.qpick .qo{cursor:default;box-shadow:none;width:100%}
+.qpick .qo.qimg img{max-height:200px}
+.qmark{margin:0;font-size:56px;line-height:1.1}
+.qres.good .qbig{color:#4f8a3c}
+.qpts{margin:6px 0 4px;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:38px;color:var(--gold)}
+.qrank{margin:16px 0 0;font-size:19px;color:var(--ink)}
+.qrank b{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--accent);margin:0 2px}
+.qrank small{display:block;font-size:15px;color:var(--soft);margin-top:2px}
+.qtop{list-style:none;margin:16px 0 0;padding:0;text-align:left}
+.qtop li{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px dashed var(--line);font-size:18px}
+.qtop li b{width:28px;height:28px;border-radius:50%;background:var(--pink);color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:17px;flex:none}
+.qtop li:first-child b{background:var(--gold2);color:#fff}
+.qtop li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qtop li em{font-style:normal;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:20px;color:var(--soft)}
+.qjoin .fl1{font-size:17px}
+
+/* ===== 管理頁：皓柔知多少 ===== */
+.qadm .now{font-size:28px}
+.qstat{margin:10px 0 0;font-size:16px;color:var(--soft)}
+.qstat b{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--accent);margin:0 2px}
+.qcur{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--pink);text-align:left}
+.qcur p{margin:0;font-size:18px;color:var(--ink);line-height:1.5}
+.qcur small{display:block;margin-top:4px;font-size:15px;color:var(--accent)}
+.qscr{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;min-height:48px;margin-top:12px}
+.qjump{grid-template-columns:repeat(5,1fr)}
+html.my .qbig,html.my .qtext,html.my .qtime b,html.my .qpts,html.my .qrank b,html.my .qo .ql,html.my .qtop li b,html.my .qtop li em{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-weight:500}
+html.my .qbig{font-size:23px;line-height:1.7}
+html.my .qtext{font-size:21px;line-height:1.8}
+html.my .qtime b{font-size:36px}
+html.my .qpts{font-size:30px}
+html.my .qo .ql{font-size:19px;line-height:1.6}
+html.my .qrank b{font-size:24px}
+.qo .ql small{display:block;font-size:.72em;opacity:.9;margin-top:-2px}
+.qopts.grid .qo .ql{flex-wrap:wrap}
+html.nofoot footer{display:none}
+html.nofoot .sub{padding-bottom:36px}

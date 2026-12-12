@@ -11,6 +11,7 @@
   var MY = {
     "往下滑：留言・照片牆・找座位・扭蛋": "အောက်ကို ဆွဲပါ — ဆုတောင်း・ဓာတ်ပုံ・ထိုင်ခုံ・ကံစမ်း",
     "看大家的照片": "ဓာတ်ပုံများ ကြည့်ရန်",
+    "婚禮當天現場玩": "မင်္ဂလာနေ့တွင် အတူကစားမည်",
     "開場影片播完了！有些小卡變身囉 🎰": "ဖွင့်ပွဲဗီဒီယို ပြီးပါပြီ! ကတ်အချို့ ပြောင်းသွားပါပြီ 🎰",
     "婚禮進度": "မင်္ဂလာပွဲ အစီအစဉ်",
     "祝福簽名簿": "ဆုတောင်းစာ ရေးရန်",
@@ -162,7 +163,7 @@
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
-  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView" };
+  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView" };
   APP.viewHooks = [];
   // 首頁一打開只看得到進度卡：底部提示「往下滑」，滑下去就消失
   (function () {
@@ -182,6 +183,7 @@
     document.getElementById("home").hidden = !!v;
     Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).hidden = k !== v; });
     document.documentElement.classList.toggle("insub", !!v);
+    document.documentElement.classList.toggle("nofoot", v === "quiz" || v === "gacha");   // 作答頁、扭蛋頁不放底部櫻花
     window.scrollTo(0, 0);
     APP.view = v;
     APP.viewHooks.forEach(function (f) { f(v); });
