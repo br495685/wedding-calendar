@@ -1,7 +1,7 @@
 // 婚禮 App service worker：外殼（網頁、圖示、字型）存在手機，會場網路差也能開；
 // 進度、照片、祝福等資料一律走網路（不存），由 app.js 自己快取上一次的結果。
-var V = "app-v31";
-var SHELL = ["./", "index.html", "style.css?v=10", "config.js?v=10", "app.js?v=10", "wish.js?v=10", "seat.js?v=10", "frame.js?v=10", "gacha.js?v=10", "photo.js?v=10", "quiz-data.js?v=10", "quiz.js?v=10", "menu.js?v=10", "img/logo.webp", "img/icon-192.png", "img/favicon.png", "img/bl.jpg", "img/br.jpg", "img/stk/deal.webp", "img/stk/cheek.webp", "img/stk/shy.webp", "img/stk/cool.webp", "img/stk/ring.webp", "img/stk/selfie.webp", "img/stk/sleepy.webp", "img/stk/eat.webp"];
+var V = "app-v32";
+var SHELL = ["./", "index.html", "style.css?v=11", "config.js?v=11", "app.js?v=11", "wish.js?v=11", "seat.js?v=11", "frame.js?v=11", "gacha.js?v=11", "photo.js?v=11", "quiz-data.js?v=11", "quiz.js?v=11", "menu.js?v=11", "img/logo.webp", "img/icon-192.png", "img/favicon.png", "img/bl.jpg", "img/br.jpg", "img/stk/deal.webp", "img/stk/cheek.webp", "img/stk/shy.webp", "img/stk/cool.webp", "img/stk/ring.webp", "img/stk/selfie.webp", "img/stk/sleepy.webp", "img/stk/eat.webp"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });

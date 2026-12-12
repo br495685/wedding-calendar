@@ -703,7 +703,10 @@ html.my .qrvh,html.my .qrvrev p{font-family:'Noto Sans Myanmar',sans-serif;lette
 .mcnt:empty{display:none}
 .mbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
 .mbtns button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:#FFF8F6;font:inherit;color:var(--accent);cursor:pointer}
-.mbtns span{font-size:26px}.mbtns b{font-size:15px;font-weight:500}
+.mbtns .ic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF6F4,#F6DEDA);box-shadow:0 0 0 1px var(--goldl),0 3px 8px rgba(169,72,78,.10);margin-bottom:4px}
+.mbtns .ic svg{width:28px;height:28px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mbtns b{font-size:15px;font-weight:500}
+.mbtns button{background:linear-gradient(180deg,#fff 0%,#FFF8F6 100%)}
 html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;font-size:15px;line-height:1.7}
 /* 婚宴菜單 */
 .menucard{padding:22px 18px 18px;text-align:center}
