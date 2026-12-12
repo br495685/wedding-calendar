@@ -7,7 +7,7 @@
 <title>婚禮 App 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div class="wrap adm">
@@ -82,8 +82,8 @@
   </div>
 </div>
 
-<script src="config.js?v=6"></script>
-<script src="quiz-data.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="quiz-data.js?v=7"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -266,7 +266,7 @@
     var qd = Q[qs.q], nx = qNext();
     $("qNow").innerHTML = qs.q < 0 ? "等待畫面" : "第 " + (qs.q + 1) + " 題・" + (PH[qs.ph] || qs.ph);
     var left = qs.ph === "q" ? Math.max(0, Math.ceil((qs.t0 + qs.lim - (Date.now() - qOff)) / 1000)) : null;
-    $("qStat").innerHTML = "已加入 <b>" + (qs.np || 0) + "</b> 人" + (qs.ph === "q" ? "・已作答 <b>" + (qs.cnt || 0) + "</b> 人・" + (left ? "剩 <b>" + left + "</b> 秒" : "<b>時間到</b>") : "");
+    $("qStat").innerHTML = "已加入 <b>" + (qs.np || 0) + "</b> 人" + (qs.ph === "q" ? "・已作答 <b>" + (qs.cnt || 0) + "</b> 人・" + (left ? "剩 <b>" + left + "</b> 秒" : "<b>時間到</b>") + (qs.np > 0 && qs.cnt >= qs.np ? '<br><span class="qall">✓ 全員作答完畢，可以公布答案</span>' : "") : "");
     $("qCur").innerHTML = qd ? "<p>" + esc(qd.zh) + "</p><small>答案：" + OPTS[QA[qs.q]].s + " " + esc(qd.o[QA[qs.q]][0]) + (qd.rev && qd.rev.live ? "　🎤 揭曉後請柔柔現場吹口哨" : "") + "</small>" : "<p>大螢幕正在等大家加入</p>";
     $("qMain").textContent = nx ? nx.t : "遊戲結束 ♡";
     $("qMain").disabled = !nx || qBusy;

@@ -44,6 +44,7 @@
     "📖 打開我們的故事": "📖 ဇာတ်လမ်းကို ဖွင့်မည်", "等一下再看": "နောက်မှ ကြည့်မည်",
     "集滿啦！打開我們的故事": "အကုန်စုပြီးပါပြီ! ကျွန်ုပ်တို့၏ ဇာတ်လမ်းကို ဖွင့်ကြည့်ပါ", "20 張小卡，串成一個故事 ♡": "ကတ် ၂၀ ခုဖြင့် ဇာတ်လမ်းတစ်ပုဒ် ♡",
     "開場影片播完後，可以打開我們的故事 📖": "ဖွင့်ပွဲဗီဒီယို ပြီးရင် ဇာတ်လမ်းကို ဖွင့်ကြည့်နိုင်ပါမယ် 📖",
+    "▶ 自動播放": "▶ အလိုအလျောက် ဖွင့်ရန်", "❚❚ 暫停": "❚❚ ခဏရပ်ရန်",
     "‹ 上一頁": "‹ နောက်သို့", "下一頁 ›": "ရှေ့သို့ ›", "回到收藏 ♡": "စုဆောင်းမှုသို့ ပြန်သွားမည် ♡",
     "謝謝你，陪我們走完這個故事 ♡": "ဒီဇာတ်လမ်းကို အတူလျှောက်ပေးလို့ ကျေးဇူးတင်ပါတယ် ♡",
     "這張背後有故事，開場影片見 👀": "ဒီကတ်နောက်မှာ ဇာတ်လမ်းရှိတယ်၊ ဖွင့်ပွဲဗီဒီယိုမှာ တွေ့ရမယ် 👀", "這張等一下會變身喔 👀": "ဒီကတ် ခဏနေရင် ပြောင်းသွားမယ် 👀",
@@ -238,7 +239,31 @@
       gsTimer = setTimeout(function () { gsFlip(cc, true); }, 1000);
       $("gsImg").onclick = function () { clearTimeout(gsTimer); gsFlip(cc, !$("gsImg").classList.contains("after")); };
     }
+    autoSched();
   }
+  // 自動播放：每頁停的時間跟字數有關（至少 6 秒），變身卡多等翻面；最後一頁停下來
+  var auto = false, autoT = null;
+  function autoSched() {
+    clearTimeout(autoT);
+    var bar = $("gsProg"), sp1 = bar.querySelector("span");
+    sp1.style.transition = "none"; sp1.style.width = "0";
+    bar.hidden = !auto;
+    if (!auto) return;
+    if (sp === SPN - 1) { setAuto(false); return; }
+    var len = $("gStoryPage").textContent.replace(/\s/g, "").length;
+    var d = Math.max(6000, 2500 + len * 140) + ($("gsImg") && $("gsImg").classList.contains("gsflip") ? 1500 : 0);
+    void sp1.offsetWidth; sp1.style.transition = "width " + d + "ms linear"; sp1.style.width = "100%";
+    autoT = setTimeout(function () { if (sp < SPN - 1) { sp++; storyPage(); } }, d);
+  }
+  function setAuto(on) {
+    auto = on;
+    var b = $("gStoryAuto"), t = b.querySelector("span");
+    b.classList.toggle("on", on);
+    t.setAttribute("data-i", on ? "❚❚ 暫停" : "▶ 自動播放"); t.textContent = T(t.getAttribute("data-i"));
+    if (on && sp === SPN - 1) { sp = 0; storyPage(); return; }
+    autoSched();
+  }
+  $("gStoryAuto").onclick = function () { setAuto(!auto); };
   var gsTimer = null;
   function gsFlip(c, toAfter) {
     var box = $("gsImg"); if (!box) return;
@@ -253,7 +278,7 @@
     }, 260);
   }
   function openStory() { sp = 0; $("gStory").hidden = false; document.body.style.overflow = "hidden"; storyPage(); }
-  function closeStory() { clearTimeout(gsTimer); $("gStory").hidden = true; document.body.style.overflow = ""; }
+  function closeStory() { clearTimeout(gsTimer); auto = false; clearTimeout(autoT); setAuto(false); $("gStory").hidden = true; document.body.style.overflow = ""; }
   $("gGrid").addEventListener("click", function (e) { if (e.target.closest("#gOpenStory")) openStory(); });
   $("gStoryPrev").onclick = function () { if (sp > 0) { sp--; storyPage(); } };
   $("gStoryNext").onclick = function () {

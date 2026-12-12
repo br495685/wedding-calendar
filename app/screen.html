@@ -76,13 +76,14 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .arrow{position:absolute;opacity:0;transition:opacity .4s .8s}
 .reveal.on .arrow{opacity:1}
 .live .rtx h3{font-size:120px}
+.done{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent);color:#fff;font-size:34px;padding:10px 40px;border-radius:40px;letter-spacing:.1em;animation:rise .5s both;box-shadow:0 8px 20px rgba(181,72,78,.3)}
 .off{position:absolute;right:16px;bottom:10px;font-size:18px;color:#c9b3a8}
 </style>
 </head>
 <body>
 <div id="stage"></div>
-<script src="config.js?v=6"></script>
-<script src="quiz-data.js?v=6"></script>
+<script src="config.js?v=7"></script>
+<script src="quiz-data.js?v=7"></script>
 <script>
 // 大螢幕：每 1 秒讀一次狀態，跟著主持人換畫面（不用按任何東西）
 // 預覽：screen.html?demo=wait|q|rev|board|end&qn=題號(1–13)
@@ -142,7 +143,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
         document.getElementById("tm").classList.toggle("hurry", s <= 5);
         if (!ms) document.getElementById("tmN").textContent = "⏰";
       };
-      upd(); tick = setInterval(upd, 200);
+      upd(); tick = setInterval(upd, 200); allDone();
       return;
     }
     if (st.ph === "rev") {
@@ -164,6 +165,11 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     }).join("") + "</ol>" + (Q[q + 1] ? '<p class="np" style="font-size:30px">下一題：第 ' + (q + 2) + " 題</p>" : "") + "</div>";
   }
 
+  // 全部的人都答完：大螢幕顯示「全員作答完畢！」，提醒主持人可以公布
+  function allDone() {
+    var done = st.ph === "q" && st.np > 0 && st.cnt >= st.np, b = document.getElementById("done");
+    if (done && !b) { b = document.createElement("div"); b.id = "done"; b.className = "done"; b.textContent = "全員作答完畢！"; stage.appendChild(b); }
+  }
   function load() {
     var t1 = Date.now();
     APP.call({ action: "qstate" }, 1).then(function (j) {
@@ -172,7 +178,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       var key = [j.seq, j.ph, j.q].join("|");
       st = j;
       if (key !== shown) { shown = key; render(); }
-      else if (j.ph === "q") { var c = document.getElementById("cnt"); if (c) c.textContent = "已作答 " + (j.cnt || 0) + " / " + (j.np || 0) + " 人"; }
+      else if (j.ph === "q") { var c = document.getElementById("cnt"); if (c) c.textContent = "已作答 " + (j.cnt || 0) + " / " + (j.np || 0) + " 人"; allDone(); }
       else if (j.ph === "wait") { var n = stage.querySelector(".np b"); if (n) n.textContent = j.np || 0; }
     }).catch(function () { fails++; }).then(function () { setTimeout(load, fails > 3 ? 3000 : 1000); });
   }
@@ -180,7 +186,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   if (DEMO) {
     var qn = Math.min(Math.max(DQN, 0), Q.length - 1), ans = [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3][qn];
     var tp = [["林小美", 9850, 1], ["陳良誠", 9620, 2], ["Kayla", 9410, 3], ["駱叔叔", 8100, 4], ["王小明", 7990, 5]];
-    st = { q: DEMO === "wait" ? -1 : qn, ph: DEMO, t0: Date.now() - 7300, lim: 20000, np: 86, cnt: 63, dbl: qn === 12 ? 1 : 0, top: tp };
+    st = { q: DEMO === "wait" ? -1 : qn, ph: DEMO, t0: Date.now() - 7300, lim: 20000, np: 86, cnt: /[?&]all=1/.test(qs) ? 86 : 63, dbl: qn === 12 ? 1 : 0, top: tp };
     if (DEMO === "rev") { st.ans = ans; st.dist = [12, 9, 7, 5]; st.dist[ans] = 41; }
     render();
     if (DEMO === "rev" && /[?&]now=1/.test(qs)) { clearTimeout(revT); var rv = document.getElementById("rv"); if (rv) { rv.style.transition = "none"; rv.classList.add("on"); } }

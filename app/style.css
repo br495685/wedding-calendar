@@ -640,3 +640,9 @@ html.my .qrank b{font-size:24px}
 .qopts.grid .qo .ql{flex-wrap:wrap}
 html.nofoot footer{display:none}
 html.nofoot .sub{padding-bottom:36px}
+.gsauto{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 12px);z-index:2;height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:#fff;font-family:inherit;font-size:15px;color:var(--soft);cursor:pointer}
+.gsauto.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.gsprog{position:absolute;left:0;right:0;top:env(safe-area-inset-top);height:4px;background:rgba(169,72,78,.12);z-index:3}
+.gsprog[hidden]{display:none}
+.gsprog span{display:block;height:100%;width:0;background:var(--rose)}
+.qall{display:inline-block;margin-top:6px;color:#4f8a3c;font-weight:500}
