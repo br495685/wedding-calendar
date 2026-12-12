@@ -82,8 +82,8 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 </head>
 <body>
 <div id="stage"></div>
-<script src="config.js?v=7"></script>
-<script src="quiz-data.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="quiz-data.js?v=8"></script>
 <script>
 // 大螢幕：每 1 秒讀一次狀態，跟著主持人換畫面（不用按任何東西）
 // 預覽：screen.html?demo=wait|q|rev|board|end&qn=題號(1–13)
@@ -127,7 +127,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     var q = st.q, qd = Q[q];
     if (st.ph === "wait" || !qd) {
       stage.innerHTML = '<div class="center"><img class="pose" src="img/pose/hello.webp" alt=""><p class="scr2">Love Quiz</p><p class="big">皓柔知多少</p>' +
-        '<p class="how">打開婚禮 App →「皓柔知多少」→ 寫名字加入</p>' +
+        '<p class="how">打開婚禮小站 →「皓柔知多少」→ 寫名字加入</p>' +
         '<p class="np">已加入<b>' + (st.np || 0) + "</b>人</p></div>";
       return;
     }

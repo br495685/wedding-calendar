@@ -3,6 +3,15 @@
 (function () {
   var S = APP.STEPS, N = S.length;
   var qs = location.search;
+  // LINE 連過來會帶 ?n=LINE名字：記下來給簽名簿、找座位、皓柔知多少帶入，然後從網址拿掉（避免轉傳時帶著自己的名字）
+  (function () {
+    var m = qs.match(/[?&]n=([^&#]*)/); if (!m) return;
+    var n = ""; try { n = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { n = m[1]; }
+    n = n.replace(/\s+/g, " ").trim().slice(0, 30);
+    if (!/[\u1000-\u109F\uAA60-\uAA7F\uA9E0-\uA9FF]/.test(n)) APP.lineName = n;   // 緬文字的 LINE 名字不帶入（名單裡沒有緬文字，帶了也查不到）
+    var rest = qs.replace(/([?&])n=[^&#]*&?/, "$1").replace(/[?&]$/, "");
+    try { history.replaceState(null, "", location.pathname + rest + location.hash); } catch (e) {}
+  })();
   var DEMO = (qs.match(/[?&]demo=(\d)/) || [])[1];
   var FORCE_DAY = /[?&]day=1/.test(qs);
 
@@ -12,6 +21,13 @@
     "往下滑：留言・照片牆・找座位・扭蛋": "အောက်ကို ဆွဲပါ — ဆုတောင်း・ဓာတ်ပုံ・ထိုင်ခုံ・ကံစမ်း",
     "看大家的照片": "ဓာတ်ပုံများ ကြည့်ရန်",
     "婚禮當天現場玩": "မင်္ဂလာနေ့တွင် အတူကစားမည်",
+    "3/13 當天開放": "၃/၁၃ မင်္ဂလာနေ့တွင် ဖွင့်မည်",
+    "3/13 婚禮當天開放": "၃/၁၃ မင်္ဂလာနေ့တွင် ဖွင့်မည်",
+    "轉一下抽一張小卡": "လှည့်ပြီး ကတ်တစ်ကတ် ရယူပါ",
+    "婚禮當天在會場開放 ♡": "မင်္ဂလာနေ့ ခန်းမတွင် ဖွင့်ပါမည် ♡",
+    "3/13（六）上午 10:00 開放": "၃/၁၃ (စနေ) နံနက် ၁၀:၀၀ တွင် ဖွင့်ပါမည်",
+    "到會場再一起玩～": "ခန်းမရောက်မှ အတူကစားကြရအောင်～",
+    "當天傳到婚禮 LINE 的照片會出現在這 ♡": "ထိုနေ့ ရိုက်သော ဓာတ်ပုံများကို မင်္ဂလာ LINE သို့ ပို့လျှင် ဤနေရာတွင် ပေါ်ပါမည်～",
     "開場影片播完了！有些小卡變身囉 🎰": "ဖွင့်ပွဲဗီဒီယို ပြီးပါပြီ! ကတ်အချို့ ပြောင်းသွားပါပြီ 🎰",
     "婚禮進度": "မင်္ဂလာပွဲ အစီအစဉ်",
     "祝福簽名簿": "ဆုတောင်းစာ ရေးရန်",
@@ -54,6 +70,7 @@
     document.querySelectorAll("[data-ph]").forEach(function (el) { el.placeholder = T(el.getAttribute("data-ph")); });
     APP.langHooks.forEach(function (f) { f(); });
     document.getElementById("inviteLink").href = LANG === "my" ? "../#my-invite" : "../#invite";
+    gateTiles();
     render();
   }
   langBtn.addEventListener("click", function () {
@@ -61,6 +78,17 @@
     try { localStorage.setItem("appLang", LANG); } catch (e) {}
     applyLang();
   });
+
+  // 3/10 09:00–3/13 10:00：照片牆、扭蛋入口標「當天開放」
+  function gateTiles() {
+    var g = APP.gated();
+    var ps = document.querySelector('.tile[data-f="photo"] .s'), gs = document.querySelector(".gbooth small");
+    ps.textContent = T(g ? "3/13 當天開放" : "看大家的照片"); ps.classList.toggle("on", !g);
+    gs.textContent = T(g ? "3/13 婚禮當天開放" : "轉一下抽一張小卡");
+    document.querySelector(".gbooth").classList.toggle("soon", g);
+  }
+  APP.gateTiles = gateTiles;
+  setInterval(function () { gateTiles(); if (APP.view === "gacha" || APP.view === "photo") document.getElementById(APP.view === "gacha" ? "gachaView" : "photoView").classList.toggle("locked", APP.gated()); }, 60000);
 
   // ---------- 提示 ----------
   var toastEl = document.getElementById("toast"), toastT;
@@ -184,6 +212,7 @@
     Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).hidden = k !== v; });
     document.documentElement.classList.toggle("insub", !!v);
     document.documentElement.classList.toggle("nofoot", v === "quiz" || v === "gacha");   // 作答頁、扭蛋頁不放底部櫻花
+    ["gacha", "photo"].forEach(function (k) { document.getElementById(VIEWS[k]).classList.toggle("locked", APP.gated()); });
     window.scrollTo(0, 0);
     APP.view = v;
     APP.viewHooks.forEach(function (f) { f(v); });

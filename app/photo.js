@@ -97,7 +97,7 @@
     list = pending; list.forEach(function (p) { shown[p.id] = 1; }); pending = [];
     this.hidden = true; draw(); window.scrollTo({ top: $("pGrid").offsetTop - 80, behavior: "smooth" });
   };
-  APP.viewHooks.push(function (v) { if (v === "photo") { load(); } else clearTimeout(timer); });
+  APP.viewHooks.push(function (v) { if (v === "photo" && !APP.gated()) { load(); } else clearTimeout(timer); });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "photo") { clearTimeout(timer); load(); } });
   $("pLine").href = LINE_URL;
 

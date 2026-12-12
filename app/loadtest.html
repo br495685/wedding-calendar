@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>皓柔知多少｜壓力測試</title>
+<link rel="icon" href="img/favicon.png">
+<style>
+body{margin:0;background:#FDF7F5;color:#5A3530;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:17px;line-height:1.6}
+.w{max-width:520px;margin:0 auto;padding:22px 18px 60px}
+h1{font-size:24px;margin:0 0 6px;color:#A9484E}
+.warn{background:#FBEEEB;border:1px solid #EBD6D2;border-radius:14px;padding:12px 14px;font-size:15px}
+label{display:block;margin:16px 0 4px;font-size:15px;color:#7A5550}
+input{width:100%;box-sizing:border-box;font-size:18px;padding:10px 12px;border:1px solid #EBD6D2;border-radius:12px}
+button{width:100%;margin-top:18px;min-height:56px;border:0;border-radius:16px;background:#A9484E;color:#fff;font-size:19px;font-weight:600}
+button:disabled{opacity:.5}
+#log{margin-top:18px;background:#fff;border:1px solid #EBD6D2;border-radius:14px;padding:12px 14px;font-size:14px;white-space:pre-wrap;min-height:60px}
+.res{margin-top:16px;border-radius:14px;padding:14px;font-size:17px}
+.res.ok{background:#E9F3E4;color:#3f6f30}.res.bad{background:#FBE4E1;color:#a3352d}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:15px}
+td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>皓柔知多少｜壓力測試</h1>
+  <p class="warn">模擬很多位賓客同時加入、看題目、作答，測 Apps Script 撐不撐得住。<br>
+  ⚠️ 測試會<b>清空問答的分數和名單</b>，測完也會再清一次。<b>婚禮當天遊戲進行中不要按。</b><br>
+  大約 1 分鐘，這段時間請不要關掉這頁、不要鎖螢幕。</p>
+  <label for="pw">管理密碼</label><input id="pw" type="password">
+  <label for="n">模擬幾位賓客</label><input id="n" type="number" value="90" min="5" max="150">
+  <button id="go" type="button">開始測試</button>
+  <div id="res"></div>
+  <div id="log">按「開始測試」後，進度會出現在這裡</div>
+</div>
+<script src="config.js?v=8"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  try { $("pw").value = localStorage.getItem("appAdminPw") || ""; } catch (e) {}
+  var stats = {}, logEl = $("log");
+  function log(t) { logEl.textContent += "\n" + t; logEl.scrollTop = 1e9; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // 單次呼叫（不自動重試，才量得到真實的失敗）
+  function hit(kind, params) {
+    var qs = Object.keys(params).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+    var t = performance.now(), s = stats[kind] || (stats[kind] = { ok: 0, fail: 0, ms: [] });
+    return fetch(APP.API + "?" + qs + "&_=" + Date.now() + Math.random(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { s.ms.push(performance.now() - t); if (j && j.ok) s.ok++; else { s.fail++; s.err = j && j.err; } return j; })
+      .catch(function (e) { s.ms.push(performance.now() - t); s.fail++; s.err = "連線失敗"; return null; });
+  }
+  function ctl(op, x) { var p = { action: "qctl", op: op, pw: $("pw").value.trim() }; for (var k in x) p[k] = x[k]; return hit("主持人", p); }
+  function pct(a, p) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; }
+
+  $("go").onclick = function () {
+    var N = Math.max(5, Math.min(150, +$("n").value || 90)), pw = $("pw").value.trim();
+    if (!pw) { alert("請輸入管理密碼"); return; }
+    if (!confirm("確定要開始？問答的分數和名單會被清空。")) return;
+    try { localStorage.setItem("appAdminPw", pw); } catch (e) {}
+    stats = {}; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; this.disabled = true;
+    var btn = this, ids = [];
+    for (var i = 0; i < N; i++) ids.push("lt" + Date.now().toString(36) + "_" + i);
+    ctl("reset", { all: "1" }).then(function (j) {
+      if (!j || !j.ok) throw new Error(j && j.err === "pw" ? "密碼不對" : "連不上 Apps Script（新版 app.gs 部署了嗎？）");
+      log("① 已清空，" + N + " 人在 5 秒內陸續加入…");
+      return Promise.all(ids.map(function (id, i) {
+        return wait(Math.random() * 5000).then(function () { return hit("加入", { action: "qjoin", pid: id, n: "測試" + ("0" + (i + 1)).slice(-2) }); });
+      }));
+    }).then(function () {
+      log("② 出題（第 1 題）");
+      return ctl("open", { q: 0 });
+    }).then(function () {
+      log("③ " + N + " 人每 3 秒讀一次狀態，並在 2–15 秒內作答（共 22 秒）…");
+      var end = Date.now() + 22000;
+      return Promise.all(ids.map(function (id) {
+        var ansAt = Date.now() + 2000 + Math.random() * 13000, answered = false;
+        function loop() {
+          if (Date.now() > end) return Promise.resolve();
+          var p = hit("讀狀態", { action: "qstate", pid: id });
+          if (!answered && Date.now() >= ansAt) { answered = true; p = p.then(function () { return hit("作答", { action: "qans", pid: id, q: 0, c: Math.floor(Math.random() * 4) }); }); }
+          return p.then(function () { return wait(3000 + Math.random() * 1000); }).then(loop);
+        }
+        return wait(Math.random() * 3000).then(loop);
+      }));
+    }).then(function () {
+      log("④ 公布答案，大家讀一次結果");
+      return ctl("rev").then(function (j) { if (j) log("　伺服器收到作答：" + (j.cnt || 0) + " / " + N); return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); })); });
+    }).then(function () {
+      log("⑤ 測完，清空測試資料");
+      return ctl("reset", { all: "1" });
+    }).then(function () { show(N); }).catch(function (e) {
+      log("✗ " + e.message); $("res").innerHTML = '<div class="res bad">' + e.message + "</div>";
+    }).then(function () { btn.disabled = false; });
+  };
+
+  function show(N) {
+    var rows = "", tot = 0, fail = 0;
+    Object.keys(stats).forEach(function (k) {
+      var s = stats[k]; tot += s.ok + s.fail; fail += s.fail;
+      rows += "<tr><td>" + k + "</td><td>" + s.ok + "</td><td>" + s.fail + "</td><td>" + (pct(s.ms, .5) / 1000).toFixed(1) + "</td><td>" + (pct(s.ms, .95) / 1000).toFixed(1) + "</td></tr>";
+    });
+    var rate = tot ? fail / tot : 1, p95 = pct([].concat.apply([], Object.keys(stats).map(function (k) { return stats[k].ms; })), .95) / 1000;
+    var good = rate < 0.02 && p95 < 6;
+    $("res").innerHTML = '<div class="res ' + (good ? "ok" : "bad") + '">' +
+      (good ? "✓ 通過：" + N + " 人同時玩沒問題" : "⚠️ 有點吃力：失敗 " + (rate * 100).toFixed(1) + "%，最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +
+      "<table><tr><th>動作</th><th>成功</th><th>失敗</th><th>一般(秒)</th><th>最慢5%(秒)</th></tr>" + rows + "</table></div>";
+    log("完成：共 " + tot + " 次呼叫，失敗 " + fail + " 次");
+  }
+})();
+</script>
+</body>
+</html>

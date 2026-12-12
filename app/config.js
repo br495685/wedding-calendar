@@ -48,3 +48,28 @@ APP.todayTW = function () {
   var d = new Date(Date.now() + 8 * 3600 * 1000);
   return d.toISOString().slice(0, 10);
 };
+
+// ---------- 扭蛋、照片牆的開放時間（台北時間） ----------
+// 3/10 09:00 給賓客婚禮小站網址的同時關閉，3/13 10:00 在會場開放，之後一直開著。
+// 新人自己隨時可以測：這支手機登入過管理頁，或網址加 ?test=0313（之後這支手機都記得）。
+APP.GATE_CLOSE = "2027-03-10T09:00:00+08:00";
+APP.GATE_OPEN = "2027-03-13T10:00:00+08:00";
+APP.REVIEW_AT = "2027-03-13T18:00:00+08:00";   // 皓柔知多少：這之後改成「題目回顧」
+// 預覽：?now=2027-03-11T12:00 假裝現在是台北時間那一刻（只影響開放時間的判斷）
+APP.now = function () {
+  var m = location.search.match(/[?&]now=([0-9T:-]+)/);
+  if (m) { var t = Date.parse(m[1] + (m[1].length <= 10 ? "T00:00" : "") + ":00+08:00"); if (!isNaN(t)) return t; }
+  return Date.now();
+};
+APP.tester = function () {
+  var s = location.search;
+  try {
+    if (/[?&]test=0313\b/.test(s)) localStorage.setItem("appTester", "1");
+    if (localStorage.getItem("appTester") === "1" || localStorage.getItem("appAdminPw")) return true;
+  } catch (e) {}
+  return /[?&](demo|gown)=/.test(s) && !/[?&]now=/.test(s);
+};
+APP.gated = function () {
+  var t = APP.now();
+  return t >= Date.parse(APP.GATE_CLOSE) && t < Date.parse(APP.GATE_OPEN) && !APP.tester();
+};

@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>婚禮 App 管理頁</title>
+<title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div class="wrap adm">
   <span class="scr">Admin</span>
-  <h1>婚禮 App 管理頁</h1>
+  <h1>婚禮小站 管理頁</h1>
 
   <div id="login">
     <p class="hint">請輸入管理密碼（新人提供）</p>
@@ -76,14 +76,15 @@
         <button class="bigbtn ghost" id="qBoard" type="button" style="font-size:16px">排行榜</button>
         <button class="bigbtn ghost" id="qWait" type="button" style="font-size:16px">回等待畫面</button>
       </div>
+      <a class="qlt" href="loadtest.html">🧪 壓力測試（婚禮前試 90 人同時玩，當天不要按）</a>
       <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">清空分數重新開始（試玩後用）</button>
     </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
 </div>
 
-<script src="config.js?v=7"></script>
-<script src="quiz-data.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="quiz-data.js?v=8"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;

@@ -646,3 +646,35 @@ html.nofoot .sub{padding-bottom:36px}
 .gsprog[hidden]{display:none}
 .gsprog span{display:block;height:100%;width:0;background:var(--rose)}
 .qall{display:inline-block;margin-top:6px;color:#4f8a3c;font-weight:500}
+.qlt{display:block;text-align:center;margin:22px 0 0;font-size:15px;color:var(--soft)}
+
+/* 3/10–3/13 關閉中的扭蛋、照片牆 */
+.lockcard{display:none;text-align:center;padding:26px 18px}
+.sub.locked .lockcard{display:block}
+.sub.locked > :not(.back):not(.subhead):not(.lockcard){display:none!important}
+.sub.locked .subhead .lead{display:none}
+.lockcard .lkt{color:var(--ink);font-weight:500;margin-top:12px}
+.lockcard .lkt + p{margin-top:2px}
+.lockcard .lk{margin:0;font-size:40px}
+.lockcard h3{margin:6px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:24px;color:var(--accent)}
+.lockcard p{margin:10px 0 0;font-size:16px;color:var(--soft);line-height:1.7}
+.gbooth.soon{opacity:.75}
+
+/* 皓柔知多少：題目回顧 */
+.qrvtop{margin-bottom:18px}
+.qrvh{margin:6px 0 10px;text-align:center;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:22px;color:var(--accent);letter-spacing:.1em}
+.qrv{padding:18px 14px 20px}
+.qrv .qhd{margin-top:0}
+.qrvopts .qo{cursor:default;box-shadow:none;min-height:54px}
+.qrvopts .qo .ql{padding:12px;font-size:20px}
+.qrvopts .qo.dim{opacity:.32;filter:grayscale(.7)}
+.qrvopts .qo.ok{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--c)}
+.qans{font-weight:500;color:var(--accent)}
+.qrvrev{margin:14px 0 0;padding:14px;border-radius:16px;background:var(--pink)}
+.qrvrev img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:12px}
+.qrvrev p{margin:10px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:21px;color:var(--accent);line-height:1.5}
+.qrvrev img + p{margin-top:12px}
+.qrvrev p:first-child{margin-top:0}
+.qrvnav{display:flex;gap:10px;margin-top:14px}
+.qrvnav .gsbtn:disabled{opacity:.35}
+html.my .qrvh,html.my .qrvrev p{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-weight:500}

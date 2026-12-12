@@ -88,7 +88,7 @@
   APP.unlockHooks.push(lockStk); lockStk(APP.unlocked());
   function draw() { stkBox.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-s") === picked); }); }
 
-  try { nameEl.value = localStorage.getItem("wishName") || ""; } catch (e) {}
+  try { nameEl.value = localStorage.getItem("wishName") || APP.lineName || ""; } catch (e) { nameEl.value = APP.lineName || ""; }   // 名字欄空的才帶 LINE 名字
   msgEl.addEventListener("input", function () { cnt.textContent = msgEl.value.length; });
 
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

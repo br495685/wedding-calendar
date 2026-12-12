@@ -301,6 +301,7 @@
   // 集滿那一刻（或影片播完後第一次回來）自動跳出「打開我們的故事」
   function fullNow() { var o = own(); return CARDS.every(function (c) { return o[c[0]]; }); }
   function storyPrompt() {
+    if (APP.gated()) return;
     if (!fullNow()) return;
     var key = APP.unlocked() ? "gachaStoryAsked2" : "gachaStoryAsked1";
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
@@ -311,7 +312,7 @@
   }
   $("gDoneGo").onclick = function () { $("gDone").hidden = true; openStory(); };
   $("gDoneX").onclick = function () { $("gDone").hidden = true; };
-  APP.viewHooks.push(function (v) { if (v === "gacha") setTimeout(storyPrompt, 400); });
+  APP.viewHooks.push(function (v) { if (v === "gacha" && !APP.gated()) setTimeout(storyPrompt, 400); });
   APP.unlockHooks.push(function () { if (APP.view === "gacha") setTimeout(storyPrompt, 400); });
   if (APP.view === "gacha") setTimeout(storyPrompt, 600);   // 直接打開扭蛋頁的情況
   $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(storyPrompt, 250); };

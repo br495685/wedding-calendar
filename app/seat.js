@@ -176,8 +176,26 @@
   APP.viewHooks.push(function (v) {
     if (v !== "seat") return;
     var mine = null; try { mine = JSON.parse(localStorage.getItem("mySeat") || "null"); } catch (e) {}
-    if (mine && TABLES[tkey(mine.table)]) show(mine, mine.torn); else { res.hidden = true; form.hidden = false; }
+    if (mine && TABLES[tkey(mine.table)]) show(mine, mine.torn); else { res.hidden = true; form.hidden = false; autoFind(); }
   });
+  // LINE 連過來帶了名字：自動幫他查一次；查不到就安靜停在輸入畫面（不跳錯誤）
+  var autoDone = false;
+  function autoFind() {
+    if (autoDone || !APP.lineName) return; autoDone = true;
+    nameEl.value = APP.lineName;
+    var n = APP.lineName.replace(/\s+/g, "");
+    btn.disabled = true; say(T("查詢中…"));
+    var p = DEMO ? Promise.resolve(/^找不到/.test(n) ? { ok: true, found: false } : { ok: true, found: true, table: DEMO_T || "5", name: n, family: false })
+                 : APP.call({ action: "seat", name: n }, 3);
+    p.then(function (j) {
+      say("");
+      if (j && j.ok && j.found) {
+        var r = { table: String(j.table), name: j.name || "", family: !!j.family };
+        try { localStorage.setItem("mySeat", JSON.stringify(r)); } catch (e2) {}
+        show(r); APP.seatTile && APP.seatTile();
+      }
+    }).catch(function () { say(""); }).then(function () { btn.disabled = false; });
+  }
   APP.langHooks.push(function () { APP.seatTile(); if (!res.hidden) { var m = null; try { m = JSON.parse(localStorage.getItem("mySeat") || "null"); } catch (e) {} if (m) show(m, m.torn); } });
   document.querySelectorAll("#seatView [data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); });
   document.querySelectorAll("#seatView [data-ph]").forEach(function (el) { el.placeholder = T(el.getAttribute("data-ph")); });

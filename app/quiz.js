@@ -34,7 +34,11 @@
     "送出中…": "ပို့နေသည်…",
     "沒送出去，請再按一次": "မပို့ရသေးပါ၊ ထပ်နှိပ်ပေးပါ",
     "請看大螢幕 👀": "စခရင်ကြီးကို ကြည့်ပါ 👀",
-    "下一題馬上來": "နောက်မေးခွန်း မကြာမီ"
+    "下一題馬上來": "နောက်မေးခွန်း မကြာမီ",
+    "題目回顧": "မေးခွန်းများ ပြန်ကြည့်ရန်",
+    "您是第": "သင့်အဆင့်",
+    "‹ 上一題": "‹ ယခင်မေးခွန်း",
+    "下一題 ›": "နောက်မေးခွန်း ›"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
 
@@ -73,6 +77,7 @@
   function render() {
     if (APP.view !== "quiz") return;
     clearInterval(tick); tick = null;
+    if (st && st.review && !editing) return renderReview();
     if (!joined || editing) return renderJoin();
     if (!st) { box.innerHTML = '<div class="qcard qwait"><p class="qbig">' + T("等主持人開始…") + "</p></div>"; return; }
     var q = st.q, qd = Q[q], a = mine[q];
@@ -135,6 +140,30 @@
       '<p class="qsub">' + (st.ph === "end" ? T("謝謝大家一起玩 ♡") : T("下一題馬上來")) + "</p></div>";
   }
 
+  // ---------- 題目回顧（遊戲結束、或婚禮當天 18:00 後）：不用名字、不計分，一題一題看答案和揭曉 ----------
+  var rvI = 0;
+  function renderReview() {
+    var key = st.key || [], qd = Q[rvI], me = st.me, top = (st.top || []).slice(0, 5);
+    var board = top.length ? '<div class="qcard qboard qrvtop"><p class="qbig">' + T("最終排名") + "</p>" +
+      (me && me[1] ? '<p class="qrank">' + (my() ? T("您是第") + " " + N(me[1]) : "您是第 <b>" + me[1] + "</b> 名") + "<small>" + T("總分") + " " + fmt(me[0]) + "</small></p>" : "") +
+      '<ol class="qtop">' + top.map(function (t) { return "<li><b>" + N(t[2]) + "</b><span>" + esc(t[0]) + "</span><em>" + fmt(t[1]) + "</em></li>"; }).join("") + "</ol></div>" : "";
+    var a = key[rvI], r = qd.rev || {};
+    var opts = '<div class="qopts' + (qd.img ? " grid" : "") + ' qrvopts">' + [0, 1, 2, 3].map(function (k) { return optBtn(qd, k, k === a ? " ok" : " dim"); }).join("") + "</div>";
+    var txt = my() ? r.my : r.zh;
+    var revBox = (r.img || txt) ? '<div class="qrvrev">' + (r.img ? '<img src="' + r.img + '" alt="" onerror="this.remove()">' : "") +
+      (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄)/g, "&nbsp;$1") + "</p>" : "") + "</div>" : "";
+    box.innerHTML = board + '<p class="qrvh">' + T("題目回顧") + "</p>" +
+      '<div class="qcard qrv" id="qRv">' + head(rvI) + '<h3 class="qtext">' + esc(L(qd)) + "</h3>" + opts +
+      '<p class="qsub qans">' + T("答案是") + " " + OPT[a].s + " " + esc(my() ? qd.o[a][1] : qd.o[a][0]) + "</p>" + revBox + "</div>" +
+      '<div class="qrvnav"><button type="button" class="gsbtn" id="qPrev"' + (rvI ? "" : " disabled") + ">" + T("‹ 上一題") + '</button><button type="button" class="gsbtn next" id="qNext"' + (rvI < Q.length - 1 ? "" : " disabled") + ">" + T("下一題 ›") + "</button></div>";
+    $("qPrev").onclick = function () { if (rvI > 0) { rvI--; renderReview(); scrollRv(); } };
+    $("qNext").onclick = function () { if (rvI < Q.length - 1) { rvI++; renderReview(); scrollRv(); } };
+    var x0 = null, el = $("qRv");
+    el.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) $("qNext").click(); else if (dx > 50) $("qPrev").click(); });
+  }
+  function scrollRv() { var h = document.querySelector(".qrvh"); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: "smooth" }); }
+
   function renderJoin() {
     box.innerHTML = '<form class="card sform qjoin" id="qJoin" novalidate><label class="fl1" for="qName">' + T("請輸入您的大名，加入遊戲") + "</label>" +
       '<input id="qName" maxlength="14" autocomplete="name" placeholder="' + T("例如：王小明") + '">' +
@@ -142,6 +171,7 @@
       '<button class="bigbtn" type="submit">' + T("加入遊戲 ♡") + '</button><p class="msg" id="qMsg"></p></form>';
     var inp = $("qName");
     var pre = name; if (!pre) try { pre = localStorage.getItem("wishName") || ""; } catch (e) {}
+    if (!pre) pre = APP.lineName || "";
     inp.value = pre;
     $("qJoin").onsubmit = function (e) {
       e.preventDefault();
@@ -169,13 +199,14 @@
 
   // ---------- 讀狀態：在這頁才讀，每 3 秒（+0–1 秒隨機） ----------
   function load() {
-    if (APP.view !== "quiz" || !joined || DEMO || busy) return;
+    if (APP.view !== "quiz" || DEMO || busy) return;
     busy = true;
     var t1 = Date.now();
     APP.call({ action: "qstate", pid: pid }, 2).then(function (j) {
       if (!j || !j.ok) return;
       var t2 = Date.now(); off = (t1 + t2) / 2 - j.now;
-      var changed = !st || st.seq !== j.seq || st.ph !== j.ph || st.np !== j.np || JSON.stringify(st.me) !== JSON.stringify(j.me);
+      var changed = !st || st.seq !== j.seq || st.ph !== j.ph || st.np !== j.np || st.review !== j.review || JSON.stringify(st.me) !== JSON.stringify(j.me);
+      if (!joined && !j.review && st && !changed) { st = j; return; }
       if (st && st.q !== j.q && j.ph === "q") try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
       st = j;
       if (changed) render();
@@ -196,7 +227,8 @@
   if (DEMO) {
     var qn = Math.min(Math.max(DQN, 0), Q.length - 1);
     var top = [["林小美", 4850, 1], ["陳良誠", 4620, 2], ["Kayla", 4410, 3], ["駱叔叔", 4100, 4], ["王小明", 3990, 5]];
-    if (DEMO === "join") { joined = false; name = ""; }
+    if (DEMO === "review") { joined = false; st = { review: 1, ph: "end", q: 12, seq: 1, key: [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3], top: [["林小美", 9850, 1], ["陳良誠", 9620, 2], ["Kayla", 9410, 3], ["駱叔叔", 8100, 4], ["王小明", 7990, 5]], me: /[?&]me=1/.test(qs) ? [6420, 12, 0, 1] : null }; rvI = qn; }
+    else if (DEMO === "join") { joined = false; name = ""; }
     else {
       joined = true; name = name || "王小明";
       var base = { seq: 1, q: qn, lim: 20000, np: 86, nq: 13, dbl: qn === 12 ? 1 : 0 };
