@@ -721,3 +721,9 @@ html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16p
 .qpick.sm{max-width:150px}
 .qpick.sm .qo .qq{font-size:40px}
 .qpick.sm .qo .ql{font-size:17px;padding:8px 6px}
+
+/* 找座位：專屬小卡（沒辦法出席的親友；低調、不喜慶） */
+.ncard{margin:4px 0 18px;padding:34px 24px 28px;border-radius:18px;background:linear-gradient(180deg,#fdfbf8,#f6f1ea);border:1px solid #e9dfd2;box-shadow:0 6px 22px rgba(90,70,50,.08);text-align:center;color:#5b4a3e}
+.ncard .n-first{font-size:21px;letter-spacing:.06em;margin:0 0 18px;color:#5b4a3e}
+.ncard .n-line{font-size:17px;line-height:1.85;margin:0 0 12px;color:#6e5d50;white-space:pre-line}
+.ncard .n-sign{margin:22px 0 0;font-size:16px;letter-spacing:.12em;color:#8a7768}

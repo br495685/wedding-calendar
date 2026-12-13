@@ -145,11 +145,34 @@
     };
   }
 
+  // ---------- 專屬小卡：沒辦法出席、但打名字來找座位的親友（新人 2026-12-13 確認文字） ----------
+  // 不顯示「找不到」，改成一張溫柔、低調的小卡；不存進「我的座位」，也不出現在其他地方
+  var NOTE = {
+    keys: ["鄒依縈", "依縈"],
+    lines: ["依縈，謝謝妳的祝福 🤍", "這次雖然沒辦法一起，\n但妳一直在我們心裡的位子。", "等妳方便的時候，\n再約妳吃飯，聽妳說說近況。"],
+    sign: "— 良柔＆俊皓"
+  };
+  function noteFor(n) {
+    n = String(n || "").replace(/[\s·．.]/g, "").replace(/邹/g, "鄒").replace(/萦/g, "縈").replace(/(同學|小姐|醫師)$/, "");
+    return NOTE.keys.indexOf(n) >= 0 ? NOTE : null;
+  }
+  function showNote(nt) {
+    res.innerHTML =
+      '<div class="ncard">' +
+        nt.lines.map(function (l, i) { return '<p class="' + (i ? "n-line" : "n-first") + '">' + esc(l) + "</p>"; }).join("") +
+        '<p class="n-sign">' + esc(nt.sign) + "</p>" +
+      "</div>" +
+      '<button class="bigbtn ghost" type="button" id="sAgain">' + esc(T("換一個名字找")) + "</button>";
+    res.hidden = false; form.hidden = true; say("");
+    $("sAgain").onclick = function () { res.hidden = true; form.hidden = false; nameEl.value = ""; nameEl.focus(); };
+  }
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var n = nameEl.value.replace(/\s+/g, "").trim();
     if (!n) { say(T("請輸入您的姓名"), "err"); return; }
     if (APP.hasMy(n)) { say(T("名字請用中文或英文輸入"), "err"); return; }
+    var nt = noteFor(n); if (nt) { showNote(nt); return; }
     btn.disabled = true; say(T("查詢中…"));
     var p = DEMO ? new Promise(function (ok) { setTimeout(function () { ok(/^找不到/.test(n) ? { ok: true, found: false } : { ok: true, found: true, table: DEMO_T || "5", name: n, family: true }); }, 400); })
                  : APP.call({ action: "seat", name: n }, 4);
@@ -185,6 +208,7 @@
     if (autoDone || !APP.lineName) return; autoDone = true;
     nameEl.value = APP.lineName;
     var n = APP.lineName.replace(/\s+/g, "");
+    var nt = noteFor(n); if (nt) { showNote(nt); return; }
     btn.disabled = true; say(T("查詢中…"));
     var p = DEMO ? Promise.resolve(/^找不到/.test(n) ? { ok: true, found: false } : { ok: true, found: true, table: DEMO_T || "5", name: n, family: false })
                  : APP.call({ action: "seat", name: n }, 3);
