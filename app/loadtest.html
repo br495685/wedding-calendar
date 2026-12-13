@@ -69,9 +69,9 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     for (var i = 0; i < N; i++) ids.push("lt" + Date.now().toString(36) + "_" + i);
     ctl("reset", { all: "1" }).then(function (j) {
       if (!j || !j.ok) throw new Error(j && j.err === "pw" ? "密碼不對" : "連不上 Apps Script（新版 app.gs 部署了嗎？）");
-      log("① 已清空，" + N + " 人在 5 秒內陸續加入…");
+      log("① 已清空，" + N + " 人在 20 秒內陸續加入…");
       return Promise.all(ids.map(function (id, i) {
-        return wait(Math.random() * 5000).then(function () { return hit("加入", { action: "qjoin", pid: id, n: "測試" + ("0" + (i + 1)).slice(-2) }); });
+        return wait(Math.random() * 20000).then(function () { return hit("加入", { action: "qjoin", pid: id, n: "測試" + ("0" + (i + 1)).slice(-2) }); });
       }));
     }).then(function () {
       log("② 出題（第 1 題）");
