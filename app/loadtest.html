@@ -47,9 +47,14 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     var qs = Object.keys(params).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
     var t = performance.now(), s = stats[kind] || (stats[kind] = { ok: 0, fail: 0, ms: [] });
     return fetch(APP.API + "?" + qs + "&_=" + Date.now() + Math.random(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        return r.text().then(function (tx) {
+          try { return JSON.parse(tx); }
+          catch (e) { return { ok: false, err: "HTTP " + r.status + "：" + tx.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) }; }
+        });
+      })
       .then(function (j) { s.ms.push(performance.now() - t); if (j && j.ok) s.ok++; else { s.fail++; var e = String(j && j.err || "沒回應").slice(0, 90); (s.errs || (s.errs = {}))[e] = (s.errs[e] || 0) + 1; } return j; })
-      .catch(function (e) { s.ms.push(performance.now() - t); s.fail++; (s.errs || (s.errs = {}))["連線失敗"] = ((s.errs || {})["連線失敗"] || 0) + 1; return null; });
+      .catch(function (e) { s.ms.push(performance.now() - t); s.fail++; var em = "連線失敗（" + String(e && e.message || e).slice(0, 40) + "）"; (s.errs || (s.errs = {}))[em] = ((s.errs || {})[em] || 0) + 1; return null; });
   }
   function ctl(op, x) { var p = { action: "qctl", op: op, pw: $("pw").value.trim() }; for (var k in x) p[k] = x[k]; return hit("主持人", p); }
   function pct(a, p) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; }
