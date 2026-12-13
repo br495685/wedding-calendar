@@ -64,7 +64,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     if (!pw) { alert("請輸入管理密碼"); return; }
     if (!confirm("確定要開始？問答的分數和名單會被清空。")) return;
     try { localStorage.setItem("appAdminPw", pw); } catch (e) {}
-    stats = {}; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; this.disabled = true;
+    stats = {}; delivered = 0; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; this.disabled = true;
     var btn = this, ids = [];
     for (var i = 0; i < N; i++) ids.push("lt" + Date.now().toString(36) + "_" + i);
     ctl("reset", { all: "1" }).then(function (j) {
@@ -79,18 +79,31 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     }).then(function () {
       log("③ " + N + " 人每 3 秒讀一次狀態，並在 2–15 秒內作答（共 22 秒）…");
       var end = Date.now() + 22000;
+      var ansEnd = Date.now() + 24000, c0 = {};
+      // 跟真的手機一樣：送不出去每 0.8 秒重送，直到截止（第一次的結果另外記）
+      function answerLikePhone(id) {
+        var c = c0[id] != null ? c0[id] : (c0[id] = Math.floor(Math.random() * 4)), first = true;
+        function go() {
+          return hit(first ? "作答（第一次）" : "作答（重送）", { action: "qans", pid: id, q: 0, c: c }).then(function (j) {
+            first = false;
+            if (j && (j.ok || j.err === "closed" || j.err === "late")) { if (j.ok) delivered++; return; }
+            if (Date.now() < ansEnd) return wait(800).then(go);
+          });
+        }
+        return go();
+      }
       return Promise.all(ids.map(function (id) {
         var ansAt = Date.now() + 2000 + Math.random() * 13000, answered = false;
         function loop() {
           if (Date.now() > end) return Promise.resolve();
           var p = hit("讀狀態", { action: "qstate", pid: id });
-          if (!answered && Date.now() >= ansAt) { answered = true; p = p.then(function () { return hit("作答", { action: "qans", pid: id, q: 0, c: Math.floor(Math.random() * 4) }); }); }
+          if (!answered && Date.now() >= ansAt) { answered = true; p = p.then(function () { return answerLikePhone(id); }); }
           return p.then(function () { return wait(3000 + Math.random() * 1000); }).then(loop);
         }
         return wait(Math.random() * 3000).then(loop);
       }));
     }).then(function () {
-      log("④ 公布答案，大家讀一次結果");
+      log("④ 公布答案，大家讀一次結果（作答最後有送到：" + delivered + " / " + N + "）");
       return ctl("rev").then(function (j) { if (j) log("　伺服器收到作答：" + (j.dist ? j.dist.reduce(function (x, y) { return x + y; }, 0) : (j.cnt || 0)) + " / " + N); return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); })); });
     }).then(function () {
       log("⑤ 測完，清空測試資料");
@@ -100,6 +113,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     }).then(function () { btn.disabled = false; });
   };
 
+  var delivered = 0;
   function errBox() {
     var out = [];
     Object.keys(stats).forEach(function (k) { var e = stats[k].errs; if (e) Object.keys(e).forEach(function (m) { out.push(k + "：" + m + " ×" + e[m]); }); });
@@ -112,9 +126,10 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       rows += "<tr><td>" + k + "</td><td>" + s.ok + "</td><td>" + s.fail + "</td><td>" + (pct(s.ms, .5) / 1000).toFixed(1) + "</td><td>" + (pct(s.ms, .95) / 1000).toFixed(1) + "</td></tr>";
     });
     var rate = tot ? fail / tot : 1, p95 = pct([].concat.apply([], Object.keys(stats).map(function (k) { return stats[k].ms; })), .95) / 1000;
-    var good = rate < 0.02 && p95 < 6;
+    var rawFail = 0; Object.keys(stats).forEach(function (k) { if (k !== "作答（第一次）" && k !== "作答（重送）") rawFail += stats[k].fail; });
+    var good = delivered >= N && rawFail === 0 && p95 < 6;
     $("res").innerHTML = '<div class="res ' + (good ? "ok" : "bad") + '">' +
-      (good ? "✓ 通過：" + N + " 人同時玩沒問題" : "⚠️ 有點吃力：失敗 " + (rate * 100).toFixed(1) + "%，最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +
+      (good ? "✓ 通過：" + N + " 人的答案全部送到（含自動重送）" : "⚠️ 有點吃力：答案送到 " + delivered + " / " + N + "，失敗 " + (rate * 100).toFixed(1) + "%，最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +
       "<table><tr><th>動作</th><th>成功</th><th>失敗</th><th>一般(秒)</th><th>最慢5%(秒)</th></tr>" + rows + "</table>" + errBox() + "</div>";
     log("完成：共 " + tot + " 次呼叫，失敗 " + fail + " 次");
   }
