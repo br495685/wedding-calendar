@@ -218,7 +218,7 @@
     upd.textContent = (state.ok && state.fetched && (step >= 1)) ? (my ? "နောက်ဆုံး ပြင်ဆင်ချိန် " + MYNUM(hhmm(state.fetched)) : "更新時間 " + hhmm(state.fetched)) : "";
   }
 
-  // 讀進度：每 8–10 秒一次（隨機錯開 90 人）；畫面在背景時暫停，回來馬上更新
+  // 讀進度：在首頁每 3–4 秒一次、在別頁 30 秒（隨機錯開 90 人）；畫面在背景時暫停，回來馬上更新
   var timer = null, busy = false;
   function load() {
     if (DEMO != null || busy) return;
@@ -238,9 +238,11 @@
   function schedule() {
     clearTimeout(timer);
     if (document.hidden) return;
-    timer = setTimeout(load, APP.POLL_MS + Math.random() * 2000);
+    // 在首頁看進度：每 3–4 秒；在別頁（作答、照片牆…）只要 30 秒，省下伺服器給皓柔知多少用
+    timer = setTimeout(load, APP.view ? 30000 + Math.random() * 5000 : APP.POLL_MS + Math.random() * 1000);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
+  APP.progressNow = function () { clearTimeout(timer); load(); };
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
   var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView", menu: "menuView" };
@@ -266,7 +268,8 @@
     document.documentElement.classList.toggle("nofoot", v === "quiz" || v === "gacha");   // 作答頁、扭蛋頁不放底部櫻花
     ["gacha", "photo"].forEach(function (k) { document.getElementById(VIEWS[k]).classList.toggle("locked", APP.gated()); });
     window.scrollTo(0, 0);
-    APP.view = v;
+    var wasView = APP.view; APP.view = v;
+    if (!v && wasView && typeof APP.progressNow === "function") APP.progressNow();   // 回到首頁馬上更新進度
     APP.viewHooks.forEach(function (f) { f(v); });
   }
   APP.route = route;

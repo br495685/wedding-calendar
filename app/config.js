@@ -3,7 +3,7 @@ window.APP = {
   // Apps Script「皓柔婚禮專案」網址（跟喜帖 RSVP 同一個）
   API: "https://script.google.com/macros/s/AKfycbw8Vm_HiGTr0-to_ZtRnF9HeL2NyMyL7-cOj51HBR3vedAf--_QFgjETo32u8gAPwjC/exec",
   WEDDING_DAY: "2027-03-13",          // 台北時間
-  POLL_MS: 8000,                       // 前台每 8–10 秒更新一次進度（伺服器有快取，90 人一起讀也很輕）
+  POLL_MS: 3000,                       // 首頁每 3–4 秒更新一次進度（跟皓柔知多少同頻率，壓力測試 90 人撐得住；在別頁只 30 秒一次）
   // 當天進度：0 = 還沒開始；1–6 = 各段；7 = 婚禮結束
   STEPS: [
     { zh: "迎賓", zhLong: "迎賓中", t: "11:30", my: "ဧည့်ကြို", myLong: "ဧည့်သည်များကို ကြိုဆိုနေပါသည်" },

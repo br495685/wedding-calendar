@@ -198,7 +198,7 @@
       }
     }).catch(function () {}).then(function () { busy = false; sched(); });
   }
-  function sched() { clearTimeout(timer); if (APP.view === "wish" && !document.hidden) timer = setTimeout(load, 30000 + Math.random() * 5000); }   // 祝福牆 30 秒更新一次就好
+  function sched() { clearTimeout(timer); if (APP.view === "wish" && !document.hidden) timer = setTimeout(load, 8000 + Math.random() * 2000); }   // 祝福牆在這頁時每 8–10 秒更新（有人新寫會馬上清快取）
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "wish") { clearTimeout(timer); load(); } });
 
   APP.viewHooks.push(function (v) { if (v === "wish") { render(); clearTimeout(timer); setTimeout(load, Math.random() * 800); } else clearTimeout(timer); });
