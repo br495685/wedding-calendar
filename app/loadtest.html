@@ -84,7 +84,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       function answerLikePhone(id) {
         var c = c0[id] != null ? c0[id] : (c0[id] = Math.floor(Math.random() * 4)), first = true;
         function go() {
-          return hit(first ? "作答（第一次）" : "作答（重送）", { action: "qans", pid: id, q: 0, c: c }).then(function (j) {
+          return hit(first ? "作答（第一次）" : "作答（重送）", { action: "qans", pid: id, q: 0, k: c }).then(function (j) {
             first = false;
             if (j && (j.ok || j.err === "closed" || j.err === "late")) { if (j.ok) delivered++; return; }
             if (Date.now() < ansEnd) return wait(800).then(go);
