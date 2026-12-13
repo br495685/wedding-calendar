@@ -39,7 +39,7 @@ window.QUIZ = [
     rev: { zh: "她以為只是來看電影…… 💍", my: "ရုပ်ရှင်ကြည့်ရုံပဲ ထင်ခဲ့တာ…… 💍" } },
   { zh: "家裡誰最得寵？", my: "အိမ်မှာ ဘယ်သူ အချစ်ခံရဆုံးလဲ?",
     o: [["史努比", "Snoopy"], ["史迪奇", "Stitch"], ["恐空（抱抱龍）", "Rex (Toy Story)"], ["以上皆非", "ဘယ်ဟာမှ မဟုတ်"]],
-    img: ["img/quiz/snoopy.jpg", "img/quiz/stitch.jpg", "img/quiz/kongkong.jpg", ""],
+    img: ["img/quiz/snoopy.jpg", "img/quiz/stitch.jpg", "img/quiz/kongkong.jpg", "img/quiz/none.jpg"],
     rev: { img: "img/quiz/reveal.jpg", zh: "最得寵的\n是柔柔 ♡", my: "အချစ်ခံရဆုံးက ရိုရို ♡", arrow: 1 } }
 ];
 // 四個選項的顏色與形狀（Kahoot 式，色弱也分得出來）

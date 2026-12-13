@@ -243,7 +243,7 @@
     if (a && !a.ok && !a.late) send(st.q, a.c, a.ms);
   });
 
-  // ---------- 讀狀態：在這頁才讀，每 3 秒（+0–1 秒隨機） ----------
+  // ---------- 讀狀態：在這頁才讀，平常每 3–4 秒；快換畫面時問勤一點（見 pollGap） ----------
   function load() {
     if (APP.view !== "quiz" || DEMO || busy) return;
     busy = true;
@@ -261,7 +261,13 @@
   function schedule() {
     clearTimeout(timer);
     if (APP.view !== "quiz" || document.hidden) return;
-    timer = setTimeout(load, 3000 + Math.random() * 1000);
+    timer = setTimeout(load, pollGap());
+  }
+  // 什麼時候問勤一點：快到時間／時間到了（隨時會公布）→ 1.8–2.4 秒；公布答案、排行榜（隨時會換下一題）→ 2.2–3 秒；其他 3–4 秒
+  function pollGap() {
+    if (st && st.ph === "q" && st.t0 && st.t0 + (st.lim || 20000) - srvNow() < 2500) return 1800 + Math.random() * 600;
+    if (st && (st.ph === "rev" || st.ph === "board")) return 2200 + Math.random() * 800;
+    return 3000 + Math.random() * 1000;
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "quiz") { clearTimeout(timer); load(); } });
   APP.viewHooks.push(function (v) {

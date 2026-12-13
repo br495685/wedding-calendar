@@ -121,9 +121,10 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       }
       return Promise.all(ids.map(function (id) {
         // 讀狀態和作答分開跑：作答時間一到就送（跟真人看到題目就按一樣），不用等讀狀態的空檔
+        // 跟真的手機一樣：快到時間（剩 2.5 秒內）問勤一點
         function loop() {
           if (Date.now() > end) return Promise.resolve();
-          return hit("讀狀態", { action: "qstate", pid: id }).then(function () { return wait(3000 + Math.random() * 1000); }).then(loop);
+          return hit("讀狀態", { action: "qstate", pid: id }).then(function () { return wait(Date.now() > end - 4500 ? 1800 + Math.random() * 600 : 3000 + Math.random() * 1000); }).then(loop);
         }
         return Promise.all([
           wait(Math.random() * 3000).then(loop),
@@ -138,9 +139,21 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
           (nClosed ? "｜伺服器說題目已關 " + nClosed : "") + (nLate ? "｜太晚 " + nLate : "") + (nLost ? "｜一直送不出去 " + nLost : "") +
           (j ? "｜公布時伺服器在第 " + ((j.q | 0) + 1) + " 題（" + j.ph + "）" : "｜公布沒回應"));
         if (srv !== sent || sent < N) mism.push("第 " + (qi + 1) + " 題只收到 " + srv + " 個答案");
-        return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); }));
+        return hotRead(6000);   // 主持人讓大家看答案約 6 秒
       });
-    }).then(function () { return ctl(last ? "end" : "board"); });
+    }).then(function () { return ctl(last ? "end" : "board"); })
+      .then(function () { return last ? null : hotRead(5000); });   // 排行榜約 5 秒，再出下一題
+  }
+  // 公布答案、排行榜時：跟真的手機一樣每 2.2–3 秒讀一次
+  function hotRead(ms) {
+    var until = Date.now() + ms;
+    return Promise.all(ids.map(function (id) {
+      function loop() {
+        if (Date.now() > until) return Promise.resolve();
+        return hit("看結果", { action: "qstate", pid: id }).then(function () { return wait(2200 + Math.random() * 800); }).then(loop);
+      }
+      return wait(Math.random() * 1500).then(loop);
+    }));
   }
   // 核對：每答對一題 500–1000 分（最後一題加倍），沒答對 0 分；名次照總分排
   function verify() {
