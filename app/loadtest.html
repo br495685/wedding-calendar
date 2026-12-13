@@ -41,7 +41,8 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
   var $ = function (id) { return document.getElementById(id); };
   try { $("pw").value = localStorage.getItem("appAdminPw") || ""; } catch (e) {}
   var stats = {}, logEl = $("log");
-  function log(t) { logEl.textContent += "\n" + t; logEl.scrollTop = 1e9; }
+  function log(t) { logEl.textContent += "\n" + t; logEl.scrollTop = 1e9; try { localStorage.setItem("ltLog", logEl.textContent); } catch (e) {} }
+  try { var old = localStorage.getItem("ltLog"); if (old) logEl.textContent = "（上一次的日誌）\n" + old; } catch (e) {}
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   // 單次呼叫（不自動重試，才量得到真實的失敗）
   function hit(kind, params) {
@@ -65,7 +66,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     if (!pw) { alert("請輸入管理密碼"); return; }
     if (!confirm("確定要開始？問答的分數和名單會被清空。")) return;
     try { localStorage.setItem("appAdminPw", pw); } catch (e) {}
-    stats = {}; delivered = 0; mism = []; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; this.disabled = true;
+    stats = {}; delivered = 0; mism = []; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; try { localStorage.setItem("ltLog", logEl.textContent); } catch (e) {} this.disabled = true;
     var btn = this; ids = [];
     for (var i = 0; i < N; i++) ids.push("lt" + Date.now().toString(36) + "_" + i);
     var NQ = +$("nq").value || 1; ansKey = []; picks = []; got = {};
@@ -96,10 +97,11 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
 
   var N, ids, picks, ansKey, got;
   function playOne(qi) {
-    var last = qi === +$("nq").value - 1, sent = 0;
+    var last = qi === +$("nq").value - 1, sent = 0, nClosed = 0, nLate = 0, nLost = 0;
     picks[qi] = {};
     log("── 第 " + (qi + 1) + " 題：出題，" + N + " 人在 2–15 秒內作答…");
-    return ctl("open", { q: qi }).then(function () {
+    return ctl("open", { q: qi }).then(function (oj) {
+      if (!oj || !oj.ok || oj.q !== qi || oj.ph !== "q") log("　⚠️ 出題回應不對：" + (oj ? JSON.stringify({ ok: oj.ok, err: oj.err, q: oj.q, ph: oj.ph }) : "沒回應"));
       var end = Date.now() + 22000, ansEnd = Date.now() + 24000;
       // 跟真的手機一樣：送不出去每 0.8 秒重送，直到截止（第一次的結果另外記）
       function answerLikePhone(id) {
@@ -107,9 +109,12 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
         function go() {
           return hit(first ? "作答（第一次）" : "作答（重送）", { action: "qans", pid: id, q: qi, k: c, ms: 0 }).then(function (j) {
             first = false;
-            if (j && (j.ok || j.err === "closed" || j.err === "late")) { if (j.ok) { delivered++; sent++; } else delete picks[qi][id]; return; }
+            if (j && (j.ok || j.err === "closed" || j.err === "late")) {
+              if (j.ok) { delivered++; sent++; } else { delete picks[qi][id]; if (j.err === "closed") nClosed++; else nLate++; }
+              return;
+            }
             if (Date.now() < ansEnd) return wait(800).then(go);
-            delete picks[qi][id];
+            delete picks[qi][id]; nLost++;
           });
         }
         return go();
@@ -128,8 +133,10 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       return ctl("rev").then(function (j) {
         var srv = j && j.dist ? j.dist.reduce(function (x, y) { return x + y; }, 0) : 0;
         if (j) ansKey[qi] = j.ans;
-        log("　公布答案：手機送到 " + sent + " / " + N + "，伺服器收到 " + srv + " / " + N + (srv === sent ? " ✓" : " ✗ 對不上"));
-        if (srv !== sent) mism.push("第 " + (qi + 1) + " 題收到的答案數對不上");
+        log("　公布答案：手機送到 " + sent + " / " + N + "，伺服器收到 " + srv + " / " + N + (srv === sent && sent === N ? " ✓" : " ✗") +
+          (nClosed ? "｜伺服器說題目已關 " + nClosed : "") + (nLate ? "｜太晚 " + nLate : "") + (nLost ? "｜一直送不出去 " + nLost : "") +
+          (j ? "｜公布時伺服器在第 " + ((j.q | 0) + 1) + " 題（" + j.ph + "）" : "｜公布沒回應"));
+        if (srv !== sent || sent < N) mism.push("第 " + (qi + 1) + " 題只收到 " + srv + " 個答案");
         return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); }));
       });
     }).then(function () { return ctl(last ? "end" : "board"); });
