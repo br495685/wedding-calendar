@@ -48,8 +48,8 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     var t = performance.now(), s = stats[kind] || (stats[kind] = { ok: 0, fail: 0, ms: [] });
     return fetch(APP.API + "?" + qs + "&_=" + Date.now() + Math.random(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(function (j) { s.ms.push(performance.now() - t); if (j && j.ok) s.ok++; else { s.fail++; s.err = j && j.err; } return j; })
-      .catch(function (e) { s.ms.push(performance.now() - t); s.fail++; s.err = "連線失敗"; return null; });
+      .then(function (j) { s.ms.push(performance.now() - t); if (j && j.ok) s.ok++; else { s.fail++; var e = String(j && j.err || "沒回應").slice(0, 90); (s.errs || (s.errs = {}))[e] = (s.errs[e] || 0) + 1; } return j; })
+      .catch(function (e) { s.ms.push(performance.now() - t); s.fail++; (s.errs || (s.errs = {}))["連線失敗"] = ((s.errs || {})["連線失敗"] || 0) + 1; return null; });
   }
   function ctl(op, x) { var p = { action: "qctl", op: op, pw: $("pw").value.trim() }; for (var k in x) p[k] = x[k]; return hit("主持人", p); }
   function pct(a, p) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.min(b.length - 1, Math.floor(b.length * p))]; }
@@ -86,7 +86,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       }));
     }).then(function () {
       log("④ 公布答案，大家讀一次結果");
-      return ctl("rev").then(function (j) { if (j) log("　伺服器收到作答：" + (j.cnt || 0) + " / " + N); return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); })); });
+      return ctl("rev").then(function (j) { if (j) log("　伺服器收到作答：" + (j.dist ? j.dist.reduce(function (x, y) { return x + y; }, 0) : (j.cnt || 0)) + " / " + N); return Promise.all(ids.map(function (id) { return wait(Math.random() * 2000).then(function () { return hit("看結果", { action: "qstate", pid: id }); }); })); });
     }).then(function () {
       log("⑤ 測完，清空測試資料");
       return ctl("reset", { all: "1" });
@@ -95,6 +95,11 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     }).then(function () { btn.disabled = false; });
   };
 
+  function errBox() {
+    var out = [];
+    Object.keys(stats).forEach(function (k) { var e = stats[k].errs; if (e) Object.keys(e).forEach(function (m) { out.push(k + "：" + m + " ×" + e[m]); }); });
+    return out.length ? '<p style="margin:12px 0 0;font-size:13px;line-height:1.6;word-break:break-all;text-align:left">失敗原因：<br>' + out.map(function (x) { return x.replace(/[<>&]/g, ""); }).join("<br>") + "</p>" : "";
+  }
   function show(N) {
     var rows = "", tot = 0, fail = 0;
     Object.keys(stats).forEach(function (k) {
@@ -105,7 +110,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     var good = rate < 0.02 && p95 < 6;
     $("res").innerHTML = '<div class="res ' + (good ? "ok" : "bad") + '">' +
       (good ? "✓ 通過：" + N + " 人同時玩沒問題" : "⚠️ 有點吃力：失敗 " + (rate * 100).toFixed(1) + "%，最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +
-      "<table><tr><th>動作</th><th>成功</th><th>失敗</th><th>一般(秒)</th><th>最慢5%(秒)</th></tr>" + rows + "</table></div>";
+      "<table><tr><th>動作</th><th>成功</th><th>失敗</th><th>一般(秒)</th><th>最慢5%(秒)</th></tr>" + rows + "</table>" + errBox() + "</div>";
     log("完成：共 " + tot + " 次呼叫，失敗 " + fail + " 次");
   }
 })();
