@@ -120,14 +120,15 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
         return go();
       }
       return Promise.all(ids.map(function (id) {
-        var ansAt = Date.now() + 2000 + Math.random() * 13000, answered = false;
+        // 讀狀態和作答分開跑：作答時間一到就送（跟真人看到題目就按一樣），不用等讀狀態的空檔
         function loop() {
           if (Date.now() > end) return Promise.resolve();
-          var p = hit("讀狀態", { action: "qstate", pid: id });
-          if (!answered && Date.now() >= ansAt) { answered = true; p = p.then(function () { return answerLikePhone(id); }); }
-          return p.then(function () { return wait(3000 + Math.random() * 1000); }).then(loop);
+          return hit("讀狀態", { action: "qstate", pid: id }).then(function () { return wait(3000 + Math.random() * 1000); }).then(loop);
         }
-        return wait(Math.random() * 3000).then(loop);
+        return Promise.all([
+          wait(Math.random() * 3000).then(loop),
+          wait(2000 + Math.random() * 13000).then(function () { return answerLikePhone(id); })
+        ]);
       }));
     }).then(function () {
       return ctl("rev").then(function (j) {
