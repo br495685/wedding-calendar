@@ -27,6 +27,9 @@
 
   // 縮圖：同時最多抓 3 張，抓過的記在記憶體
   var q = [], running = 0;
+  function testerPw() {
+    try { return localStorage.getItem("appAdminPw") || (APP.tester() && localStorage.getItem("appTester") === "1" ? "0313" : ""); } catch (e) { return ""; }
+  }
   function getImg(id, big) {
     var key = (big ? "b_" : "s_") + id;
     if (imgCache[key]) return Promise.resolve(imgCache[key]);
@@ -37,7 +40,8 @@
     while (running < 3 && q.length) {
       var it = q.shift(); running++;
       (function (it) {
-        APP.call({ action: "photo", id: it.id, s: it.big ? 1200 : 400 }, 3).then(function (j) {
+        var ps = { action: "photo", id: it.id, s: it.big ? 1200 : 400 }, tp = testerPw(); if (tp) ps.pw = tp;
+        APP.call(ps, 3).then(function (j) {
           if (j && j.ok && j.d) { imgCache[it.key] = "data:image/jpeg;base64," + j.d; it.ok(imgCache[it.key]); } else it.no();
         }).catch(it.no).then(function () { running--; pump(); });
       })(it);
@@ -73,7 +77,11 @@
   }
   function load() {
     if (busy) return; busy = true;
-    var pr = DEMO ? Promise.resolve({ ok: true, list: DEMO_LIST }) : APP.call({ action: "photos" }, 3);
+    // 新人自己（登入過管理頁或 ?test=0313）：看資料夾裡全部照片（含 3/10 以前的），方便現在試玩；其他人照舊只看 3/10 以後
+    var tpw = testerPw();
+    var pr = DEMO ? Promise.resolve({ ok: true, list: DEMO_LIST })
+      : tpw ? APP.call({ action: "adminPhotos", pw: tpw }, 3).then(function (j) { if (j && j.ok) j.list = (j.list || []).filter(function (p) { return !p.h; }); return j; })
+      : APP.call({ action: "photos" }, 3);
     pr.then(function (j) {
       if (!j || !j.ok) return;
       var nl = j.list || [], fresh = nl.filter(function (p) { return !shown[p.id]; });
@@ -91,7 +99,7 @@
   function schedule() {
     clearTimeout(timer);
     if (APP.view !== "photo" || document.hidden) return;
-    timer = setTimeout(load, (APP.POLL_MS || 30000) + Math.random() * 5000);
+    timer = setTimeout(load, 30000 + Math.random() * 5000);   // 照片牆 30 秒更新一次就好
   }
   $("pNew").onclick = function () {
     list = pending; list.forEach(function (p) { shown[p.id] = 1; }); pending = [];
