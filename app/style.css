@@ -171,7 +171,7 @@ html.my .wdone .t2{font-size:15px}
 .note .nst.emo{border:0;box-shadow:none;background:none;width:auto;height:auto;top:10px;right:12px;font-size:28px;line-height:1}
 .note .nm{margin:0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;line-height:1.7;color:var(--ink);white-space:pre-wrap;word-break:break-word;padding-right:58px}
 html.my .note .nm{font-family:'Noto Sans Myanmar','LXGW WenKai TC',sans-serif;font-size:17px;line-height:1.9}
-.note .nn{margin:8px 0 0;text-align:right;font-family:'Iansui','LXGW WenKai TC',serif;font-size:16px;color:var(--accent);letter-spacing:.06em}
+.note .nn{margin:8px 0 0;text-align:right;font-family:'Iansui','LXGW WenKai TC',serif;font-size:16px;color:var(--ink);letter-spacing:.06em}
 .wempty{text-align:center;color:var(--soft);font-size:16px;padding:10px 0 20px}
 .tile .s.on{color:#fff;background:linear-gradient(180deg,#C9727A,#A9484E);border-color:transparent}
 .wform .msg:empty{display:none}
@@ -334,7 +334,7 @@ html.my .fhint{font-size:13px}
 .ticket small{display:block;font-size:11px;letter-spacing:.2em;color:#B39188;font-family:'Noto Serif TC','Noto Sans Myanmar',serif}
 .ticket b{display:block;color:var(--ink);font-family:'Cormorant Garamond','Noto Serif TC','Noto Sans Myanmar',serif;font-weight:600;font-size:19px;letter-spacing:.04em}
 .tk-guest{padding:9px 0 0}
-.tk-guest b{font-family:'Iansui','LXGW WenKai TC','Noto Sans Myanmar',serif;font-size:24px;letter-spacing:.12em;color:var(--accent)}
+.tk-guest b{font-family:'Iansui','LXGW WenKai TC','Noto Sans Myanmar',serif;font-size:24px;letter-spacing:.12em;color:var(--ink)}
 /* 打孔線＋兩側半圓缺口 */
 .tk-perf{position:relative;height:22px;background:linear-gradient(180deg,#FBF3E6,#FBF3E6)}
 .tk-perf{-webkit-mask:radial-gradient(circle 11px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle 11px at 0 50%,transparent 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,transparent 97%,#000) right/51% 100% no-repeat}

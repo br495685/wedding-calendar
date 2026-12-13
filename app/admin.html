@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <div class="wrap adm">
@@ -84,8 +84,8 @@
   </div>
 </div>
 
-<script src="config.js?v=12"></script>
-<script src="quiz-data.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="quiz-data.js?v=13"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -290,7 +290,7 @@
   }
   $("qMain").onclick = function () {
     var nx = qNext(); if (!nx) return;
-    if (nx.op === "rev" && qs.t0 + qs.lim - (Date.now() - qOff) > 0 && !confirm("還沒到時間，確定要現在公布答案嗎？")) return;
+    if (nx.op === "rev" && !(qs.np > 0 && qs.cnt >= qs.np) && qs.t0 + qs.lim + 3000 - (Date.now() - qOff) > 0 && !confirm("還有人可能在送答案（網路慢的人），確定要現在公布嗎？\n建議等倒數結束再按。")) return;
     qCall({ op: nx.op, q: nx.q != null ? nx.q : "" });
   };
   $("qJump").onclick = function (e) {
@@ -304,17 +304,19 @@
     if (!confirm("要清空所有分數、作答，從頭開始嗎？（試玩完、正式開始前用）")) return;
     qCall({ op: "reset", all: confirm("加入的名單也要清掉嗎？\n（按「確定」＝大家要重新輸入名字；按「取消」＝保留名單）") ? "1" : "0" });
   };
+  var qGetting = false;
   function qLoad() {
     clearTimeout(qTimer); clearInterval(qTick);
     qTick = setInterval(qDraw, 1000);
     if (demo != null) { if (!qs) qs = { q: -1, ph: "wait", np: 42, cnt: 0, lim: 20000, t0: 0, now: Date.now() }; qDraw(); return; }
-    if (!qBusy) {
-      var t1 = Date.now();
-      APP.call({ action: "qctl", op: "get", pw: pw }, 2).then(function (j) {
+    // 上一次還沒回來就不再問（避免請求疊起來卡住伺服器）
+    if (!qBusy && !qGetting) {
+      var t1 = Date.now(); qGetting = true;
+      APP.call({ action: "qctl", op: "get", pw: pw }, 1).then(function (j) {
         if (j && j.ok) { qOff = (t1 + Date.now()) / 2 - j.now; qs = j; qDraw(); }
-      }).catch(function () {});
+      }).catch(function () {}).then(function () { qGetting = false; });
     }
-    qTimer = setTimeout(function () { if (!$("tabQuiz").hidden) qLoad(); }, 2000);
+    qTimer = setTimeout(function () { if (!$("tabQuiz").hidden) qLoad(); }, 3000);
   }
   function qDemoApply(p) {
     if (p.op === "open") { qs.q = +p.q; qs.ph = "q"; qs.t0 = Date.now(); qs.cnt = 0; }

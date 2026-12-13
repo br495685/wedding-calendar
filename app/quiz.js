@@ -32,6 +32,10 @@
     "最終排名": "နောက်ဆုံး အဆင့်",
     "謝謝大家一起玩 ♡": "အတူတူ ကစားပေးလို့ ကျေးဇူးတင်ပါတယ် ♡",
     "送出中…": "ပို့နေသည်…",
+    "答案太晚送到 😢": "အဖြေ နောက်ကျသွားသည် 😢",
+    "這題不算分，下一題加油！": "ဤမေးခွန်း အမှတ်မရပါ။ နောက်တစ်ခု ကြိုးစားပါ!",
+    "網路有點慢，自動重送中…": "အင်တာနက် နှေးနေသည်၊ ပြန်ပို့နေသည်…",
+    "請稍等，不用再按": "ခဏစောင့်ပါ၊ ထပ်မနှိပ်ပါနှင့်",
     "沒送出去，請再按一次": "မပို့ရသေးပါ၊ ထပ်နှိပ်ပေးပါ",
     "請看大螢幕 👀": "စခရင်ကြီးကို ကြည့်ပါ 👀",
     "下一題馬上來": "နောက်မေးခွန်း မကြာမီ",
@@ -92,10 +96,18 @@
     if (st.ph === "q") {
       var left = Math.ceil((st.t0 + st.lim - srvNow()) / 1000);
       if (a) {
-        box.innerHTML = head(q) + '<div class="qcard qsent"><p class="qbig">' + T("已送出 ✓") + "</p>" +
+        box.innerHTML = head(q) + (left > 0 ? '<div class="qtime"><b id="qLeft">' + N(left) + '</b><small>' + T("秒") + '</small><i><span id="qBar"></span></i></div>' : '<div class="qtime"><b>' + T("時間到！") + "</b></div>") + '<div class="qcard qsent"><p class="qbig">' + (a.ok ? T("已送出 ✓") : a.late ? T("答案太晚送到 😢") : T("送出中…")) + "</p>" +
           '<div class="qpick">' + optBtn(qd, a.c, " on") + "</div>" +
-          (a.err ? '<p class="msg">' + T("沒送出去，請再按一次") + "</p>" : a.ok ? '<p class="qsub">' + T("等主持人公布答案…") + "</p>" : '<p class="qsub">' + T("送出中…") + "</p>") + "</div>";
-        if (a.err) box.querySelector(".qo").onclick = function () { send(q, a.c, a.ms); };
+          (a.ok ? '<p class="qsub">' + T("等主持人公布答案…") + "</p>" : a.late ? "" : '<p class="qsub">' + (a.retry ? T("網路有點慢，自動重送中…") : T("請稍等，不用再按")) + "</p>") + (a.code ? '<p class="qsub" style="font-size:12px;opacity:.6">(' + esc(a.code) + ")</p>" : "") + "</div>";
+        if (left > 0) {
+          var upd2 = function () {
+            var ms = st.t0 + st.lim - srvNow(), sec = Math.ceil(ms / 1000), el = $("qLeft"), br = $("qBar");
+            if (sec <= 0) { clearInterval(tick); tick = null; if (el) el.parentNode.innerHTML = "<b>" + T("時間到！") + "</b>"; return; }
+            if (el) { el.textContent = N(sec); el.parentNode.classList.toggle("hurry", sec <= 5); }
+            if (br) br.style.width = Math.max(0, ms / st.lim * 100) + "%";
+          };
+          upd2(); tick = setInterval(upd2, 250);
+        }
         return;
       }
       if (left <= 0) { box.innerHTML = head(q) + '<div class="qcard"><p class="qbig">' + T("時間到！") + '</p><p class="qsub">' + T("這題沒有作答") + "</p></div>"; return; }
@@ -123,10 +135,11 @@
     var me = st.me || [0, 0, 0, -1];
     var rankLine = me[1] ? '<p class="qrank">' + (my() ? T("目前第") + " " + N(me[1]) : "目前第 <b>" + me[1] + "</b> 名") + '<small>' + T("總分") + " " + fmt(me[0]) + "</small></p>" : "";
     if (st.ph === "rev") {
-      var ok = me[3] === 1, none = me[3] === -1 || !a;
+      var ok = me[3] === 1, late = a && !a.ok && me[3] === -1, none = me[3] === -1 || !a;
       box.innerHTML = head(q) + '<div class="qcard qres ' + (ok ? "good" : "bad") + '">' +
         '<p class="qmark">' + (ok ? "⭕" : none ? "⏰" : "❌") + "</p>" +
-        '<p class="qbig">' + (ok ? T("答對了！") : none ? T("這題沒有作答") : T("可惜～答錯了")) + "</p>" +
+        '<p class="qbig">' + (ok ? T("答對了！") : late ? T("答案太晚送到 😢") : none ? T("這題沒有作答") : T("可惜～答錯了")) + "</p>" +
+        (late ? '<p class="qsub">' + T("這題不算分，下一題加油！") + "</p>" : "") +
         (ok ? '<p class="qpts">+' + fmt(me[2]) + " " + T("分") + "</p>" : "") +
         revCard(qd) +
         '<p class="qsub">' + T("答案是") + "</p><div class=\"qpick" + (qd.img ? " sm" : "") + "\">" + optBtn(qd, st.ans, " on") + "</div>" + rankLine +
@@ -196,14 +209,39 @@
 
   // ---------- 作答 ----------
   function send(q, c, ms) {
-    mine[q] = { c: c, ms: ms }; saveMine(); render();
+    var tag = Date.now(); mine[q] = { c: c, ms: ms, tag: tag }; saveMine(); render();
     if (DEMO) { mine[q].ok = 1; saveMine(); return render(); }
-    APP.call({ action: "qans", pid: pid, q: q, c: c, ms: ms }, 4).then(function (j) {
-      if (j && j.ok) { mine[q].ok = 1; delete mine[q].err; }
-      else if (j && (j.err === "closed" || j.err === "late")) { mine[q].ok = 1; }   // 已經截止：就當沒答
-      else mine[q].err = 1;
-    }).catch(function () { mine[q].err = 1; }).then(function () { saveMine(); render(); });
+    // 作答要快：每次最多等 5 秒，失敗 0.8 秒後馬上重送，一直送到截止（伺服器會擋重複）
+    var t0 = st && st.t0, end = (t0 || srvNow()) + (st && st.lim || 20000) + 4000;
+    var url = APP.API + "?action=qans&pid=" + encodeURIComponent(pid) + "&q=" + q + "&c=" + c + "&ms=" + Math.round(ms);
+    function fin() { saveMine(); render(); }
+    (function go() {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var to = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+      fetch(url + "&_=" + Date.now(), ctl ? { signal: ctl.signal, cache: "no-store" } : { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          clearTimeout(to);
+          if (j && j.ok) { mine[q].ok = 1; delete mine[q].err; delete mine[q].late; return fin(); }
+          if (j && (j.err === "closed" || j.err === "late")) { mine[q].late = 1; delete mine[q].err; return fin(); }
+          throw (j && j.err) ? String(j.err).slice(0, 40) : 0;
+        })
+        .catch(function (e) {
+          clearTimeout(to);
+          if (!mine[q] || mine[q].tag !== tag || mine[q].ok || mine[q].late) return;
+          if (typeof e === "string") mine[q].code = e;   // 伺服器回的錯誤（方便查）
+          if (srvNow() < end) { mine[q].retry = 1; render(); setTimeout(go, 800); }
+          else { mine[q].late = 1; fin(); }
+        });
+    })();
   }
+
+  // 切到別的 App 再回來：還沒送到的答案馬上補送（iPhone 會把背景網頁暫停）
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden || DEMO || !st || st.ph !== "q") return;
+    var a = mine[st.q];
+    if (a && !a.ok && !a.late) send(st.q, a.c, a.ms);
+  });
 
   // ---------- 讀狀態：在這頁才讀，每 3 秒（+0–1 秒隨機） ----------
   function load() {
