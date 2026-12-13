@@ -218,7 +218,7 @@
     upd.textContent = (state.ok && state.fetched && (step >= 1)) ? (my ? "နောက်ဆုံး ပြင်ဆင်ချိန် " + MYNUM(hhmm(state.fetched)) : "更新時間 " + hhmm(state.fetched)) : "";
   }
 
-  // 讀進度：每 30 秒一次（+0–5 秒隨機，錯開 90 人）；畫面在背景時暫停，回來馬上更新
+  // 讀進度：每 8–10 秒一次（隨機錯開 90 人）；畫面在背景時暫停，回來馬上更新
   var timer = null, busy = false;
   function load() {
     if (DEMO != null || busy) return;
@@ -238,7 +238,7 @@
   function schedule() {
     clearTimeout(timer);
     if (document.hidden) return;
-    timer = setTimeout(load, APP.POLL_MS + Math.random() * 5000);
+    timer = setTimeout(load, APP.POLL_MS + Math.random() * 2000);
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
 
