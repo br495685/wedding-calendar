@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大螢幕輪播｜俊皓 & 良柔</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&display=swap">
+<style>
+/* 大螢幕輪播：婚紗MV（無聲）→ 賓客照片 → 婚紗MV …；皓柔知多少出題時自動切到問答畫面。只有中文。 */
+*{box-sizing:border-box;margin:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#f6efe3}
+body{font-family:"LXGW WenKai TC","Iansui",serif;color:#5c3c2a}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;background:#f6efe3;overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;z-index:0;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%,rgba(176,138,90,.12))}
+/* 照片頁（甲：一次一張） */
+#photos{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.2s ease}
+#photos.on{opacity:1}
+.frame{position:absolute;background:#fff;padding:22px;box-shadow:0 18px 40px rgba(92,60,42,.18),0 2px 6px rgba(92,60,42,.12);opacity:0;transition:opacity 1.2s ease}
+.frame.in{opacity:1}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.side{position:absolute;left:1340px;top:120px;width:520px;text-align:center}
+.side .logo{width:170px;height:170px;object-fit:contain;display:block;margin:0 auto 14px}
+.sub{font-family:"Great Vibes",cursive;font-size:74px;color:#b08a52;line-height:1}
+.big{font-family:"Cormorant Garamond",serif;font-weight:600;letter-spacing:.32em;font-size:46px;color:#7a5a3e;margin:6px 0 26px;padding-left:.32em}
+.zh{font-size:40px;line-height:1.55;color:#6b4a36}
+.zh b{color:#a9484e;font-weight:400}
+.qr{width:190px;height:190px;background:#fff;border-radius:16px;padding:12px;margin:26px auto 0;box-shadow:0 6px 18px rgba(92,60,42,.12)}
+.qr img{width:100%;display:block}
+.small{font-family:"Iansui",serif;font-size:26px;color:#8a6a52;margin-top:14px;line-height:1.45}
+/* 婚紗MV */
+#mv{position:absolute;inset:0;width:100%;height:100%;z-index:2;background:#000;opacity:0;transition:opacity 1s ease;pointer-events:none}
+#mv.on{opacity:1}
+/* 皓柔知多少（直接開大螢幕問答頁） */
+#quiz{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;display:none;background:#f6efe3}
+#quiz.on{display:block}
+/* 開始前的設定（只有操作的人看得到） */
+#setup{position:fixed;inset:0;z-index:10;background:#f6efe3;display:flex;align-items:center;justify-content:center;font-size:22px}
+#setup .box{background:#fff;border-radius:22px;padding:36px 44px;max-width:640px;box-shadow:0 10px 30px rgba(92,60,42,.15);line-height:1.7}
+#setup h1{font-size:30px;color:#7a4a3a;margin-bottom:12px}
+#setup label.btn,#setup button{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:1px solid #c98a8a;background:#fff;color:#8a3e44;margin-top:16px;cursor:pointer;text-align:center}
+#setup button.go{background:#a9484e;color:#fff;border:0}
+#setup .fn{font-size:18px;color:#8a7768;margin-top:6px;min-height:1.4em}
+#setup .tip{font-size:17px;color:#8a7768;margin-top:18px}
+#setup input{display:none}
+#hud{position:fixed;right:10px;bottom:8px;z-index:9;font:13px sans-serif;color:rgba(120,90,70,.55)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="photos">
+    <div class="frame" id="f0"><img alt=""></div>
+    <div class="frame" id="f1"><img alt=""></div>
+    <div class="side">
+      <img class="logo" src="img/logo.webp" alt="">
+      <div class="sub">Photos from</div><div class="big">OUR GUESTS</div>
+      <div class="zh">拍了美美的照片？<br>上傳到 LINE，<br>就會出現在<b>這裡</b> ♡</div>
+      <div class="qr"><img src="img/line_qr.png" alt=""></div>
+      <div class="small">LINE：俊皓&amp;良柔's Wedding<br>→ 下方選單「照片上傳」</div>
+    </div>
+  </div>
+  <video id="mv" muted playsinline preload="auto"></video>
+  <iframe id="quiz" title="皓柔知多少"></iframe>
+</div>
+
+<div id="setup"><div class="box">
+  <h1>大螢幕輪播</h1>
+  <div>婚紗MV 播一輪 → 大家上傳的照片 → 婚紗MV …一直重複。<br>皓柔知多少出題時，會自動切到問答畫面。</div>
+  <label class="btn">① 選婚紗MV 影片檔（無聲版 wedding_mv_full.mp4）<input type="file" id="file" accept="video/*"></label>
+  <div class="fn" id="fn">還沒選（不選的話就只放照片）</div>
+  <button class="go" id="go" type="button">② 開始（全螢幕）</button>
+  <div class="tip">播放時一律靜音。筆電接上大螢幕、插著電；重新整理要重選一次影片。<br>鍵盤：M 婚紗MV、P 照片、Q 切到／切回皓柔知多少</div>
+</div></div>
+<div id="hud"></div>
+
+<script src="config.js?v=20"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qs = location.search, DEMO = /[?&]demo=1/.test(qs);
+  var stage = $("stage"), mv = $("mv"), ph = $("photos"), quiz = $("quiz");
+  var PER = /[?&]fast=1/.test(qs) ? 400 : 6500, MAXN = 20;   // fast=1 只給測試用              // 每張 6.5 秒；一輪最多 20 張（約 2 分鐘）
+  function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = "translate(-50%,-50%) scale(" + s + ")"; }
+  addEventListener("resize", fit); fit();
+  function hud(t) { $("hud").textContent = t || ""; }
+
+  // ===== 婚紗MV（一律靜音） =====
+  var hasMv = false;
+  $("file").onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    mv.src = URL.createObjectURL(f); hasMv = true;
+    $("fn").textContent = "已選：" + f.name;
+  };
+  mv.muted = true; mv.volume = 0;
+  mv.addEventListener("volumechange", function () { if (!mv.muted) mv.muted = true; });
+  mv.addEventListener("ended", function () { if (mode === "mv") showPhotos(); });
+  mv.addEventListener("error", function () { hasMv = false; if (mode === "mv") showPhotos(); });
+
+  // ===== 照片清單 =====
+  var list = [], seen = {}, cache = {}, lastList = 0;
+  var tpw = DEMO ? "" : APP.testerPw();
+  function loadList() {
+    lastList = Date.now();
+    if (DEMO) {
+      list = ["c10b", "c11b", "c12a", "c10d"].map(function (x, i) { return { id: x, t: i }; });
+      return Promise.resolve();
+    }
+    var p = tpw ? APP.call({ action: "adminPhotos", pw: tpw }, 2).then(function (j) { if (j && j.ok) j.list = (j.list || []).filter(function (x) { return !x.h; }); return j; })
+                : APP.call({ action: "photos" }, 2);
+    return p.then(function (j) { if (j && j.ok) list = (j.list || []).slice(); }).catch(function () {});
+  }
+  // 下一張：沒放過的新照片優先（最新的先），都放過了就放最久沒放的
+  function pick() {
+    if (!list.length) return null;
+    var fresh = list.filter(function (p) { return !seen[p.id]; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
+    if (fresh.length) return fresh[0];
+    return list.slice().sort(function (a, b) { return seen[a.id] - seen[b.id]; })[0];
+  }
+  function img(id) {
+    if (cache[id]) return Promise.resolve(cache[id]);
+    if (DEMO) return Promise.resolve(cache[id] = "img/gacha/" + id + ".webp");
+    var ps = { action: "photo", id: id, s: 1200 }; if (tpw) ps.pw = tpw;
+    return APP.call(ps, 2).then(function (j) {
+      if (j && j.ok && j.d) return (cache[id] = "data:image/jpeg;base64," + j.d);
+      throw new Error("nf");
+    });
+  }
+  function size(src) {
+    return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = no; i.src = src; });
+  }
+
+  // ===== 照片頁 =====
+  var mode = "", shownN = 0, cur = 0, timer = null;
+  function place(fr, w, h) {
+    // 橫的放大（左邊 1180×800 內），直的置中（高 960）
+    var maxW = 1180, maxH = w >= h ? 800 : 960, r = Math.min(maxW / w, maxH / h);
+    var W = Math.round(w * r) + 44, H = Math.round(h * r) + 44;
+    fr.style.width = W + "px"; fr.style.height = H + "px";
+    fr.style.left = Math.round(110 + (1180 + 44 - W) / 2) + "px"; fr.style.top = Math.round((1080 - H) / 2) + "px";
+  }
+  function nextPhoto() {
+    clearTimeout(timer);
+    if (mode !== "ph") return;
+    if (shownN >= MAXN || (shownN > 0 && shownN >= list.length && hasMv)) { showMv(); return; }
+    var p = pick();
+    if (!p) { if (hasMv) { showMv(); return; } ph.classList.add("on"); timer = setTimeout(function () { loadList().then(nextPhoto); }, 15000); return; }   // 沒照片（或網路斷了）→ 直接再播婚紗MV
+    seen[p.id] = Date.now();
+    img(p.id).then(function (src) {
+      return size(src).then(function (wh) {
+        if (mode !== "ph") return;
+        var fr = $("f" + cur), old = $("f" + (1 - cur));
+        fr.querySelector("img").src = src; place(fr, wh[0], wh[1]);
+        ph.classList.add("on"); mv.classList.remove("on"); try { mv.pause(); } catch (e) {}   // 第一張照片準備好才從婚紗MV 換過來，不會出現空白
+        fr.classList.add("in"); old.classList.remove("in"); cur = 1 - cur;
+        shownN++; tick = Date.now(); hud("照片 " + shownN + "（共 " + list.length + " 張）");
+        timer = setTimeout(nextPhoto, PER);
+      });
+    }).catch(function () { list = list.filter(function (x) { return x.id !== p.id; }); timer = setTimeout(nextPhoto, 300); });
+    if (Date.now() - lastList > 30000) loadList();   // 放照片時每 30 秒看有沒有新的
+  }
+  function showPhotos() {
+    mode = "ph"; tick = Date.now(); shownN = 0;   // 畫面先停在婚紗MV 最後一格，等照片抓好再換
+    loadList().then(nextPhoto);
+  }
+  function showMv() {
+    if (!hasMv) { showPhotos(); return; }
+    mode = "mv"; clearTimeout(timer); hud("婚紗MV");
+    try { mv.currentTime = 0; } catch (e) {}
+    mv.classList.add("on");
+    var pr = mv.play(); if (pr && pr.catch) pr.catch(function () { showPhotos(); });
+    setTimeout(function () { if (mode === "mv") { ph.classList.remove("on"); $("f0").classList.remove("in"); $("f1").classList.remove("in"); } }, 1200);
+    loadList();   // 播 MV 時先抓好清單，等一下新照片排最前面
+  }
+
+  // ===== 皓柔知多少：出題、公布、排行榜時自動切過去 =====
+  var qOn = false, manual = null, endAt = 0, back = "mv";
+  function setQuiz(on) {
+    if (on === qOn) return; qOn = on;
+    if (on) {
+      if (!quiz.src) quiz.src = "screen.html";
+      back = mode || "mv"; clearTimeout(timer); try { mv.pause(); } catch (e) {}
+      quiz.classList.add("on"); mode = "quiz"; hud("皓柔知多少");
+    } else {
+      quiz.classList.remove("on");
+      back === "ph" ? showPhotos() : showMv();
+    }
+  }
+  function pollQuiz() {
+    if (!started) { setTimeout(pollQuiz, 4000); return; }
+    APP.call({ action: "qstate" }, 1).then(function (j) {
+      if (!j || !j.ok) return;
+      var ph2 = j.ph, live = ph2 === "q" || ph2 === "rev" || ph2 === "board";
+      if (ph2 === "end") { if (!endAt) endAt = Date.now(); live = Date.now() - endAt < 90000; } else endAt = 0;  // 最後排名停 90 秒
+      setQuiz(manual !== null ? manual : live);
+      if (manual !== null && manual === live) manual = null;   // 手動切的跟實際一致了就交回自動
+    }).catch(function () {}).then(function () { setTimeout(pollQuiz, 4000); });
+  }
+
+  // ===== 保險：卡住就自己往下走（照片抓不到、影片卡住都不會停在原地） =====
+  var tick = Date.now(), lastT = -1, stuck = 0;
+  setInterval(function () {
+    if (!started) return;
+    if (mode === "ph" && Date.now() - tick > 25000) { tick = Date.now(); nextPhoto(); }
+    if (mode === "mv") {
+      if (mv.currentTime === lastT && !mv.ended) stuck++; else stuck = 0;
+      lastT = mv.currentTime;
+      if (stuck >= 4) { stuck = 0; showPhotos(); }          // 影片 20 秒沒動 → 先放照片
+    }
+    // 圖片快取太多就清掉舊的（整場好幾小時也不會越跑越慢）
+    var ks = Object.keys(cache); if (ks.length > 60) ks.slice(0, ks.length - 40).forEach(function (k) { delete cache[k]; });
+  }, 5000);
+
+  // ===== 開始 =====
+  var started = false;
+  $("go").onclick = function () {
+    started = true; $("setup").style.display = "none";
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
+    try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}   // 筆電不要睡著
+    document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
+    hasMv ? showMv() : showPhotos();
+  };
+  addEventListener("keydown", function (e) {
+    if (!started) return;
+    var k = (e.key || "").toLowerCase();
+    if (k === "m") { manual = null; setQuiz(false); showMv(); }
+    else if (k === "p") { manual = null; setQuiz(false); showPhotos(); }
+    else if (k === "q") { manual = !qOn; setQuiz(manual); }
+  });
+  pollQuiz();
+})();
+</script>
+</body>
+</html>
