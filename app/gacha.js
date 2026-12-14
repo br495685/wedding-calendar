@@ -36,7 +36,7 @@
     "皓柔扭蛋": "ကံစမ်း ဆေးတောင့်", "轉一下抽一張小卡": "လှည့်ပြီး ကတ်ယူပါ",
     "轉一下 ♡": "လှည့်မည် ♡", "這小時還可以轉": "ဤနာရီ လှည့်နိုင်သေး", "次": "ကြိမ်",
     "我的收藏": "ကျွန်ုပ်၏ စုဆောင်းမှု", "點一下打開扭蛋": "ဆေးတောင့်ကို နှိပ်ပြီး ဖွင့်ပါ",
-    "收進收藏 ♡": "သိမ်းမည် ♡",
+    "收進收藏 ♡": "သိမ်းမည် ♡", "收進收藏了": "သိမ်းပြီးပါပြီ",
     "點圖片可以再看一次": "ပုံကို နှိပ်ပြီး ပြန်ကြည့်နိုင်ပါသည်",
     "再收集": "နောက်ထပ်", "張，就能打開我們的故事": "ကတ် စုရင် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ်",
     "🎉 集滿 20 張了！": "🎉 ကတ် ၂၀ ခု စုပြီးပါပြီ!", "20 張小卡，其實是一個故事 ♡": "ကတ် ၂၀ ခုက ဇာတ်လမ်းတစ်ပုဒ်ပါ ♡",
@@ -167,9 +167,11 @@
   // 影片後還沒點開看過的變身卡，↻ 會閃
   function seenFlip() { try { return JSON.parse(localStorage.getItem("gachaSeenFlip") || "{}"); } catch (e) { return {}; } }
   function markSeen(k) { var s = seenFlip(); if (!s[k]) { s[k] = 1; try { localStorage.setItem("gachaSeenFlip", JSON.stringify(s)); } catch (e) {} } }
+  var lastNew = "";
   function showCard(k, fresh) {
     var o = own(), isNew = fresh && !o[k];
     if (fresh) { o[k] = (o[k] || 0) + 1; saveOwn(o); }
+    lastNew = fresh ? k : "";
     var i = CARDS.findIndex(function (c) { return c[0] === k; }), c = CARDS[i];
     var m = $("gModal"), card = $("gCard");
     flipK = k; flipBefore = false;
@@ -315,7 +317,17 @@
   APP.viewHooks.push(function (v) { if (v === "gacha" && !APP.gated()) setTimeout(storyPrompt, 400); });
   APP.unlockHooks.push(function () { if (APP.view === "gacha") setTimeout(storyPrompt, 400); });
   if (APP.view === "gacha") setTimeout(storyPrompt, 600);   // 直接打開扭蛋頁的情況
-  $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(storyPrompt, 250); };
+  // 收進收藏：捲到下面的收藏區、剛抽到那張閃一下，大家才知道下面有收藏
+  function showInGrid() {
+    var k = lastNew; lastNew = ""; if (!k) return;
+    var el = $("gGrid").querySelector('[data-k="' + k + '"]'); if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("justgot"); void el.offsetWidth; el.classList.add("justgot");
+    var o = own(), n = CARDS.filter(function (c) { return o[c[0]]; }).length;
+    if (APP.toast) APP.toast(LANG_MY() ? T("收進收藏了") + " " + APP.MYNUM(n) + "/" + APP.MYNUM(CARDS.length) : "收進收藏了 ♡ 目前 " + n + " / " + CARDS.length + " 張");
+  }
+  function LANG_MY() { return document.documentElement.classList.contains("my"); }
+  $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(showInGrid, 150); setTimeout(storyPrompt, 1600); };
   $("gModal").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
 
   APP.viewHooks.push(function (v) { if (v === "gacha") render(); });

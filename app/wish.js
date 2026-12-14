@@ -21,7 +21,7 @@
     "想對新人說的話": "ဆုတောင်းစကား",
     "恭喜你們！祝…": "မင်္ဂလာပါ…",
     "選一個貼圖": "စတစ်ကာ ရွေးရန်",
-    "（可以不選）": "(မရွေးလည်း ရပါသည်)",
+    "（必選）": "(မဖြစ်မနေ ရွေးပါ)", "請選一個貼圖 ♡": "စတစ်ကာ တစ်ခု ရွေးပေးပါ ♡",
     "送出祝福": "ပို့မည်",
     "收到您的祝福了！": "ဆုတောင်းစာ ရောက်ရှိပါပြီ!",
     "謝謝您，俊皓和良柔都會看到 ♡": "ကျေးဇူးတင်ပါသည် ♡",
@@ -107,6 +107,12 @@
     if (APP.hasMy(n)) { say(T("名字請用中文或英文輸入"), "err"); nameEl.focus(); return; }
     if (!m) { say(T("請寫一句祝福"), "err"); msgEl.focus(); return; }
     if (APP.hasMy(m)) { say(T("祝福請用中文或英文寫"), "err"); msgEl.focus(); return; }   // 新人 2026-12-13：名字和祝福都不收緬文字
+    if (!cap && !picked) {   // 新人 2026-12-15：貼圖一定要選一張
+      say(T("請選一個貼圖 ♡"), "err");
+      var sb = $("wStkBox"); sb.scrollIntoView({ behavior: "smooth", block: "center" });
+      sb.classList.remove("need"); void sb.offsetWidth; sb.classList.add("need");
+      return;
+    }
     try { localStorage.setItem("wishName", n); } catch (e2) {}
     if (!pendingId) pendingId = newId();
     var w = { id: pendingId, n: n, m: m, s: cap ? "" : picked, t: Date.now() };

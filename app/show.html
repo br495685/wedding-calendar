@@ -216,7 +216,10 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function pick() {
     if (!list.length) return null;
     var fresh = list.filter(function (p) { return !seen[p.id]; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
-    return fresh.length ? fresh[0] : list.slice().sort(function (a, b) { return seen[a.id] - seen[b.id]; })[0];
+    if (fresh.length) return fresh[0];                       // 還沒放過的新照片，最新的先
+    // 都放過了：照片多的時候只在「最新 40 張」裡輪，舊的就不再重播
+    var recent = list.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, 40);
+    return recent.sort(function (a, b) { return seen[a.id] - seen[b.id]; })[0];
   }
   function img(id) {
     if (cache[id]) return Promise.resolve(cache[id]);

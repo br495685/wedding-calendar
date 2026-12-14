@@ -56,6 +56,7 @@
     "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡",
     "現在推薦": "ယခု လုပ်ရန်",
+    "還可以玩 ♡": "အခြား ကစားစရာများ ♡", "寫祝福": "ဆုတောင်းစာ", "抽扭蛋": "ကံစမ်း", "卡通合照": "ကာတွန်းဓာတ်ပုံ",
     "找您的座位 🎬": "သင့်စားပွဲ ရှာပါ 🎬",
     "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
     "找座位 ▶": "စားပွဲ ရှာရန် ▶",
@@ -369,6 +370,25 @@
     if (!v && wasView && typeof APP.progressNow === "function") APP.progressNow();   // 回到首頁馬上更新進度
     APP.viewHooks.forEach(function (f) { f(v); });
   }
+  // 每個功能頁都放一排「還可以玩」，玩完一個不會以為小站只有這個（問答、菜單不放；找座位有自己的「接下來」卡）
+  var ALSO = [["wish", "✍️", "寫祝福"], ["photo", "🖼️", "照片牆"], ["gacha", "🎰", "抽扭蛋"], ["frame", "📸", "卡通合照"], ["seat", "🎬", "找座位"]];
+  function alsoBar(v) {
+    if (!v || v === "quiz" || v === "menu" || v === "seat") return;
+    var sec = document.getElementById(VIEWS[v]), bar = sec.querySelector(".also");
+    if (!bar) {
+      bar = document.createElement("div"); bar.className = "also";
+      var anchor = document.getElementById({ gacha: "gLeft", wish: "wCap", photo: "pLine" }[v] || "-");   // 放在主要按鈕下面，不用滑到最底
+      if (anchor) anchor.parentNode.insertBefore(bar, anchor.nextSibling); else sec.appendChild(bar);
+    }
+    var items = ALSO.filter(function (x) {
+      if (x[0] === v) return false;
+      if ((x[0] === "gacha" || x[0] === "photo") && APP.gated()) return false;
+      return true;
+    });
+    bar.innerHTML = '<p class="alsot">' + T("還可以玩 ♡") + "</p><div class=\"alsor\">" +
+      items.map(function (x) { return '<button type="button" data-go="' + x[0] + '"><span>' + x[1] + "</span>" + T(x[2]) + "</button>"; }).join("") + "</div>";
+  }
+  APP.viewHooks.push(alsoBar);
   APP.route = route;
   window.addEventListener("hashchange", route);
   document.addEventListener("click", function (e) {

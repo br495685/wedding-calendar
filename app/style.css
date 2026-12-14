@@ -772,3 +772,20 @@ body.hasrec .scrollhint{display:none!important}
 .nextcard b{display:block;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:22px;color:var(--accent)}
 .nextcard small{display:block;margin-top:4px;font-size:15px;color:var(--soft)}
 .nextcard .bigbtn{margin-top:12px}
+
+/* 功能頁的「還可以玩」 */
+.also{margin:18px 0 8px;padding:12px 12px 14px;border:1px dashed var(--rose);border-radius:18px;background:#FFF8F6;text-align:center}
+.also .alsot{margin:0 0 8px;font-size:15px;color:var(--soft);letter-spacing:.12em}
+.also .alsor{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.also button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:17px;padding:10px 14px;border-radius:999px;border:1px solid var(--rose);background:#fff;color:var(--accent);cursor:pointer}
+.also button span{font-size:18px}
+
+/* 扭蛋：剛收進收藏的那張閃一下 */
+.gc.justgot{animation:gotIt 1.6s ease 2;position:relative;z-index:2}
+@keyframes gotIt{0%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,138,74,.7)}30%{transform:scale(1.15);box-shadow:0 0 0 10px rgba(192,138,74,.25)}100%{transform:scale(1);box-shadow:0 0 0 0 rgba(192,138,74,0)}}
+
+/* 祝福：貼圖必選，沒選時抖一下 */
+#wStkBox .req{color:var(--accent)}
+#wStkBox.need{animation:needShake .5s ease 2}
+#wStkBox.need .stk{outline:2px dashed var(--accent);outline-offset:4px;border-radius:14px}
+@keyframes needShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
