@@ -230,6 +230,8 @@
   document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", "1"); } catch (e) {} recPop = true; renderRec(); };
   setInterval(function () { if (!APP.view) renderRec(); }, 30000);   // 11:50 自動換卡
   APP.renderRec = function () { renderRec(); };
+  APP.recNow = function () { return recFor(state.step); };   // 其他頁（例如找到座位後）也能顯示「接下來可以…」
+  APP.recGo = recGo;
 
   // ---------- 提示 ----------
   var toastEl = document.getElementById("toast"), toastT;
@@ -286,7 +288,7 @@
     }
     var now = document.getElementById("now"), next = document.getElementById("next"), upd = document.getElementById("upd");
     // 卡通跟著進度換姿勢
-    var POSE = ["hello", "hello", "feast", "hand", "toast", "dance", "heart", "bye", "sleep2"];
+    var POSE = ["hello2", "hello2", "feast", "hand", "toast", "dance", "heart", "bye", "sleep2"];
     var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, 8)];
     var pimg = document.getElementById("pose");
     if (pimg.getAttribute("data-k") !== pk) { pimg.setAttribute("data-k", pk); pimg.src = "img/pose/" + pk + ".webp"; pimg.className = "pose p-" + pk; void pimg.offsetWidth; pimg.classList.add("in"); }

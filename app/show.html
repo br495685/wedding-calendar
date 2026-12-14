@@ -255,7 +255,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     return baseOf();
   }
   // 大字畫面：跟手機首頁一樣的卡通＋整場進度條，大家一看就知道到哪了
-  var CARD = { ready: ["peek", "Are you ready?", "準備好迎接新人了嗎？♡", 0], enter: ["hand", "Here they come", "新人進場 ♡", ST.enter], enter2: ["dance", "Here they come", "新人二次進場 ♡", ST.enter2], end: ["bye2", "Thank you", "謝謝你們，來見證這一天 ♡", N + 1] };
+  var CARD = { ready: ["peek", "Are you ready?", "準備好迎接新人了嗎？♡", 0], enter: ["hand", "Here they come", "新人進場 ♡", ST.enter], enter2: ["dance", "Here they come", "新人二次進場 ♡", ST.enter2], end: ["heart", "Thank you", "謝謝你們，來見證這一天 ♡", N + 1] };
   function bar(curStep) {
     var h = "";
     for (var i = 1; i <= N; i++) {
@@ -287,7 +287,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     sub = "mv";
     if (!files.mv) {
       if (view === "rot") { startPhotos(); return; }
-      on("card", true); $("cardPose").src = "img/pose/hello.webp"; $("cardEn").textContent = "Welcome"; $("cardZh").textContent = "歡迎光臨 ♡"; $("sbar").innerHTML = "";
+      on("card", true); $("cardPose").src = "img/pose/hello2.webp"; $("cardEn").textContent = "Welcome"; $("cardZh").textContent = "歡迎來到我們的婚禮 ♡"; $("sbar").innerHTML = "";
       return;
     }
     if (mv.src !== files.mv) mv.src = files.mv;

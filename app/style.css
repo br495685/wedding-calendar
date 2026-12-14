@@ -765,3 +765,10 @@ body.hasrec .scrollhint{display:none!important}
 .guide li{margin:4px 0}
 .guide b{color:#a9484e}
 .guide .gtip{margin:8px 0 0;font-size:13px;color:#8a7768}
+
+/* 找到座位後「接下來可以…」 */
+.nextcard{margin:18px 0 12px;padding:16px 16px 6px;border:1.5px solid var(--rose);border-radius:18px;background:linear-gradient(180deg,#FFF6F3,#FBEEEB);text-align:center}
+.nextcard .nk{margin:0 0 6px;font-size:15px;color:var(--soft);letter-spacing:.1em}
+.nextcard b{display:block;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:22px;color:var(--accent)}
+.nextcard small{display:block;margin-top:4px;font-size:15px;color:var(--soft)}
+.nextcard .bigbtn{margin-top:12px}

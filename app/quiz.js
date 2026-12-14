@@ -86,7 +86,7 @@
     if (!st) { box.innerHTML = '<div class="qcard qwait"><p class="qbig">' + T("等主持人開始…") + "</p></div>"; return; }
     var q = st.q, qd = Q[q], a = mine[q];
     if (st.ph === "wait" || q < 0 || !qd) {
-      box.innerHTML = '<div class="qcard qwait"><img class="qpose" src="img/pose/hello.webp" alt="">' +
+      box.innerHTML = '<div class="qcard qwait"><img class="qpose" src="img/pose/hello2.webp" alt="">' +
         '<p class="qbig">' + T("等主持人開始…") + "</p><p class=\"qsub\">" + T("題目出來時，會自動出現在這裡 ♡") + "</p>" +
         '<p class="qme">👤 ' + esc(name) + ' <button type="button" class="qedit" id="qEdit">' + T("改名字") + "</button></p>" +
         (st.np ? '<p class="qnp">' + (my() ? N(st.np) + " " + T("人已加入") : "已有 " + st.np + " 人加入") + "</p>" : "") + "</div>";

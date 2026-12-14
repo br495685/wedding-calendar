@@ -103,7 +103,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   function fit() { var s = Math.min(innerWidth / 1600, innerHeight / 900); stage.style.transform = "translate(-50%,-50%) scale(" + s + ")"; }
   addEventListener("resize", fit); fit();
   // 一打開就先把 13 題的圖、揭曉照片都下載好：之後網路斷了，離線模式照樣有圖
-  var pre = ["img/pose/hello.webp"];
+  var pre = ["img/pose/hello2.webp"];
   Q.forEach(function (d) { (d.img || []).forEach(function (u) { if (u) pre.push(u); }); if (d.rev && d.rev.img) pre.push(d.rev.img); });
   window._pre = pre.map(function (u) { var im = new Image(); im.src = u; return im; });
 
@@ -136,7 +136,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     clearInterval(tick); clearTimeout(revT);
     var q = st.q, qd = Q[q];
     if (st.ph === "wait" || !qd) {
-      stage.innerHTML = '<div class="center"><img class="pose" src="img/pose/hello.webp" alt=""><p class="scr2">Love Quiz</p><p class="big">皓柔知多少</p>' +
+      stage.innerHTML = '<div class="center"><img class="pose" src="img/pose/hello2.webp" alt=""><p class="scr2">Love Quiz</p><p class="big">皓柔知多少</p>' +
         '<p class="how">打開婚禮小站 →「皓柔知多少」→ 寫名字加入</p>' +
         (OFF ? '<p class="np" style="font-size:30px">準備好了嗎？</p></div>' : '<p class="np">已加入<b>' + (st.np || 0) + "</b>人</p></div>");
       return;
@@ -166,7 +166,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     }
     var t = st.top || [];
     if (st.ph === "end" && OFF) {
-      stage.innerHTML = '<div class="center"><img class="pose" src="img/pose/hello.webp" alt=""><p class="scr2">Thank you</p><p class="big" style="font-size:72px">謝謝大家一起玩 ♡</p></div>';
+      stage.innerHTML = '<div class="center"><img class="pose" src="img/pose/hello2.webp" alt=""><p class="scr2">Thank you</p><p class="big" style="font-size:72px">謝謝大家一起玩 ♡</p></div>';
       return;
     }
     if (st.ph === "end") {

@@ -24,6 +24,8 @@
 
   var add = {
     "找您的座位": "သင့်ထိုင်ခုံ ရှာရန်",
+    "找到座位了！接下來可以 ♡": "စားပွဲ တွေ့ပါပြီ! ဆက်လုပ်နိုင်သည်များ ♡",
+    "回首頁看看還能玩什麼": "ပင်မစာမျက်နှာသို့ ပြန်ပြီး အခြားအရာများ ကြည့်ပါ",
     "輸入您的姓名，就會告訴您坐哪一桌 ♡": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ပြပါမည် ♡",
     "您的姓名": "အမည်",
     "(中文或英文)": "(တရုတ် သို့မဟုတ် အင်္ဂလိပ်)",
@@ -128,9 +130,13 @@
         (t ? '<p class="dir">' + esc(my ? t.my : t.zh) + "</p>" : "") +
         (r.family ? '<p class="fam">♡ ' + esc(T("同行的家人也在這一桌")) + "</p>" : "") +
         mapSvg(r.table) +
+        nextCard() +
         '<button class="bigbtn ghost" type="button" id="sAgain">' + esc(T("換一個名字找")) + "</button>" +
       "</div>";
     res.hidden = false; form.hidden = true;
+    var ng = $("sNextGo"), nh = $("sNextHome");
+    if (ng) ng.onclick = function () { APP.recGo(this.getAttribute("data-g")); };
+    if (nh) nh.onclick = function () { location.hash = "#/"; };
     $("sAgain").onclick = function () { res.hidden = true; form.hidden = false; nameEl.focus(); };
     $("sTear").onclick = function () {
       var tk = $("tk"); tk.classList.add("tearing");
@@ -143,6 +149,15 @@
         setTimeout(function () { af.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
       }, 900);
     };
+  }
+
+  // 找到座位以後：告訴大家「接下來可以做什麼」，不會以為網頁只能找座位
+  function nextCard() {
+    var r = APP.recNow ? APP.recNow() : null, go = r && r.go && r.go !== "seat" ? r : null;
+    return '<div class="nextcard"><p class="nk">' + esc(T("找到座位了！接下來可以 ♡")) + "</p>" +
+      (go ? "<b>" + esc(T(go.t)) + "</b>" + (go.s ? "<small>" + esc(T(go.s)) + "</small>" : "") +
+        '<button class="bigbtn" type="button" id="sNextGo" data-g="' + go.go + '">' + esc(T(go.b)) + "</button>" : "") +
+      '<button class="bigbtn ghost" type="button" id="sNextHome">' + esc(T("回首頁看看還能玩什麼")) + "</button></div>";
   }
 
   // ---------- 專屬小卡：沒辦法出席、但打名字來找座位的親友（新人 2026-12-13 確認文字） ----------
