@@ -108,7 +108,7 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     </button>
   </div>
 
-  <button class="booth" type="button" data-go="frame"><span class="cam">📸</span><span><b data-i="卡通合照框">卡通合照框</b><small data-i="拍一張跟新人卡通的合照">拍一張跟新人卡通的合照</small></span><span class="arr">›</span></button>
+  <button class="booth" type="button" data-go="frame"><span class="cam">📸</span><span><b data-i="新人合照框">新人合照框</b><small data-i="拍一張跟新人的合照">拍一張跟新人的合照</small></span><span class="arr">›</span></button>
   <button class="booth mbooth" type="button" data-go="menu" hidden><span class="cam">🍽️</span><span><b data-i="婚宴菜單">婚宴菜單</b><small data-i="今天吃什麼">今天吃什麼</small></span><span class="arr">›</span></button>
   <button class="booth cbooth" type="button" data-go="capsule"><span class="cam">💌</span><span><b data-i="時光膠囊">時光膠囊</b><small data-i="寫一封信給一年後的皓柔">寫一封信給一年後的皓柔</small></span><span class="arr">›</span></button>
   <button class="booth gbooth" type="button" data-go="gacha"><span class="cam">🎰</span><span><b data-i="皓柔扭蛋">皓柔扭蛋</b><small data-i="轉一下抽一張小卡">轉一下抽一張小卡</small></span><span class="arr">›</span></button>
@@ -229,29 +229,26 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <div class="wlist" id="wList"></div>
   </section>
 
-  <!-- ===== 卡通合照框 ===== -->
+  <!-- ===== 新人合照框 ===== -->
   <section id="frameView" class="sub" hidden>
     <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
     <div class="subhead">
       <p class="script">Photo Booth</p>
-      <h2 data-i="卡通合照框">卡通合照框</h2>
+      <h2 data-i="新人合照框">新人合照框</h2>
       <p class="lead" data-i="把你的照片，做成跟俊皓良柔的紀念照 ♡">把你的照片，做成跟俊皓良柔的紀念照 ♡</p>
     </div>
-    <div class="fpick" id="fPick"></div>
     <div id="fStart">
-      <ol class="fsteps">
-        <li><b>1</b><span data-i="選上面一個相框">選上面一個相框</span></li>
-        <li><b>2</b><span data-i="按下面的按鈕，拍照或選照片">按下面的按鈕，拍照或選照片</span></li>
-        <li><b>3</b><span data-i="存下來，傳到婚禮 LINE">存下來，傳到婚禮 LINE</span></li>
-      </ol>
+      <div class="fex"><img id="fEx" alt=""></div>
+      <div class="fpick" id="fPick"></div>
       <label class="bigbtn fbtn"><span data-i="📷 拍照或選照片">📷 拍照或選照片</span><input type="file" id="fFile" accept="image/*" hidden></label>
+      <p class="fsteps1" data-i="選好相框 → 拍照或選照片 → 存下來傳到婚禮 LINE">選好相框 → 拍照或選照片 → 存下來傳到婚禮 LINE</p>
       <p class="msg" id="fMsg"></p>
-      <div class="fex"><span class="fexb" data-i="範例：做出來會像這樣">範例：做出來會像這樣</span><img id="fEx" alt=""></div>
     </div>
     <div class="card fres" id="fRes" hidden>
-      <canvas id="fCv" width="1080" height="1440"></canvas>
+      <div class="fcvw"><canvas id="fCv" width="1080" height="1440"></canvas>
+      <p class="fadjh" id="fTip" data-i="👆 可以拖動照片、兩指放大縮小">👆 可以拖動照片、兩指放大縮小</p></div>
       <img id="fOut" alt="合照" hidden>
-      <p class="fadjh" data-i="用手指拖動照片、兩指放大縮小">用手指拖動照片、兩指放大縮小</p>
+      <div class="fpickslot" id="fPickSlot"></div>
       <div class="fadj">
         <span>－</span><input type="range" id="fZoom" min="100" max="300" value="100" aria-label="zoom"><span>＋</span>
       </div>

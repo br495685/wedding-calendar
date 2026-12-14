@@ -833,3 +833,48 @@ body.hasrec .scrollhint{display:none!important}
 .stagebar button{flex:1;border:0;border-radius:999px;padding:10px 8px;font:inherit;font-size:15px;cursor:pointer}
 .stagebar .sbgo{background:#A9484E;color:#fff;font-weight:700}
 .stagebar .sbx{background:#f3e7e3;color:#5A3530}
+
+/* 合照框：大圖在上（整張看得到，不用滑），相框縮圖一排在下 */
+#frameView .subhead .lead{display:none}
+#frameView .fex{width:auto;margin:6px auto 0;padding:0;background:none;box-shadow:none;text-align:center}
+#frameView .fex img{display:inline-block;width:auto;max-width:100%;height:auto;max-height:44vh;min-height:0;border-radius:6px;box-shadow:0 8px 22px rgba(90,53,48,.18)}
+#frameView .fpick{display:flex;gap:8px;overflow-x:auto;margin:12px -4px 0;padding:4px;grid-template-columns:none;scrollbar-width:none}
+#frameView .fpick::-webkit-scrollbar{display:none}
+#frameView .fpick button{flex:1 0 64px;min-width:64px;padding:6px 4px 4px;border-radius:12px}
+#frameView .fpick .fp{height:62px;background:none;border-radius:0}
+#frameView .fpick .fp canvas{max-height:60px;max-width:100%}
+#frameView .fpick small{font-size:11px;line-height:1.3;display:block;margin-top:3px;white-space:nowrap}
+#frameView .fbtn{margin-top:12px}
+.fsteps1{margin:8px 0 0;text-align:center;font-size:13px;color:var(--muted,#8a6f6a)}
+#fCv{max-height:52vh;width:auto;max-width:100%;margin:0 auto}
+.fpickslot .fpick{margin-top:10px}
+.fpickslot .fpick button{flex:1 0 52px;min-width:52px}
+.fpickslot .fpick small{font-size:10px}
+
+/* 合照：不要滑桿、重新置中；提示改成照片上的小泡泡，碰一下就消失 */
+.fres{position:relative}
+.fres .fadj,.fres .fadjb{display:none}
+.fres .fadjh{position:absolute;left:50%;top:30px;transform:translateX(-50%);margin:0;white-space:nowrap;padding:6px 14px;border-radius:999px;background:rgba(90,53,48,.78);color:#fff;font-size:13px;pointer-events:none;transition:opacity .4s}
+.fres .fadjh.gone{opacity:0}
+
+.fcvw{position:relative;display:inline-block;max-width:100%}
+.fres .fcvw .fadjh{top:auto;bottom:14px}
+#frameView .fpickslot .fpick button{flex:1 0 50px;min-width:50px;padding:5px 2px 3px}
+#frameView .fpickslot .fpick .fp{height:54px}
+#frameView .fpickslot .fpick .fp canvas{max-height:52px}
+#frameView .fpickslot .fpick small{font-size:10px}
+.fres .fcvw .fadjh{bottom:auto;top:45%}
+
+/* 選框一排：固定寬度，最右邊露出半張，看得出還能往右滑 */
+#frameView .fpick button{flex:0 0 66px;min-width:66px}
+#frameView .fpickslot .fpick button{flex:0 0 58px;min-width:58px}
+/* 相框顏色 */
+.fcolor{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 0}
+.fcolor .fck{font-size:13px;color:var(--muted,#8a6f6a);margin-right:2px}
+.fcolor button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(90,53,48,.25);padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(90,53,48,.15)}
+.fcolor button.on{outline:2.5px solid #A9484E;outline-offset:2px}
+/* 名字選擇（chip 樣式） */
+.fpat{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.fpat .fck{font-size:13px;color:var(--muted,#8a6f6a);margin-right:4px}
+.fpat button{border:1px solid rgba(169,72,78,.3);background:#fff;color:#5A3530;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
+.fpat button.on{background:#A9484E;color:#fff;border-color:#A9484E}
