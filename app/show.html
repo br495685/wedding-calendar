@@ -117,6 +117,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>改選<input type="file" accept="video/*" data-f="1"></label></div>
   <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在「新人進場」</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
   <div class="row" data-r="3"><span class="k">3</span><span class="t">成長感恩MV<small>二進前，按 3 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
+  <div class="row" data-r="4"><span class="k">4</span><span class="t">二進跳舞音樂<small>新人站好準備跳舞時按 4 兩下；畫面維持「新人二次進場」</small></span><label>改選<input type="file" accept="audio/*" data-f="4"></label></div>
   <div class="row" data-r="bgm"><span class="k">♪</span><span class="t">背景歌單（可一次選很多首）<small>照檔名順序循環；播影片、新人進場時自動淡出</small></span><label>改選<input type="file" accept="audio/*" multiple data-f="bgm"></label></div>
   <button id="go" type="button">開始（全螢幕）</button>
   <div class="tip">鍵盤：1／2／3 連按兩下播影片・空白鍵 暫停／繼續・Esc 停掉影片・Q 切到／切回皓柔知多少<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
@@ -140,7 +141,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function hint(t) { var h = $("hint"); clearTimeout(hintT); h.textContent = t; h.classList.toggle("on", !!t); if (t) hintT = setTimeout(function () { h.classList.remove("on"); }, 3000); }
 
   // ===== 檔案 =====
-  var files = { mv: null, "1": null, "2": null, "3": null }, bgm = [];
+  var files = { mv: null, "1": null, "2": null, "3": null, "4": null }, bgm = [];
   document.querySelectorAll("#setup input").forEach(function (inp) {
     inp.onchange = function () {
       var f = inp.getAttribute("data-f"), row = document.querySelector('.row[data-r="' + f + '"]');
@@ -169,13 +170,16 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
       if (m[k]) { files[k] = URL.createObjectURL(m[k]); setRow(k, "✓ " + m[k].name); } else miss.push({ mv: "婚紗MV", "1": "愛情MV", "2": "開場影片", "3": "成長感恩MV" }[k]);
     });
     if (m.mv && !/無聲|full\.mp4$|wedding_mv_full\./i.test(m.mv.name) && /music|音樂|有聲/i.test(m.mv.name)) miss.push("婚紗MV 好像是有音樂的版本（播放時還是會靜音）");
+    var dance = auds.filter(function (x) { return /^4|跳舞|舞/.test(x.name); })[0];   // 二進跳舞音樂（不放進背景歌單）
+    if (dance) { files["4"] = URL.createObjectURL(dance); setRow("4", "✓ " + dance.name); auds = auds.filter(function (x) { return x !== dance; }); }
+    else miss.push("二進跳舞音樂（4_跳舞音樂.mp3）");
     if (auds.length) {
       auds.sort(function (a, b) { return a.name.localeCompare(b.name, "zh-Hant", { numeric: true }); });
       bgm = auds.map(function (x) { return URL.createObjectURL(x); });
       setRow("bgm", "✓ " + auds.length + " 首（照檔名順序）：" + auds.slice(0, 3).map(function (x) { return x.name; }).join("、") + (auds.length > 3 ? "…" : ""));
     } else miss.push("背景歌單");
     var dm = $("dirMsg");
-    dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 五樣都對好了，可以按開始";
+    dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 六樣都對好了，可以按開始";
     dm.className = "dirmsg" + (miss.length ? " warn" : "");
   };
 
@@ -194,6 +198,16 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     vol = Math.max(0, Math.min(1, vol)); au.volume = vol;
     if (!want && vol === 0 && !au.paused) au.pause();
   }, 100);
+
+  // ===== 二進跳舞音樂：按 4 兩下播放，畫面不變；播放中空白鍵暫停、Esc 停 =====
+  var dz = new Audio(); dz.volume = 1;
+  dz.addEventListener("ended", function () { hint(""); });
+  function playDance() {
+    if (!files["4"]) { hint("沒有選二進跳舞音樂的檔案"); return; }
+    music(false); vol = 0; au.volume = 0; au.pause();   // 背景歌單先停
+    dz.src = files["4"]; dz.currentTime = 0; dz.play().catch(function () {});
+    hint("♪ 跳舞音樂播放中（空白鍵暫停、Esc 停）"); setTimeout(function () { if (!dz.paused) hint(""); }, 4000);
+  }
 
   // ===== 婚紗MV（一律靜音） =====
   mv.muted = true; mv.volume = 0;
@@ -284,6 +298,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     if (w === "mvonly" || w === "rot") { on("photos", false); startMv(); }
     else { on("mv", false); on("photos", false); try { mv.pause(); } catch (e) {} }
     music(!(w === "film" || w === "black" || w === "card:ready" || w === "card:enter" || w === "card:enter2"));
+    if (w !== "card:enter2" && !dz.paused) { dz.pause(); dz.currentTime = 0; }   // 離開二進就停跳舞音樂
     hud(w + "｜step " + step);
   }
   function startMv() {
@@ -384,6 +399,16 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   addEventListener("keydown", function (e) {
     if (!started) return;
     var k = (e.key || "").toLowerCase();
+    if (k === "4") {
+      if (filmNo) return;
+      if (armed === k) { armed = ""; clearTimeout(armT); hint(""); playDance(); }
+      else { armed = k; hint("再按一次 4：二進跳舞音樂"); clearTimeout(armT); armT = setTimeout(function () { armed = ""; }, 3000); }
+      return;
+    }
+    if (!dz.paused || dz.currentTime > 0 && !dz.ended) {
+      if (k === " ") { e.preventDefault(); dz.paused ? dz.play() : dz.pause(); return; }
+      if (k === "escape") { dz.pause(); dz.currentTime = 0; hint(""); return; }
+    }
     if (k === "1" || k === "2" || k === "3") {
       if (filmNo) return;
       if (armed === k) { armed = ""; clearTimeout(armT); hint(""); playFilm(k); }
