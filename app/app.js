@@ -56,6 +56,7 @@
     "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡",
     "現在推薦": "ယခု လုပ်ရန်",
+    "換階段了": "အစီအစဉ် ပြောင်းသွားပါပြီ", "謝謝您的光臨 ♡": "ကြွရောက်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည် ♡", "知道了": "သိပါပြီ",
     "還可以玩 ♡": "အခြား ကစားစရာများ ♡", "時光膠囊": "အချိန်ဆေးတောင့်", "寫一封信給一年後的皓柔": "တစ်နှစ်ကြာမှ ဖတ်မည့် စာ ရေးပါ", "寫祝福": "ဆုတောင်းစာ", "抽扭蛋": "ကံစမ်း", "卡通合照": "ကာတွန်းဓာတ်ပုံ",
     "找您的座位 🎬": "သင့်စားပွဲ ရှာပါ 🎬",
     "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
@@ -327,6 +328,7 @@
         if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };
         quizLive(!!j.qz);
+        if (prev !== null && prev !== j.step && APP.view) stageBar(j.step);   // 正在別頁（例如拍合照）：上方跳一條提醒
         try { localStorage.setItem("appProgress", JSON.stringify(state)); } catch (e) {}
         render();
       }
@@ -402,6 +404,30 @@
   // 第一次開：0–2 秒隨機延遲再讀，避免大家同一秒打開
   setTimeout(load, Math.random() * 2000);
 
+  // ---------- 換階段提醒條（在別頁時）：現在到哪＋這階段推薦什麼，不打斷正在做的事 ----------
+  var sbT = null;
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function stageBar(step) {
+    var el = document.getElementById("stageBar");
+    if (!el) { el = document.createElement("div"); el.id = "stageBar"; el.className = "stagebar"; document.body.appendChild(el); }
+    clearTimeout(sbT);
+    if (step == null) { el.classList.remove("on"); return; }
+    var name = step >= 1 && step <= N ? (LANG === "my" ? S[step - 1].myLong : S[step - 1].zhLong) : (step > N ? T("謝謝您的光臨 ♡") : "");
+    if (!name) return;
+    var r = recFor(step), go = r && r.go && r.go !== APP.view ? r.go : "";
+    el.innerHTML = '<p class="sbk">🔔 ' + esc(T("換階段了")) + '</p><p class="sbn">' + esc(name) + "</p>" +
+      (r ? '<p class="sbr">' + esc(T(r.t)) + "</p>" : "") +
+      '<div class="sbb">' + (go ? '<button type="button" class="sbgo">' + esc(T(r.b)) + "</button>" : "") +
+      '<button type="button" class="sbx">' + esc(T("知道了")) + "</button></div>";
+    if (go) el.querySelector(".sbgo").onclick = function () { stageBar(null); recGo(go); };
+    el.querySelector(".sbx").onclick = function () { stageBar(null); };
+    el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+    try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
+    sbT = setTimeout(function () { stageBar(null); }, 25000);
+  }
+  APP.stageBar = stageBar;
+  if (/[?&]sbar=(\d)/.test(qs)) setTimeout(function () { stageBar(+qs.match(/[?&]sbar=(\d)/)[1]); }, 900);
+
   // ---------- 進場撒花（櫻花瓣）＋震動 ----------
   function celebrate(step) {
     var box = document.getElementById("petals"); box.innerHTML = "";
@@ -450,7 +476,8 @@
 
   // ---------- 加到主畫面（離線也能開外殼） ----------
   // 首頁才讀進度；子頁不用
-  APP.viewHooks.push(function (v) { if (!v) { clearTimeout(timer); load(); } else clearTimeout(timer); });
+  // 首頁：馬上讀一次；別頁（合照、扭蛋…）也繼續慢慢讀（30 秒），才知道換階段了
+  APP.viewHooks.push(function (v) { clearTimeout(timer); if (!v) load(); else schedule(); if (!v) stageBar(null); });
 
   if ("serviceWorker" in navigator && DEMO == null) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });

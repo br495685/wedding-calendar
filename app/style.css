@@ -821,3 +821,15 @@ body.hasrec .scrollhint{display:none!important}
 .fpick .fp{height:96px;background:#f3ece8;align-items:center}
 .fpick .fp canvas{max-height:90px;max-width:94%;box-shadow:0 2px 6px rgba(90,53,48,.18);border-radius:3px}
 .fpick small{font-size:13px}
+
+/* 換階段提醒條（在別頁時從上面滑下來） */
+.stagebar{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:90;background:#fffdfb;border:2px solid #C9727A;border-radius:16px;padding:12px 14px 12px;box-shadow:0 10px 28px rgba(90,53,48,.28);transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);max-width:520px;margin:0 auto}
+.stagebar.on{transform:none}
+.stagebar p{margin:0}
+.stagebar .sbk{font-size:13px;color:#C08A4A;letter-spacing:.08em}
+.stagebar .sbn{font-size:20px;font-weight:700;color:#A9484E;margin:2px 0 4px}
+.stagebar .sbr{font-size:15px;color:#5A3530}
+.stagebar .sbb{display:flex;gap:8px;margin-top:10px}
+.stagebar button{flex:1;border:0;border-radius:999px;padding:10px 8px;font:inherit;font-size:15px;cursor:pointer}
+.stagebar .sbgo{background:#A9484E;color:#fff;font-weight:700}
+.stagebar .sbx{background:#f3e7e3;color:#5A3530}
