@@ -757,3 +757,11 @@ html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16p
 
 /* 有「現在推薦」時不放底部「往下滑」提示，免得蓋住按鈕 */
 body.hasrec .scrollhint{display:none!important}
+
+/* 管理頁：幫手提示「現在該做什麼」 */
+.guide{margin:16px 0 4px;background:#fffaf3;border:1.5px solid #e2c9a6;border-radius:16px;padding:12px 16px;text-align:left}
+.guide .gk{margin:0 0 6px;font-weight:700;color:#8a5a3a;font-size:16px}
+.guide ol{margin:0;padding-left:22px;font-size:16px;line-height:1.65;color:#5a3530}
+.guide li{margin:4px 0}
+.guide b{color:#a9484e}
+.guide .gtip{margin:8px 0 0;font-size:13px;color:#8a7768}

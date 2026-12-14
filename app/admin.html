@@ -41,6 +41,8 @@
     </div>
     <p class="msg" id="msg"></p>
 
+    <section class="guide" id="guide"><p class="gk">📋 現在該做什麼</p><div id="guideBody"></div></section>
+
     <p class="sect">— 按錯了？直接點要去的那一段 —</p>
     <div class="jump" id="jump"></div>
 
@@ -125,6 +127,24 @@
     $("nextBtn").disabled = busy || step > N;
     $("nextBtn").textContent = step > N ? "已結束" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶";
     jump.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === step); b.disabled = busy; });
+    guide();
+  }
+  // 幫手提示：每一段要做什麼（大螢幕筆電的 1／2／3 要「連按兩下」）
+  var GUIDE = {
+    "": ["<b>開場前（約 11:00）</b>", "大螢幕筆電：插電、接上大螢幕和音響 → 打開 <a href=\"show.html\" target=\"_blank\" rel=\"noopener\">🎞️ 婚禮當天大螢幕</a>→ <b>選資料夾「婚禮大螢幕」</b> → 確認五樣都對到 → 按開始", "確認大螢幕在播婚紗MV（沒聲音）、會場有背景音樂", "11:30 賓客開始進來 → 按「下一步：迎賓」"],
+    "迎賓": ["賓客入座中，大螢幕播婚紗MV，<b>不用動</b>", "12:00 開席 → 按「下一步：開席」"],
+    "開席": ["主持人開場後 → 大螢幕筆電<b>連按兩下 1</b>（愛情MV）", "愛情MV 播完會停在「準備好迎接新人了嗎？」→ 等主持人串場完 → <b>連按兩下 2</b>（開場影片）", "開場影片播完會自己停在「新人進場」→ 新人開始走進來時按「下一步：進場」"],
+    "進場": ["新人走完、開始用餐 → 按「下一步：敬酒」（大螢幕會開始放婚紗MV 和賓客照片）"],
+    "敬酒": ["主持人介紹二進前 → 大螢幕筆電<b>連按兩下 3</b>（成長感恩MV）", "播完會自己停在「新人二次進場」→ 新人進場時按「下一步：二進」"],
+    "二進": ["新人跳舞中，<b>不用動</b>", "舞跳完、主持人要開始玩 → 按「下一步：問答」（大家的手機和大螢幕會換到問答）", "然後到上面「皓柔知多少」分頁出題"],
+    "問答": ["在「皓柔知多少」分頁出題、公布答案、看排行榜", "全部玩完 → 回來按「下一步：送客」"],
+    "送客": ["大螢幕回到婚紗MV 和照片，<b>不用動</b>", "賓客都離開了 → 按「下一步：結束」（大螢幕變成「謝謝你們，來見證這一天」）"],
+    "end": ["辛苦了 ♡ 大螢幕筆電可以關了"]
+  };
+  function guide() {
+    var k = step <= 0 ? "" : step > N ? "end" : S[step - 1].zh, g = GUIDE[k] || [];
+    $("guideBody").innerHTML = "<ol>" + g.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" +
+      (k === "" || k === "end" ? "" : '<p class="gtip">大螢幕筆電鍵盤：1／2／3 要<b>連按兩下</b>・空白鍵 暫停・Esc 停掉影片</p>');
   }
   function msg(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
 

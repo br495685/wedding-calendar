@@ -77,6 +77,10 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
 .row label{flex:none;font:inherit;font-size:16px;padding:8px 14px;border-radius:12px;border:1px solid #c98a8a;color:#8a3e44;cursor:pointer;background:#fff}
 .row input{display:none}
 .row.ok .k{background:#a9484e;color:#fff}
+.dirbtn{display:block;text-align:center;font-size:22px;font-weight:700;padding:16px;border-radius:14px;border:2px dashed #c98a8a;color:#8a3e44;background:#fff8f6;margin:14px 0 6px;cursor:pointer}
+.dirbtn input{display:none}
+.dirmsg{font-size:15px;color:#8a7768;margin-bottom:6px}
+.dirmsg.warn{color:#a9484e;font-weight:700}
 #go{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:0;background:#a9484e;color:#fff;margin-top:16px;cursor:pointer}
 #setup .tip{font-size:15px;color:#8a7768;margin-top:14px}
 </style>
@@ -107,11 +111,13 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
 <div id="setup"><div class="box">
   <h1>婚禮當天大螢幕</h1>
   <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
-  <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開席、敬酒後循環；一律靜音</small></span><label>選檔<input type="file" accept="video/*" data-f="mv"></label></div>
-  <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>選檔<input type="file" accept="video/*" data-f="1"></label></div>
-  <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在「新人進場」</small></span><label>選檔<input type="file" accept="video/*" data-f="2"></label></div>
-  <div class="row" data-r="3"><span class="k">3</span><span class="t">成長感恩MV<small>二進前，按 3 兩下；播完停在「新人二次進場」</small></span><label>選檔<input type="file" accept="video/*" data-f="3"></label></div>
-  <div class="row" data-r="bgm"><span class="k">♪</span><span class="t">背景歌單（可一次選很多首）<small>照檔名順序循環；播影片、新人進場時自動淡出</small></span><label>選檔<input type="file" accept="audio/*" multiple data-f="bgm"></label></div>
+  <label class="dirbtn">📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
+  <div class="dirmsg" id="dirMsg">選了資料夾，下面五格會自動對好；對不到的可以在該格自己選。</div>
+  <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開席、敬酒後循環；一律靜音</small></span><label>改選<input type="file" accept="video/*" data-f="mv"></label></div>
+  <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>改選<input type="file" accept="video/*" data-f="1"></label></div>
+  <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在「新人進場」</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
+  <div class="row" data-r="3"><span class="k">3</span><span class="t">成長感恩MV<small>二進前，按 3 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
+  <div class="row" data-r="bgm"><span class="k">♪</span><span class="t">背景歌單（可一次選很多首）<small>照檔名順序循環；播影片、新人進場時自動淡出</small></span><label>改選<input type="file" accept="audio/*" multiple data-f="bgm"></label></div>
   <button id="go" type="button">開始（全螢幕）</button>
   <div class="tip">鍵盤：1／2／3 連按兩下播影片・空白鍵 暫停／繼續・Esc 停掉影片・Q 切到／切回皓柔知多少<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
 </div></div>
@@ -150,6 +156,28 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
       row.classList.add("ok");
     };
   });
+
+  // ===== 選資料夾：照檔名自動對好（0／婚紗、1／愛情、2／開場、3／成長／感恩；音樂檔＝背景歌單） =====
+  function setRow(f, text) { var row = document.querySelector('.row[data-r="' + f + '"]'); row.querySelector("small").textContent = text; row.classList.add("ok"); }
+  $("dir").onchange = function () {
+    var all = Array.prototype.slice.call(this.files || []).filter(function (x) { return !/(^|\/)\./.test(x.webkitRelativePath || x.name); });
+    var vids = all.filter(function (x) { return /^video\//.test(x.type) || /\.(mp4|mov|m4v|webm)$/i.test(x.name); });
+    var auds = all.filter(function (x) { return /^audio\//.test(x.type) || /\.(mp3|m4a|aac|wav|flac)$/i.test(x.name); });
+    function find(re) { return vids.filter(function (x) { return re.test(x.name); })[0]; }
+    var m = { mv: find(/^0|婚紗/), "1": find(/^1|愛情/), "2": find(/^2|開場/), "3": find(/^3|成長|感恩/) }, miss = [];
+    ["mv", "1", "2", "3"].forEach(function (k) {
+      if (m[k]) { files[k] = URL.createObjectURL(m[k]); setRow(k, "✓ " + m[k].name); } else miss.push({ mv: "婚紗MV", "1": "愛情MV", "2": "開場影片", "3": "成長感恩MV" }[k]);
+    });
+    if (m.mv && !/無聲|full\.mp4$|wedding_mv_full\./i.test(m.mv.name) && /music|音樂|有聲/i.test(m.mv.name)) miss.push("婚紗MV 好像是有音樂的版本（播放時還是會靜音）");
+    if (auds.length) {
+      auds.sort(function (a, b) { return a.name.localeCompare(b.name, "zh-Hant", { numeric: true }); });
+      bgm = auds.map(function (x) { return URL.createObjectURL(x); });
+      setRow("bgm", "✓ " + auds.length + " 首（照檔名順序）：" + auds.slice(0, 3).map(function (x) { return x.name; }).join("、") + (auds.length > 3 ? "…" : ""));
+    } else miss.push("背景歌單");
+    var dm = $("dirMsg");
+    dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 五樣都對好了，可以按開始";
+    dm.className = "dirmsg" + (miss.length ? " warn" : "");
+  };
 
   // ===== 背景歌單：依序循環；播影片、新人進場時慢慢淡出 =====
   var au = new Audio(), bi = 0, vol = 0, want = 0, BGV = 0.9;
