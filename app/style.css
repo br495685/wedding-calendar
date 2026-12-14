@@ -804,3 +804,20 @@ body.hasrec .scrollhint{display:none!important}
 
 /* 「良」用 Iansui（文楷的良像艮） */
 #wMsgLbl{font-family:'Iansui','LXGW WenKai TC',serif}
+
+/* 卡通合照框：可調整照片 */
+#fCv{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 6px 18px rgba(90,53,48,.12);touch-action:none;cursor:grab}
+.fadjh{margin:10px 0 4px;font-size:14px;color:var(--soft);text-align:center}
+.fadj{display:flex;align-items:center;gap:10px;margin:2px 6px 8px}
+.fadj span{font-size:20px;color:var(--accent);width:20px;text-align:center}
+.fadj input{flex:1;accent-color:var(--accent);height:28px}
+.fadjb{display:flex;gap:10px;margin-bottom:12px}
+.fadjb button{flex:1;font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--rose);background:#fff;color:var(--accent);cursor:pointer}
+.fwall{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 10px;font-size:16px;color:var(--ink)}
+.fwall input{width:22px;height:22px;accent-color:var(--accent)}
+
+/* 相框預覽：用小畫布 */
+.fpick{grid-template-columns:repeat(3,1fr)}
+.fpick .fp{height:96px;background:#f3ece8;align-items:center}
+.fpick .fp canvas{max-height:90px;max-width:94%;box-shadow:0 2px 6px rgba(90,53,48,.18);border-radius:3px}
+.fpick small{font-size:13px}

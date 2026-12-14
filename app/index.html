@@ -240,7 +240,7 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <div class="fpick" id="fPick"></div>
     <div id="fStart">
       <ol class="fsteps">
-        <li><b>1</b><span data-i="選上面一個卡通">選上面一個卡通</span></li>
+        <li><b>1</b><span data-i="選上面一個相框">選上面一個相框</span></li>
         <li><b>2</b><span data-i="按下面的按鈕，拍照或選照片">按下面的按鈕，拍照或選照片</span></li>
         <li><b>3</b><span data-i="存下來，傳到婚禮 LINE">存下來，傳到婚禮 LINE</span></li>
       </ol>
@@ -249,9 +249,18 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
       <div class="fex"><span class="fexb" data-i="範例：做出來會像這樣">範例：做出來會像這樣</span><img id="fEx" alt=""></div>
     </div>
     <div class="card fres" id="fRes" hidden>
-      <img id="fOut" alt="合照">
+      <canvas id="fCv" width="1080" height="1440"></canvas>
+      <img id="fOut" alt="合照" hidden>
+      <p class="fadjh" data-i="用手指拖動照片、兩指放大縮小">用手指拖動照片、兩指放大縮小</p>
+      <div class="fadj">
+        <span>－</span><input type="range" id="fZoom" min="100" max="300" value="100" aria-label="zoom"><span>＋</span>
+      </div>
+      <div class="fadjb">
+        <button type="button" id="fReset" data-i="重新置中">重新置中</button>
+      </div>
+      <label class="fwall"><input type="checkbox" id="fWall" checked> <span data-i="同時放到照片牆（大家都看得到）">同時放到照片牆（大家都看得到）</span></label>
       <button class="bigbtn" type="button" id="fSave" data-i="儲存／分享">儲存／分享</button>
-      <p class="fhint" data-i="存好後傳到婚禮 LINE，就會出現在照片牆 ♡">存好後傳到婚禮 LINE，就會出現在照片牆 ♡</p>
+      <p class="fhint" id="fHint"></p>
       <button class="bigbtn ghost" type="button" id="fAgain" data-i="換一張照片">換一張照片</button>
     </div>
   </section>
