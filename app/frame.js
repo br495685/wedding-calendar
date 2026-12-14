@@ -20,7 +20,7 @@
     "重新置中": "အလယ်ပြန်ထား", "卡通換邊 ⇄": "ကာတွန်း ဘက်ပြောင်း ⇄",
     "同時放到照片牆（大家都看得到）": "ဓာတ်ပုံနံရံတွင်လည်း တင်မည် (အားလုံး မြင်နိုင်)",
     "已放上照片牆 ♡": "ဓာတ်ပုံနံရံတွင် တင်ပြီးပါပြီ ♡", "上傳中…": "တင်နေသည်…",
-    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ",
+    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ", "沒有放上照片牆": "ဓာတ်ပုံနံရံသို့ မတင်ရသေးပါ", "網路不穩，照片還沒傳上去。存好的照片不受影響。": "အင်တာနက် မတည်ငြိမ်ပါ။ သိမ်းထားသော ဓာတ်ပုံ မပျက်ပါ။", "再傳一次": "ထပ်တင်ရန်", "👆 點一下換照片・拖動調整位置": "👆 နှိပ်၍ ဓာတ်ပုံပြောင်း・ဆွဲ၍ နေရာချိန်", "點這裡選照片 📷": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ 📷", "點這裡選照片": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ", "存到手機": "ဖုန်းထဲ သိမ်းရန်", "iPhone 按「存到手機」後，請點「儲存影像」": "iPhone တွင် 「Save Image」 ကို နှိပ်ပါ", "已存到手機 ♡（在相簿或下載資料夾）": "ဖုန်းထဲ သိမ်းပြီးပါပြီ ♡", "正在放上照片牆…": "ဓာတ်ပုံနံရံသို့ တင်နေသည်…", "✓ 已放上照片牆，大家都看得到 ♡": "✓ ဓာတ်ပုံနံရံသို့ တင်ပြီးပါပြီ ♡",
     "存好後也可以傳到婚禮 LINE ♡": "သိမ်းပြီးလျှင် မင်္ဂလာ LINE သို့လည်း ပို့နိုင်ပါသည် ♡"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
@@ -114,15 +114,20 @@
     this.value = "";
   });
   $("fAgain").onclick = function () { $("fFile").click(); };
+  // 點範例大圖也能直接選照片（新人 2026-12-15）
+  $("fEx").addEventListener("click", function () { $("fFile").click(); });
 
   // 範例用的假照片
   var sample = null;
   (function () {
     var cv = document.createElement("canvas"); cv.width = 900; cv.height = 1200; var x = cv.getContext("2d");
     var gg = x.createLinearGradient(0, 0, 900, 1200); gg.addColorStop(0, "#c9d7e8"); gg.addColorStop(1, "#e8cdbf"); x.fillStyle = gg; x.fillRect(0, 0, 900, 1200);
-    x.fillStyle = "rgba(255,255,255,.55)"; x.beginPath(); x.arc(450, 470, 150, 0, 7); x.fill();
-    x.beginPath(); x.ellipse(450, 860, 280, 250, 0, Math.PI, 0); x.fill();
-    x.fillStyle = "#6b5550"; x.font = "56px sans-serif"; x.textAlign = "center"; x.fillText(T("（您的照片）"), 450, 1080);
+    // 中間放「點這裡選照片」（新人 2026-12-15：放下面會被卡通／新人擋住；橫式也看得到中間）
+    x.fillStyle = "rgba(255,255,255,.6)"; x.beginPath(); x.arc(450, 470, 110, 0, 7); x.fill();
+    x.font = "110px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("📷", 450, 478);
+    x.font = "bold 58px sans-serif"; var tw = x.measureText(T("點這裡選照片")).width + 70;
+    x.fillStyle = "rgba(169,72,78,.9)"; x.beginPath(); x.roundRect ? x.roundRect(450 - tw / 2, 615, tw, 96, 48) : x.rect(450 - tw / 2, 615, tw, 96); x.fill();
+    x.fillStyle = "#fff"; x.fillText(T("點這裡選照片"), 450, 665);
     var im = new Image(); im.onload = function () { sample = im; thumbs(); if (!photo) compose(true); }; im.src = cv.toDataURL();
   })();
 
@@ -211,10 +216,12 @@
   (function () {
     var cv = $("fCv"), pts = {}, last = null, pinch = null;
     function k() { return cv.width / cv.clientWidth; }
-    cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = null; pinch = null; });
+    var tap = null;   // 點一下（沒拖動）＝換照片（新人 2026-12-15）
+    cv.addEventListener("pointerdown", function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; last = null; pinch = null; tap = Object.keys(pts).length === 1 ? { x: e.clientX, y: e.clientY, t: Date.now() } : null; });
     cv.addEventListener("pointermove", function (e) {
       if (!pts[e.pointerId]) return; e.preventDefault();
       pts[e.pointerId] = [e.clientX, e.clientY];
+      if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) >= 8) tap = null;
       var ids = Object.keys(pts);
       if (ids.length >= 2) {
         var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -226,7 +233,10 @@
       }
       repaint();
     });
-    function up(e) { delete pts[e.pointerId]; last = null; if (Object.keys(pts).length < 2) pinch = null; }
+    function up(e) {
+      if (tap && e.type === "pointerup" && Date.now() - tap.t < 350 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8) $("fFile").click();
+      tap = null; delete pts[e.pointerId]; last = null; if (Object.keys(pts).length < 2) pinch = null;
+    }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.style.touchAction = "none";
   })();
@@ -236,8 +246,8 @@
 
   function out(c) {
     var first = $("fRes").hidden;
-    $("fPickSlot").appendChild(pick); $("fPickSlot").appendChild(colorRow); $("fPickSlot").appendChild(nameRow); $("fTip").classList.remove("gone");   // 有照片後：相框列移到大圖正下方
-    $("fRes").hidden = false; $("fStart").hidden = true; $("fMsg").textContent = ""; $("fHint").textContent = "";
+    if (pick.parentNode !== $("fPickSlot")) { $("fPickSlot").appendChild(pick); $("fPickSlot").appendChild(colorRow); $("fPickSlot").appendChild(nameRow); }   // 已經搬過就不要再搬（再搬會讓相框列跳回第一個） $("fTip").classList.remove("gone"); clearTimeout(window.__fTipT); window.__fTipT = setTimeout(function () { $("fTip").classList.add("gone"); }, 3000);   // 有照片後：相框列移到大圖正下方
+    $("fRes").hidden = false; $("fStart").hidden = true; $("fMsg").textContent = ""; $("fHint").textContent = IOS ? T("iPhone 按「存到手機」後，請點「儲存影像」") : ""; if (upEl) upBox("");
     if (first) $("fRes").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -249,34 +259,56 @@
     var url = APP.API + "?action=upPhoto&d=1&n=" + encodeURIComponent(name) + "&_=" + Date.now();
     return fetch(url, { method: "POST", body: data, headers: { "Content-Type": "text/plain;charset=utf-8" } }).then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(t); });
   }
+  // 上傳照片牆：明顯的狀態框；失敗先自動重試一次，再失敗顯示「再傳一次」（新人 2026-12-15：失敗要明顯）
+  var upEl = null;
+  function upBox(kind, txt) {
+    if (!upEl) { upEl = document.createElement("div"); upEl.id = "fUp"; $("fHint").parentNode.insertBefore(upEl, $("fHint")); }
+    upEl.className = "fup " + kind; upEl.hidden = !kind;
+    if (kind === "err") {
+      upEl.innerHTML = '<p class="fupt">⚠️ ' + T("沒有放上照片牆") + '</p><p class="fups">' + T("網路不穩，照片還沒傳上去。存好的照片不受影響。") + '</p><button type="button" class="fupb">' + T("再傳一次") + "</button>";
+      upEl.querySelector(".fupb").onclick = function () { wallUp($("fCv")); };
+    } else upEl.textContent = txt || "";
+  }
+  function wallUp(c) {
+    upBox("ing", T("正在放上照片牆…")); $("fHint").textContent = "";
+    var tries = 0;
+    (function go() {
+      upload(c).then(function (j) {
+        if (!j || !j.ok) throw new Error("x");
+        uploaded = true; upBox("ok", T("✓ 已放上照片牆，大家都看得到 ♡"));
+      }).catch(function () {
+        if (++tries < 2) return setTimeout(go, 2500);
+        upBox("err");
+        try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
+      });
+    })();
+  }
   function DEMO_UP() { return /[?&]demo=/.test(location.search); }
   $("fSave").onclick = function () {
     var c = $("fCv"), btn = this;
     if (!ready || !photo) return;
-    if ($("fWall").checked && !uploaded) {
-      $("fHint").textContent = T("上傳中…");
-      upload(c).then(function (j) {
-        if (!j || !j.ok) throw new Error("x");
-        uploaded = true; $("fHint").textContent = T("已放上照片牆 ♡");
-      }).catch(function () { $("fHint").textContent = T("照片牆沒傳成功，可以再按一次儲存"); });
-    } else if (!$("fWall").checked) $("fHint").textContent = T("存好後也可以傳到婚禮 LINE ♡");
+    if ($("fWall").checked && !uploaded) wallUp(c);
+    else if (!$("fWall").checked) upBox("");
     // 同步做出檔案再分享（iPhone 的分享一定要在按下去的當下叫）
     var du = c.toDataURL("image/jpeg", 0.9), bin = atob(du.split(",")[1]), arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     saveBlob(new Blob([arr], { type: "image/jpeg" }), c);
   };
+  // 存到手機（新人 2026-12-15）：iPhone 只能用分享選單 →「儲存影像」；Android／電腦直接下載
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   function saveBlob(blob, c) {
     if (!blob) return;
     var file = new File([blob], "皓柔婚禮合照.jpg", { type: "image/jpeg" });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) {
       navigator.share({ files: [file], title: "皓柔婚禮合照" }).catch(function () {});
     } else {
-      $("fOut").src = c.toDataURL("image/jpeg", 0.9);
-      var a = document.createElement("a"); a.href = $("fOut").src; a.download = "皓柔婚禮合照.jpg";
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = "皓柔婚禮合照.jpg";
       document.body.appendChild(a); a.click(); a.remove();
-      APP.toast(T("長按上面的照片就可以儲存 ♡"));
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+      APP.toast(T("已存到手機 ♡（在相簿或下載資料夾）"));
     }
-  };
+  }
 
   document.querySelectorAll("#frameView [data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); });
   APP.langHooks.push(function () { pick.querySelectorAll("[data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); }); });

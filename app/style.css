@@ -878,3 +878,23 @@ body.hasrec .scrollhint{display:none!important}
 .fpat .fck{font-size:13px;color:var(--muted,#8a6f6a);margin-right:4px}
 .fpat button{border:1px solid rgba(169,72,78,.3);background:#fff;color:#5A3530;border-radius:999px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer}
 .fpat button.on{background:#A9484E;color:#fff;border-color:#A9484E}
+/* 提示泡泡：移到最上面、小一點，3 秒自己淡掉（新人 2026-12-15：放中間會擋臉） */
+.fres .fcvw .fadjh{top:10px;bottom:auto;font-size:12px;padding:4px 10px;background:rgba(90,53,48,.6)}
+/* 換一張照片／儲存分享 左右並排（新人 2026-12-15） */
+.fbtns{display:flex;gap:10px;margin-top:12px}
+.fbtns .bigbtn{flex:1;margin:0;min-width:0;font-size:17px;letter-spacing:.08em;padding-left:8px;padding-right:8px}
+.fbtns .bigbtn.ghost{flex:0 0 40%}
+/* 照片牆上傳狀態 */
+.fup{margin:12px 0 0;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.5;text-align:center}
+.fup.ing{background:#f6efe9;color:#8a6f6a}
+.fup.ok{background:#eaf4ea;color:#3d6b45;font-weight:700}
+.fup.err{background:#fff4e5;border:2px solid #e3a13b;color:#7a4a12;text-align:left}
+.fup .fupt{margin:0;font-weight:700;font-size:16px}
+.fup .fups{margin:4px 0 8px;font-size:13px}
+.fup .fupb{width:100%;border:0;border-radius:999px;background:#e3a13b;color:#fff;font:inherit;font-weight:700;padding:9px;cursor:pointer}
+#frameView .fex img{cursor:pointer}
+/* 換相框時畫面不要跳（新人 2026-12-15）：大圖區固定高度，直式／橫式都置中放在裡面 */
+#frameView .fex{height:44vh;display:flex;align-items:center;justify-content:center}
+#frameView .fex img{max-height:100%;max-width:100%}
+.fres .fcvw{display:flex;align-items:center;justify-content:center;width:100%;height:min(52vh,calc((100vw - 76px) * 4 / 3))}
+.fres .fcvw #fCv{max-height:100%;max-width:100%;width:auto;height:auto}

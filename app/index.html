@@ -246,7 +246,7 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     </div>
     <div class="card fres" id="fRes" hidden>
       <div class="fcvw"><canvas id="fCv" width="1080" height="1440"></canvas>
-      <p class="fadjh" id="fTip" data-i="👆 可以拖動照片、兩指放大縮小">👆 可以拖動照片、兩指放大縮小</p></div>
+      <p class="fadjh" id="fTip" data-i="👆 點一下換照片・拖動調整位置">👆 點一下換照片・拖動調整位置</p></div>
       <img id="fOut" alt="合照" hidden>
       <div class="fpickslot" id="fPickSlot"></div>
       <div class="fadj">
@@ -256,9 +256,11 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
         <button type="button" id="fReset" data-i="重新置中">重新置中</button>
       </div>
       <label class="fwall"><input type="checkbox" id="fWall" checked> <span data-i="同時放到照片牆（大家都看得到）">同時放到照片牆（大家都看得到）</span></label>
-      <button class="bigbtn" type="button" id="fSave" data-i="儲存／分享">儲存／分享</button>
+      <div class="fbtns">
+        <button class="bigbtn ghost" type="button" id="fAgain" data-i="換一張照片">換一張照片</button>
+        <button class="bigbtn" type="button" id="fSave" data-i="存到手機">存到手機</button>
+      </div>
       <p class="fhint" id="fHint"></p>
-      <button class="bigbtn ghost" type="button" id="fAgain" data-i="換一張照片">換一張照片</button>
     </div>
   </section>
 
