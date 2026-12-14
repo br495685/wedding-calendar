@@ -797,3 +797,10 @@ body.hasrec .scrollhint{display:none!important}
 .capsule div span{display:block;margin-top:3px;font-size:15px;line-height:1.5;color:var(--soft)}
 .capsule .capmeta{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:var(--soft);text-align:center}
 .capsule button{grid-column:1/-1;justify-self:stretch;margin-top:10px;padding:13px 10px;border:0;border-radius:14px;background:linear-gradient(135deg,#D9B06C,#C08A4A);color:#fff;font-size:18px;font-weight:700;letter-spacing:.06em;box-shadow:0 6px 14px rgba(192,138,74,.3)}
+
+/* 時光膠囊獨立一頁：不放切換鈕、說明卡、祝福牆；祝福頁也不放切換鈕和說明卡（改在「還可以玩」裡） */
+#wMode,#wCap{display:none!important}
+#wishView.capview #wRank,#wishView.capview #wCount,#wishView.capview #wList,#wishView.capview .wall,#wishView.capview .orn{display:none!important}
+
+/* 「良」用 Iansui（文楷的良像艮） */
+#wMsgLbl{font-family:'Iansui','LXGW WenKai TC',serif}

@@ -21,7 +21,7 @@
     "想對新人說的話": "ဆုတောင်းစကား",
     "恭喜你們！祝…": "မင်္ဂလာပါ…",
     "選一個貼圖": "စတစ်ကာ ရွေးရန်",
-    "（必選）": "(မဖြစ်မနေ ရွေးပါ)", "寫一封信給一年後的皓柔，結婚一週年才會打開": "တစ်နှစ်ပြည့် မင်္ဂလာနှစ်ပတ်လည်နေ့မှ ဖွင့်မည့် စာ ရေးပါ", "請選一個貼圖 ♡": "စတစ်ကာ တစ်ခု ရွေးပေးပါ ♡",
+    "（必選）": "(မဖြစ်မနေ ရွေးပါ)", "寫一封信給一年後的皓柔 💌": "တစ်နှစ်ကြာမှ ဖတ်မည့် စာ ရေးပါ 💌", "寫一封信給一年後的皓柔，結婚一週年才會打開": "တစ်နှစ်ပြည့် မင်္ဂလာနှစ်ပတ်လည်နေ့မှ ဖွင့်မည့် စာ ရေးပါ", "請選一個貼圖 ♡": "စတစ်ကာ တစ်ခု ရွေးပေးပါ ♡",
     "送出祝福": "ပို့မည်",
     "收到您的祝福了！": "ဆုတောင်းစာ ရောက်ရှိပါပြီ!",
     "謝謝您，俊皓和良柔都會看到 ♡": "ကျေးဇူးတင်ပါသည် ♡",
@@ -210,7 +210,22 @@
   function sched() { clearTimeout(timer); if (APP.view === "wish" && !document.hidden) timer = setTimeout(load, 8000 + Math.random() * 2000); }   // 祝福牆在這頁時每 8–10 秒更新（有人新寫會馬上清快取）
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "wish") { clearTimeout(timer); load(); } });
 
-  APP.viewHooks.push(function (v) { if (v === "wish") { render(); clearTimeout(timer); setTimeout(load, Math.random() * 800); } else clearTimeout(timer); });
+  // 時光膠囊獨立一頁（新人 2026-12-15）：同一個表單，但只寫信、不放祝福牆
+  function head(cap) {
+    $("wScript").textContent = cap ? "Time Capsule" : "Guestbook";
+    [["wH2", cap ? "時光膠囊" : "祝福簽名簿"], ["wLead", cap ? "寫一封信給一年後的皓柔 💌" : "留一句話給俊皓和良柔 ♡"]].forEach(function (p) {
+      var el = $(p[0]); el.setAttribute("data-i", p[1]); el.textContent = T(p[1]);
+    });
+  }
+  APP.viewHooks.push(function (v) {
+    var sec = $("wishView");
+    if (v === "wish" || v === "capsule") {
+      var cap = v === "capsule";
+      sec.classList.toggle("capview", cap); head(cap);
+      if (mode !== (cap ? "cap" : "now")) { setMode(cap ? "cap" : "now"); pendingId = null; done.hidden = true; form.hidden = false; }
+    }
+    if (v === "wish") { render(); clearTimeout(timer); setTimeout(load, Math.random() * 800); } else clearTimeout(timer);
+  });
   APP.langHooks.push(function () { render(); });
   // 重新套一次語言（這支檔案加了新字）
   document.querySelectorAll("#wishView [data-i]").forEach(function (el) { el.textContent = T(el.getAttribute("data-i")); });

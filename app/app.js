@@ -56,7 +56,7 @@
     "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡",
     "現在推薦": "ယခု လုပ်ရန်",
-    "還可以玩 ♡": "အခြား ကစားစရာများ ♡", "寫祝福": "ဆုတောင်းစာ", "抽扭蛋": "ကံစမ်း", "卡通合照": "ကာတွန်းဓာတ်ပုံ",
+    "還可以玩 ♡": "အခြား ကစားစရာများ ♡", "時光膠囊": "အချိန်ဆေးတောင့်", "寫一封信給一年後的皓柔": "တစ်နှစ်ကြာမှ ဖတ်မည့် စာ ရေးပါ", "寫祝福": "ဆုတောင်းစာ", "抽扭蛋": "ကံစမ်း", "卡通合照": "ကာတွန်းဓာတ်ပုံ",
     "找您的座位 🎬": "သင့်စားပွဲ ရှာပါ 🎬",
     "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
     "找座位 ▶": "စားပွဲ ရှာရန် ▶",
@@ -195,7 +195,7 @@
     if (z === "敬酒") return { k: "frame", t: "拍張卡通合照 📸", s: "新人來敬酒時，跟新人卡通一起拍", go: "frame", b: "拍合照 ▶", alt: "也可以：看照片牆", altGo: "photo" };
     if (z === "二進") return { k: "dance", t: "請大家看入口 ✨", s: "新人要二次進場囉！手機先放一邊 ♡" };
     if (z === "問答") return { k: "quiz", t: "皓柔知多少要開始了！", s: "看看你有多了解新人", go: "quiz", b: "點這裡加入 ▶" };
-    if (z === "送客") return { k: "cap", t: "寫信給一年後的新人 💌", s: "時光膠囊，2028/3/13 結婚週年才寄出", go: "wish", b: "寫時光膠囊 ▶", alt: "也可以：看照片牆", altGo: "photo" };
+    if (z === "送客") return { k: "cap", t: "寫信給一年後的新人 💌", s: "時光膠囊，2028/3/13 結婚週年才寄出", go: "capsule", b: "寫時光膠囊 ▶", alt: "也可以：看照片牆", altGo: "photo" };
     return null;
   }
   var recEl = document.getElementById("rec");
@@ -343,7 +343,7 @@
   APP.progressNow = function () { clearTimeout(timer); load(); };
 
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
-  var VIEWS = { wish: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView", menu: "menuView" };
+  var VIEWS = { wish: "wishView", capsule: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView", menu: "menuView" };
   APP.viewHooks = [];
   // 首頁一打開只看得到進度卡：底部提示「往下滑」，滑下去就消失
   (function () {
@@ -361,7 +361,7 @@
   function route() {
     var m = location.hash.match(/^#\/(\w+)/), v = m && VIEWS[m[1]] ? m[1] : "";
     document.getElementById("home").hidden = !!v;
-    Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).hidden = k !== v; });
+    Object.keys(VIEWS).forEach(function (k) { document.getElementById(VIEWS[k]).hidden = !v || VIEWS[k] !== VIEWS[v]; });   // 時光膠囊和祝福簽名簿共用同一頁
     document.documentElement.classList.toggle("insub", !!v);
     document.documentElement.classList.toggle("nofoot", v === "quiz" || v === "gacha");   // 作答頁、扭蛋頁不放底部櫻花
     ["gacha", "photo"].forEach(function (k) { document.getElementById(VIEWS[k]).classList.toggle("locked", APP.gated()); });
@@ -371,13 +371,13 @@
     APP.viewHooks.forEach(function (f) { f(v); });
   }
   // 每個功能頁都放一排「還可以玩」，玩完一個不會以為小站只有這個（問答、菜單不放；找座位有自己的「接下來」卡）
-  var ALSO = [["wish", "✍️", "寫祝福"], ["photo", "🖼️", "照片牆"], ["gacha", "🎰", "抽扭蛋"], ["frame", "📸", "卡通合照"], ["seat", "🎬", "找座位"]];
+  var ALSO = [["wish", "✍️", "寫祝福"], ["capsule", "💌", "時光膠囊"], ["photo", "🖼️", "照片牆"], ["gacha", "🎰", "抽扭蛋"], ["frame", "📸", "卡通合照"], ["seat", "🎬", "找座位"]];
   function alsoBar(v) {
     if (!v || v === "quiz" || v === "menu" || v === "seat") return;
     var sec = document.getElementById(VIEWS[v]), bar = sec.querySelector(".also");
     if (!bar) {
       bar = document.createElement("div"); bar.className = "also";
-      var anchor = document.getElementById({ gacha: "gLeft", wish: "wCap", photo: "pLine" }[v] || "-");   // 放在主要按鈕下面，不用滑到最底
+      var anchor = document.getElementById({ gacha: "gLeft", wish: "wDone", capsule: "wDone", photo: "pLine" }[v] || "-");   // 放在主要按鈕下面，不用滑到最底
       if (anchor) anchor.parentNode.insertBefore(bar, anchor.nextSibling); else sec.appendChild(bar);
     }
     var items = ALSO.filter(function (x) {

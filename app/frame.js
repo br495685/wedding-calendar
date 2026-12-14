@@ -33,14 +33,13 @@
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i2", i);
     b.innerHTML = '<span class="fp"><img src="' + f.img + '" alt=""></span><small data-i="' + NAMES[f.k] + '">' + T(NAMES[f.k]) + "</small>";
     b.onclick = function () { if (b.classList.contains("locked")) { APP.toast(T("開場影片播完就解鎖 ♡")); return; } cur = i; drawPick(); if (photo) compose(); else compose(true); };
-    if (f.k === "peek") b.insertAdjacentHTML("beforeend", '<span class="lockq">?</span>');
     pick.appendChild(b);
   });
   function drawPick() { pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("on", i === cur); }); }
   drawPick();
   // 門後偷看是開場影片的結尾：影片播完才能選
   function lockFrame(u) {
-    pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("locked", !u && FRAMES[i].k === "peek"); });
+    pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("locked", false); });   // 新人 2026-12-15：「偷看」框直接開放
     if (!u && FRAMES[cur].k === "peek") { cur = 0; drawPick(); if (photo) compose(); else compose(true); }
   }
   APP.unlockHooks.push(lockFrame); lockFrame(APP.unlocked());

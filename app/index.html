@@ -110,6 +110,7 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
 
   <button class="booth" type="button" data-go="frame"><span class="cam">📸</span><span><b data-i="卡通合照框">卡通合照框</b><small data-i="拍一張跟新人卡通的合照">拍一張跟新人卡通的合照</small></span><span class="arr">›</span></button>
   <button class="booth mbooth" type="button" data-go="menu" hidden><span class="cam">🍽️</span><span><b data-i="婚宴菜單">婚宴菜單</b><small data-i="今天吃什麼">今天吃什麼</small></span><span class="arr">›</span></button>
+  <button class="booth cbooth" type="button" data-go="capsule"><span class="cam">💌</span><span><b data-i="時光膠囊">時光膠囊</b><small data-i="寫一封信給一年後的皓柔">寫一封信給一年後的皓柔</small></span><span class="arr">›</span></button>
   <button class="booth gbooth" type="button" data-go="gacha"><span class="cam">🎰</span><span><b data-i="皓柔扭蛋">皓柔扭蛋</b><small data-i="轉一下抽一張小卡">轉一下抽一張小卡</small></span><span class="arr">›</span></button>
 
   <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
@@ -190,9 +191,9 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
   <section id="wishView" class="sub" hidden>
     <button class="back" type="button" data-go=""><span>‹</span> <span data-i="回首頁">回首頁</span></button>
     <div class="subhead">
-      <p class="script">Guestbook</p>
-      <h2 data-i="祝福簽名簿">祝福簽名簿</h2>
-      <p class="lead" data-i="留一句話給俊皓和良柔 ♡">留一句話給俊皓和良柔 ♡</p>
+      <p class="script" id="wScript">Guestbook</p>
+      <h2 id="wH2" data-i="祝福簽名簿">祝福簽名簿</h2>
+      <p class="lead" id="wLead" data-i="留一句話給俊皓和良柔 ♡">留一句話給俊皓和良柔 ♡</p>
     </div>
 
     <form class="card wform" id="wForm" novalidate>
