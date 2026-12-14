@@ -208,7 +208,8 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function loadList() {
     lastList = Date.now();
     if (DEMO) { list = ["c10b", "c11b", "c12a", "c10d"].map(function (x, i) { return { id: x, t: i }; }); return Promise.resolve(); }
-    var p = tpw ? APP.call({ action: "adminPhotos", pw: tpw }, 2).then(function (j) { if (j && j.ok) j.list = (j.list || []).filter(function (x) { return !x.h; }); return j; })
+    // 婚禮前在家試跑：看資料夾全部照片；婚禮當天起只放 3/10 以後的（不會跑出試跑時傳的舊照片）
+    var p = tpw && APP.beforeDay() ? APP.call({ action: "adminPhotos", pw: tpw }, 2).then(function (j) { if (j && j.ok) j.list = (j.list || []).filter(function (x) { return !x.h; }); return j; })
                 : APP.call({ action: "photos" }, 2);
     return p.then(function (j) { if (j && j.ok) list = (j.list || []).slice(); }).catch(function () {});
   }
