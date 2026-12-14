@@ -3,12 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>大螢幕輪播｜俊皓 & 良柔</title>
+<title>大螢幕｜俊皓 & 良柔</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&display=swap">
 <style>
-/* 大螢幕輪播：婚紗MV（無聲）→ 賓客照片 → 婚紗MV …；皓柔知多少出題時自動切到問答畫面。只有中文。 */
+/* 婚禮當天大螢幕：跟著管理頁的當天進度自動換畫面。只有中文。
+   迎賓、開席：只循環婚紗MV（一律靜音）＋背景歌單
+   按 1／2／3（連按兩下）：愛情MV／開場影片／成長感恩MV（有聲音；背景歌單自動淡出；先暗場再開始）
+   新人進場、二進：大字畫面＋卡通＋整場進度條
+   敬酒、送客：婚紗MV ⇄ 賓客照片
+   皓柔知多少：問答畫面；結束：謝謝光臨 */
 *{box-sizing:border-box;margin:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#f6efe3}
 body{font-family:"LXGW WenKai TC","Iansui",serif;color:#5c3c2a}
@@ -16,220 +21,356 @@ body{font-family:"LXGW WenKai TC","Iansui",serif;color:#5c3c2a}
 #stage::before{content:"";position:absolute;inset:0;opacity:.35;pointer-events:none;z-index:0;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .32 0 0 0 .18 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
 #stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%,rgba(176,138,90,.12))}
-/* 照片頁（甲：一次一張） */
-#photos{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity 1.2s ease}
-#photos.on{opacity:1}
+.layer{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}
+.layer.on{opacity:1}
+/* 照片頁（一次一張） */
+#photos{z-index:1}
 .frame{position:absolute;background:#fff;padding:22px;box-shadow:0 18px 40px rgba(92,60,42,.18),0 2px 6px rgba(92,60,42,.12);opacity:0;transition:opacity 1.2s ease}
 .frame.in{opacity:1}
 .frame img{display:block;width:100%;height:100%;object-fit:cover}
-.side{position:absolute;left:1340px;top:120px;width:520px;text-align:center}
-.side .logo{width:170px;height:170px;object-fit:contain;display:block;margin:0 auto 14px}
+.side{position:absolute;left:1340px;top:96px;width:520px;text-align:center}
+.side .logo{width:170px;height:170px;object-fit:contain;display:block;margin:0 auto 10px}
+.nowln{display:inline-block;font-size:30px;color:#a9484e;background:rgba(255,255,255,.65);border:1px solid #e2c9a6;border-radius:30px;padding:4px 26px;margin-bottom:18px;letter-spacing:.08em}
+.nowln:empty{display:none}
 .sub{font-family:"Great Vibes",cursive;font-size:74px;color:#b08a52;line-height:1}
-.big{font-family:"Cormorant Garamond",serif;font-weight:600;letter-spacing:.32em;font-size:46px;color:#7a5a3e;margin:6px 0 26px;padding-left:.32em}
+.big{font-family:"Cormorant Garamond",serif;font-weight:600;letter-spacing:.32em;font-size:46px;color:#7a5a3e;margin:6px 0 22px;padding-left:.32em}
 .zh{font-size:40px;line-height:1.55;color:#6b4a36}
 .zh b{color:#a9484e;font-weight:400}
-.qr{width:190px;height:190px;background:#fff;border-radius:16px;padding:12px;margin:26px auto 0;box-shadow:0 6px 18px rgba(92,60,42,.12)}
+.qr{width:190px;height:190px;background:#fff;border-radius:16px;padding:12px;margin:22px auto 0;box-shadow:0 6px 18px rgba(92,60,42,.12)}
 .qr img{width:100%;display:block}
 .small{font-family:"Iansui",serif;font-size:26px;color:#8a6a52;margin-top:14px;line-height:1.45}
-/* 婚紗MV */
-#mv{position:absolute;inset:0;width:100%;height:100%;z-index:2;background:#000;opacity:0;transition:opacity 1s ease;pointer-events:none}
-#mv.on{opacity:1}
-/* 皓柔知多少（直接開大螢幕問答頁） */
-#quiz{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3;display:none;background:#f6efe3}
+/* 大字畫面（新人進場、二進、謝謝光臨）：卡通＋大字＋整場進度條，跟手機首頁同一套 */
+#card{z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+#card .pose{height:340px;width:auto;object-fit:contain}
+#card .en{font-family:"Great Vibes",cursive;font-size:90px;color:#b08a52;line-height:1.1;margin-top:6px}
+#card .zhbig{font-size:110px;font-weight:700;color:#a9484e;letter-spacing:.12em;margin-top:6px}
+.sbar{display:flex;gap:0;margin-top:56px;position:relative}
+.sbar .s{width:180px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
+.sbar .s::before{content:"";position:absolute;top:24px;left:-50%;width:100%;height:3px;background:repeating-linear-gradient(90deg,#e6d3cf 0 8px,transparent 8px 16px);z-index:0}
+.sbar .s:first-child::before{display:none}
+.sbar .s.done::before,.sbar .s.cur::before{background:linear-gradient(90deg,#e8cfa3,#c08a4a)}
+.sbar .d{width:50px;height:50px;border-radius:50%;background:#fff;border:2px solid #e6d3cf;display:flex;align-items:center;justify-content:center;font-family:"Cormorant Garamond",serif;font-weight:600;font-size:24px;color:#c6aba7;z-index:1}
+.sbar .s.done .d{background:linear-gradient(145deg,#d9b06c,#c08a4a);border-color:#c08a4a;color:#fff}
+.sbar .s.cur .d{background:linear-gradient(145deg,#c9727a,#a9484e);border-color:#a9484e;color:#fff;transform:scale(1.25);box-shadow:0 0 0 6px #fff,0 0 0 8px #e8cfa3}
+.sbar .l{font-size:28px;font-weight:700;color:#bfa5a1;letter-spacing:.06em}
+.sbar .s.done .l{color:#7a5550}.sbar .s.cur .l{color:#a9484e}
+/* 影片 */
+video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
+#mv{z-index:3}
+#black{z-index:4;background:#000;transition:opacity .9s ease}
+#film{z-index:5;transition:opacity .9s ease}
+/* 皓柔知多少 */
+#quiz{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:6;display:none;background:#f6efe3}
 #quiz.on{display:block}
-/* 開始前的設定（只有操作的人看得到） */
-#setup{position:fixed;inset:0;z-index:10;background:#f6efe3;display:flex;align-items:center;justify-content:center;font-size:22px}
-#setup .box{background:#fff;border-radius:22px;padding:36px 44px;max-width:640px;box-shadow:0 10px 30px rgba(92,60,42,.15);line-height:1.7}
-#setup h1{font-size:30px;color:#7a4a3a;margin-bottom:12px}
-#setup label.btn,#setup button{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:1px solid #c98a8a;background:#fff;color:#8a3e44;margin-top:16px;cursor:pointer;text-align:center}
-#setup button.go{background:#a9484e;color:#fff;border:0}
-#setup .fn{font-size:18px;color:#8a7768;margin-top:6px;min-height:1.4em}
-#setup .tip{font-size:17px;color:#8a7768;margin-top:18px}
-#setup input{display:none}
-#hud{position:fixed;right:10px;bottom:8px;z-index:9;font:13px sans-serif;color:rgba(120,90,70,.55)}
+/* 操作的人才看得到的小提示（角落、很小、3 秒消失） */
+#hint{position:fixed;right:14px;bottom:12px;z-index:20;font:15px sans-serif;color:rgba(120,90,70,.8);background:rgba(255,255,255,.75);padding:4px 10px;border-radius:8px;display:none}
+#hint.on{display:block}
+#hud{position:fixed;left:10px;bottom:8px;z-index:9;font:12px sans-serif;color:rgba(120,90,70,.35)}
+/* 開始前的設定 */
+#setup{position:fixed;inset:0;z-index:30;background:#f6efe3;display:flex;align-items:flex-start;justify-content:center;font-size:19px;overflow:auto}
+#setup .box{background:#fff;border-radius:22px;padding:28px 38px;max-width:720px;width:92%;box-shadow:0 10px 30px rgba(92,60,42,.15);line-height:1.6;margin:24px 0}
+#setup h1{font-size:28px;color:#7a4a3a;margin-bottom:8px}
+.row{display:flex;align-items:center;gap:12px;border-top:1px dashed #eadbd8;padding:10px 0}
+.row .k{width:44px;height:44px;border-radius:50%;background:#f8e9e6;color:#a9484e;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.row .t{flex:1}
+.row .t small{display:block;font-size:15px;color:#8a7768}
+.row label{flex:none;font:inherit;font-size:16px;padding:8px 14px;border-radius:12px;border:1px solid #c98a8a;color:#8a3e44;cursor:pointer;background:#fff}
+.row input{display:none}
+.row.ok .k{background:#a9484e;color:#fff}
+#go{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:0;background:#a9484e;color:#fff;margin-top:16px;cursor:pointer}
+#setup .tip{font-size:15px;color:#8a7768;margin-top:14px}
 </style>
 </head>
 <body>
 <div id="stage">
-  <div id="photos">
+  <div class="layer" id="photos">
     <div class="frame" id="f0"><img alt=""></div>
     <div class="frame" id="f1"><img alt=""></div>
     <div class="side">
       <img class="logo" src="img/logo.webp" alt="">
+      <div><span class="nowln" id="nowln"></span></div>
       <div class="sub">Photos from</div><div class="big">OUR GUESTS</div>
       <div class="zh">拍了美美的照片？<br>上傳到 LINE，<br>就會出現在<b>這裡</b> ♡</div>
       <div class="qr"><img src="img/line_qr.png" alt=""></div>
       <div class="small">LINE：俊皓&amp;良柔's Wedding<br>→ 下方選單「照片上傳」</div>
     </div>
   </div>
-  <video id="mv" muted playsinline preload="auto"></video>
+  <div class="layer" id="card"><img class="pose" id="cardPose" alt=""><div class="en" id="cardEn"></div><div class="zhbig" id="cardZh"></div><div class="sbar" id="sbar"></div></div>
+  <video class="v layer" id="mv" muted playsinline preload="auto"></video>
+  <div class="layer" id="black"></div>
+  <video class="v layer" id="film" playsinline preload="auto"></video>
   <iframe id="quiz" title="皓柔知多少"></iframe>
 </div>
-
-<div id="setup"><div class="box">
-  <h1>大螢幕輪播</h1>
-  <div>婚紗MV 播一輪 → 大家上傳的照片 → 婚紗MV …一直重複。<br>皓柔知多少出題時，會自動切到問答畫面。</div>
-  <label class="btn">① 選婚紗MV 影片檔（無聲版 wedding_mv_full.mp4）<input type="file" id="file" accept="video/*"></label>
-  <div class="fn" id="fn">還沒選（不選的話就只放照片）</div>
-  <button class="go" id="go" type="button">② 開始（全螢幕）</button>
-  <div class="tip">播放時一律靜音。筆電接上大螢幕、插著電；重新整理要重選一次影片。<br>鍵盤：M 婚紗MV、P 照片、Q 切到／切回皓柔知多少</div>
-</div></div>
+<div id="hint"></div>
 <div id="hud"></div>
 
-<script src="config.js?v=20"></script>
+<div id="setup"><div class="box">
+  <h1>婚禮當天大螢幕</h1>
+  <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
+  <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開席、敬酒後循環；一律靜音</small></span><label>選檔<input type="file" accept="video/*" data-f="mv"></label></div>
+  <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>選檔<input type="file" accept="video/*" data-f="1"></label></div>
+  <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在「新人進場」</small></span><label>選檔<input type="file" accept="video/*" data-f="2"></label></div>
+  <div class="row" data-r="3"><span class="k">3</span><span class="t">成長感恩MV<small>二進前，按 3 兩下；播完停在「新人二次進場」</small></span><label>選檔<input type="file" accept="video/*" data-f="3"></label></div>
+  <div class="row" data-r="bgm"><span class="k">♪</span><span class="t">背景歌單（可一次選很多首）<small>照檔名順序循環；播影片、新人進場時自動淡出</small></span><label>選檔<input type="file" accept="audio/*" multiple data-f="bgm"></label></div>
+  <button id="go" type="button">開始（全螢幕）</button>
+  <div class="tip">鍵盤：1／2／3 連按兩下播影片・空白鍵 暫停／繼續・Esc 停掉影片・Q 切到／切回皓柔知多少<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
+</div></div>
+
+<script src="config.js?v=21"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var qs = location.search, DEMO = /[?&]demo=1/.test(qs);
-  var stage = $("stage"), mv = $("mv"), ph = $("photos"), quiz = $("quiz");
-  var PER = /[?&]fast=1/.test(qs) ? 400 : 6500, MAXN = 20;   // fast=1 只給測試用              // 每張 6.5 秒；一輪最多 20 張（約 2 分鐘）
+  var qs = location.search, DEMO = /[?&]demo=1/.test(qs), FAST = /[?&]fast=1/.test(qs);
+  var stage = $("stage"), mv = $("mv"), film = $("film"), quiz = $("quiz");
+  var S = APP.STEPS, N = S.length;
+  function idx(zh) { for (var i = 0; i < N; i++) if (S[i].zh === zh) return i + 1; return 99; }
+  var ST = { enter: idx("進場"), toast: idx("敬酒"), enter2: idx("二進"), quiz: idx("問答") };
+  var PER = FAST ? 400 : 6500, MAXN = 20;
   function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = "translate(-50%,-50%) scale(" + s + ")"; }
   addEventListener("resize", fit); fit();
+  function on(id, v) { $(id).classList.toggle("on", !!v); }
   function hud(t) { $("hud").textContent = t || ""; }
+  var hintT;
+  function hint(t) { var h = $("hint"); clearTimeout(hintT); h.textContent = t; h.classList.toggle("on", !!t); if (t) hintT = setTimeout(function () { h.classList.remove("on"); }, 3000); }
+
+  // ===== 檔案 =====
+  var files = { mv: null, "1": null, "2": null, "3": null }, bgm = [];
+  document.querySelectorAll("#setup input").forEach(function (inp) {
+    inp.onchange = function () {
+      var f = inp.getAttribute("data-f"), row = document.querySelector('.row[data-r="' + f + '"]');
+      if (f === "bgm") {
+        bgm = Array.prototype.slice.call(inp.files || []).sort(function (a, b) { return a.name.localeCompare(b.name, "zh-Hant", { numeric: true }); })
+          .map(function (x) { return URL.createObjectURL(x); });
+        row.querySelector("small").textContent = "已選 " + bgm.length + " 首（照檔名順序）";
+      } else {
+        var x = inp.files && inp.files[0]; if (!x) return;
+        files[f] = URL.createObjectURL(x);
+        row.querySelector("small").textContent = "已選：" + x.name;
+      }
+      row.classList.add("ok");
+    };
+  });
+
+  // ===== 背景歌單：依序循環；播影片、新人進場時慢慢淡出 =====
+  var au = new Audio(), bi = 0, vol = 0, want = 0, BGV = 0.9;
+  au.addEventListener("ended", function () { nextSong(); });
+  au.addEventListener("error", function () { setTimeout(nextSong, 500); });
+  function nextSong() { if (!bgm.length) return; bi = (bi + 1) % bgm.length; au.src = bgm[bi]; if (want) au.play().catch(function () {}); }
+  function music(onv) {
+    want = onv ? 1 : 0;
+    if (want && bgm.length) { if (!au.src) au.src = bgm[bi]; au.play().catch(function () {}); }
+  }
+  setInterval(function () {   // 約 2 秒淡入淡出
+    var t = want ? BGV : 0;
+    if (Math.abs(vol - t) < 0.02) vol = t; else vol += (t > vol ? 1 : -1) * 0.05;
+    vol = Math.max(0, Math.min(1, vol)); au.volume = vol;
+    if (!want && vol === 0 && !au.paused) au.pause();
+  }, 100);
 
   // ===== 婚紗MV（一律靜音） =====
-  var hasMv = false;
-  $("file").onchange = function () {
-    var f = this.files && this.files[0]; if (!f) return;
-    mv.src = URL.createObjectURL(f); hasMv = true;
-    $("fn").textContent = "已選：" + f.name;
-  };
   mv.muted = true; mv.volume = 0;
   mv.addEventListener("volumechange", function () { if (!mv.muted) mv.muted = true; });
-  mv.addEventListener("ended", function () { if (mode === "mv") showPhotos(); });
-  mv.addEventListener("error", function () { hasMv = false; if (mode === "mv") showPhotos(); });
+  mv.addEventListener("ended", function () {
+    if (view === "mvonly") { try { mv.currentTime = 0; mv.play(); } catch (e) {} }
+    else if (view === "rot" && sub === "mv") startPhotos();
+  });
 
-  // ===== 照片清單 =====
-  var list = [], seen = {}, cache = {}, lastList = 0;
-  var tpw = DEMO ? "" : APP.testerPw();
+  // ===== 照片 =====
+  var list = [], seen = {}, cache = {}, lastList = 0, tpw = APP.testerPw();
   function loadList() {
     lastList = Date.now();
-    if (DEMO) {
-      list = ["c10b", "c11b", "c12a", "c10d"].map(function (x, i) { return { id: x, t: i }; });
-      return Promise.resolve();
-    }
+    if (DEMO) { list = ["c10b", "c11b", "c12a", "c10d"].map(function (x, i) { return { id: x, t: i }; }); return Promise.resolve(); }
     var p = tpw ? APP.call({ action: "adminPhotos", pw: tpw }, 2).then(function (j) { if (j && j.ok) j.list = (j.list || []).filter(function (x) { return !x.h; }); return j; })
                 : APP.call({ action: "photos" }, 2);
     return p.then(function (j) { if (j && j.ok) list = (j.list || []).slice(); }).catch(function () {});
   }
-  // 下一張：沒放過的新照片優先（最新的先），都放過了就放最久沒放的
   function pick() {
     if (!list.length) return null;
     var fresh = list.filter(function (p) { return !seen[p.id]; }).sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
-    if (fresh.length) return fresh[0];
-    return list.slice().sort(function (a, b) { return seen[a.id] - seen[b.id]; })[0];
+    return fresh.length ? fresh[0] : list.slice().sort(function (a, b) { return seen[a.id] - seen[b.id]; })[0];
   }
   function img(id) {
     if (cache[id]) return Promise.resolve(cache[id]);
     if (DEMO) return Promise.resolve(cache[id] = "img/gacha/" + id + ".webp");
     var ps = { action: "photo", id: id, s: 1200 }; if (tpw) ps.pw = tpw;
-    return APP.call(ps, 2).then(function (j) {
-      if (j && j.ok && j.d) return (cache[id] = "data:image/jpeg;base64," + j.d);
-      throw new Error("nf");
-    });
+    return APP.call(ps, 2).then(function (j) { if (j && j.ok && j.d) return (cache[id] = "data:image/jpeg;base64," + j.d); throw new Error("nf"); });
   }
-  function size(src) {
-    return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = no; i.src = src; });
-  }
-
-  // ===== 照片頁 =====
-  var mode = "", shownN = 0, cur = 0, timer = null;
+  function size(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok([i.naturalWidth, i.naturalHeight]); }; i.onerror = no; i.src = src; }); }
   function place(fr, w, h) {
-    // 橫的放大（左邊 1180×800 內），直的置中（高 960）
     var maxW = 1180, maxH = w >= h ? 800 : 960, r = Math.min(maxW / w, maxH / h);
     var W = Math.round(w * r) + 44, H = Math.round(h * r) + 44;
     fr.style.width = W + "px"; fr.style.height = H + "px";
     fr.style.left = Math.round(110 + (1180 + 44 - W) / 2) + "px"; fr.style.top = Math.round((1080 - H) / 2) + "px";
   }
+
+  // ===== 畫面狀態 =====
+  // view：mvonly（只放婚紗MV）、rot（婚紗MV ⇄ 照片）、card:xxx（大字畫面）、quiz、film（播 1／2／3）、black（愛情MV 播完等開場影片）
+  var view = "", sub = "", step = 0, hold = null, filmNo = "", shownN = 0, cur = 0, timer = null, tick = Date.now();
+  var quizLive = false, endAt = 0, manualQ = null, started = false;
+  function stepName(s) { return s >= 1 && s <= N ? S[s - 1].zhLong : ""; }
+  function baseOf() {
+    if (step > N) return "card:end";
+    if (step === ST.enter) return "card:enter";
+    if (step === ST.enter2) return "card:enter2";
+    if (step === ST.quiz) return "quiz";
+    if (step >= ST.toast) return "rot";
+    return "mvonly";
+  }
+  function wanted() {
+    if (filmNo) return "film";
+    if (view === "black" && !hold) return "black";
+    if (manualQ !== null) return manualQ ? "quiz" : baseOf();
+    if (quizLive) return "quiz";
+    if (hold && hold.step === step) return "card:" + hold.k;
+    hold = null;
+    return baseOf();
+  }
+  // 大字畫面：跟手機首頁一樣的卡通＋整場進度條，大家一看就知道到哪了
+  var CARD = { ready: ["peek", "Are you ready?", "準備好迎接新人了嗎？♡", 0], enter: ["hand", "Here they come", "新人進場 ♡", ST.enter], enter2: ["dance", "Here they come", "新人二次進場 ♡", ST.enter2], end: ["bye2", "Thank you", "謝謝你們，來見證這一天 ♡", N + 1] };
+  function bar(curStep) {
+    var h = "";
+    for (var i = 1; i <= N; i++) {
+      var c = i < curStep ? "done" : i === curStep ? "cur" : "";
+      h += '<div class="s ' + c + '"><div class="d">' + (i < curStep ? "✓" : i) + '</div><div class="l">' + S[i - 1].zh + "</div></div>";
+    }
+    return h;
+  }
+  function apply() {
+    if (!started) return;
+    var w = wanted();
+    $("nowln").textContent = stepName(step) ? "現在・" + stepName(step) : "";
+    if (w === view) return;
+    view = w;
+    clearTimeout(timer);
+    if (w !== "film") { on("film", false); try { film.pause(); } catch (e) {} }
+    on("black", w === "black");
+    quiz.classList.toggle("on", w === "quiz");
+    if (w === "quiz" && !quiz.src) quiz.src = "screen.html";
+    var isCard = w.indexOf("card:") === 0;
+    on("card", isCard);
+    if (isCard) { var c = CARD[w.slice(5)]; $("cardPose").src = "img/pose/" + c[0] + ".webp"; $("cardEn").textContent = c[1]; $("cardZh").textContent = c[2]; $("sbar").innerHTML = bar(c[3] ? Math.max(step, c[3]) : step); }
+    if (w === "mvonly" || w === "rot") { on("photos", false); startMv(); }
+    else { on("mv", false); on("photos", false); try { mv.pause(); } catch (e) {} }
+    music(!(w === "film" || w === "black" || w === "card:ready" || w === "card:enter" || w === "card:enter2"));
+    hud(w + "｜step " + step);
+  }
+  function startMv() {
+    sub = "mv";
+    if (!files.mv) {
+      if (view === "rot") { startPhotos(); return; }
+      on("card", true); $("cardPose").src = "img/pose/hello.webp"; $("cardEn").textContent = "Welcome"; $("cardZh").textContent = "歡迎光臨 ♡"; $("sbar").innerHTML = "";
+      return;
+    }
+    if (mv.src !== files.mv) mv.src = files.mv;
+    try { mv.currentTime = 0; } catch (e) {}
+    on("mv", true); mv.play().catch(function () {});
+    if (view === "rot") loadList();
+  }
+  function startPhotos() { sub = "ph"; shownN = 0; tick = Date.now(); loadList().then(nextPhoto); }
   function nextPhoto() {
     clearTimeout(timer);
-    if (mode !== "ph") return;
-    if (shownN >= MAXN || (shownN > 0 && shownN >= list.length && hasMv)) { showMv(); return; }
+    if (view !== "rot" || sub !== "ph") return;
+    if (shownN >= MAXN || (shownN > 0 && shownN >= list.length && files.mv)) { startMv(); return; }
     var p = pick();
-    if (!p) { if (hasMv) { showMv(); return; } ph.classList.add("on"); timer = setTimeout(function () { loadList().then(nextPhoto); }, 15000); return; }   // 沒照片（或網路斷了）→ 直接再播婚紗MV
+    if (!p) { if (files.mv) { startMv(); return; } timer = setTimeout(function () { loadList().then(nextPhoto); }, 15000); return; }
     seen[p.id] = Date.now();
     img(p.id).then(function (src) {
       return size(src).then(function (wh) {
-        if (mode !== "ph") return;
+        if (view !== "rot" || sub !== "ph") return;
         var fr = $("f" + cur), old = $("f" + (1 - cur));
         fr.querySelector("img").src = src; place(fr, wh[0], wh[1]);
-        ph.classList.add("on"); mv.classList.remove("on"); try { mv.pause(); } catch (e) {}   // 第一張照片準備好才從婚紗MV 換過來，不會出現空白
+        on("photos", true); on("mv", false); try { mv.pause(); } catch (e) {}   // 照片準備好才從婚紗MV 換過來
         fr.classList.add("in"); old.classList.remove("in"); cur = 1 - cur;
-        shownN++; tick = Date.now(); hud("照片 " + shownN + "（共 " + list.length + " 張）");
+        shownN++; tick = Date.now();
         timer = setTimeout(nextPhoto, PER);
       });
     }).catch(function () { list = list.filter(function (x) { return x.id !== p.id; }); timer = setTimeout(nextPhoto, 300); });
-    if (Date.now() - lastList > 30000) loadList();   // 放照片時每 30 秒看有沒有新的
-  }
-  function showPhotos() {
-    mode = "ph"; tick = Date.now(); shownN = 0;   // 畫面先停在婚紗MV 最後一格，等照片抓好再換
-    loadList().then(nextPhoto);
-  }
-  function showMv() {
-    if (!hasMv) { showPhotos(); return; }
-    mode = "mv"; clearTimeout(timer); hud("婚紗MV");
-    try { mv.currentTime = 0; } catch (e) {}
-    mv.classList.add("on");
-    var pr = mv.play(); if (pr && pr.catch) pr.catch(function () { showPhotos(); });
-    setTimeout(function () { if (mode === "mv") { ph.classList.remove("on"); $("f0").classList.remove("in"); $("f1").classList.remove("in"); } }, 1200);
-    loadList();   // 播 MV 時先抓好清單，等一下新照片排最前面
+    if (Date.now() - lastList > 30000) loadList();
   }
 
-  // ===== 皓柔知多少：出題、公布、排行榜時自動切過去 =====
-  var qOn = false, manual = null, endAt = 0, back = "mv";
-  function setQuiz(on) {
-    if (on === qOn) return; qOn = on;
-    if (on) {
-      if (!quiz.src) quiz.src = "screen.html";
-      back = mode || "mv"; clearTimeout(timer); try { mv.pause(); } catch (e) {}
-      quiz.classList.add("on"); mode = "quiz"; hud("皓柔知多少");
-    } else {
-      quiz.classList.remove("on");
-      back === "ph" ? showPhotos() : showMv();
+  // ===== 播 1／2／3：先暗場（背景音樂同時淡出）約 2 秒，再淡入影片；播放中不被打斷 =====
+  var FN = { "1": "愛情MV", "2": "開場影片", "3": "成長感恩MV" }, armed = "", armT, filmT;
+  function playFilm(n) {
+    if (!files[n]) { hint("沒有選" + FN[n] + "的檔案"); return; }
+    filmNo = n; clearTimeout(filmT); hold = null;
+    music(false); on("black", true);                 // 畫面慢慢暗下、音樂淡出
+    film.src = files[n]; film.muted = false; film.volume = 1;
+    try { film.currentTime = 0; } catch (e) {}
+    filmT = setTimeout(function () {
+      view = "film"; quiz.classList.remove("on"); on("card", false); on("photos", false); on("mv", false); try { mv.pause(); } catch (e) {}
+      on("film", true); film.play().catch(function () { hint("影片沒辦法播放"); stopFilm(); });
+      hud("film " + n);
+    }, FAST ? 200 : 2000);
+  }
+  function stopFilm() { clearTimeout(filmT); filmNo = ""; on("film", false); try { film.pause(); } catch (e) {} view = ""; apply(); }
+  film.addEventListener("ended", function () {
+    var n = filmNo; filmNo = "";
+    if (n === "1") {                             // 愛情MV 播完：停在「準備好迎接新人了嗎？」，主持人串場完再按 2
+      hold = { k: "ready", step: step }; on("film", false); view = ""; apply();
+      return;
     }
-  }
-  function pollQuiz() {
-    if (!started) { setTimeout(pollQuiz, 4000); return; }
-    APP.call({ action: "qstate" }, 1).then(function (j) {
-      if (!j || !j.ok) return;
-      var ph2 = j.ph, live = ph2 === "q" || ph2 === "rev" || ph2 === "board";
-      if (ph2 === "end") { if (!endAt) endAt = Date.now(); live = Date.now() - endAt < 90000; } else endAt = 0;  // 最後排名停 90 秒
-      setQuiz(manual !== null ? manual : live);
-      if (manual !== null && manual === live) manual = null;   // 手動切的跟實際一致了就交回自動
-    }).catch(function () {}).then(function () { setTimeout(pollQuiz, 4000); });
+    // 開場影片 → 停在「新人進場」；成長感恩MV → 停在「新人二次進場」（管理頁換到下一段才離開）
+    hold = { k: n === "2" ? "enter" : "enter2", step: step };
+    on("film", false); view = ""; apply();
+  });
+
+  // ===== 跟著當天進度、皓柔知多少走（每 4 秒問一次） =====
+  function poll() {
+    if (!started) { setTimeout(poll, 2000); return; }
+    var pq = { action: "progress" }; if (tpw) pq.pw = tpw;
+    var a = APP.call(pq, 1);
+    var b = APP.call({ action: "qstate" }, 1);
+    Promise.all([a.catch(function () { return null; }), b.catch(function () { return null; })]).then(function (r) {
+      var p = r[0], q = r[1];
+      if (p && p.ok && typeof p.step === "number" && p.step !== step) {
+        step = p.step; manualQ = null;
+        if (view === "black" && step >= ST.enter) view = "";   // 已經按到新人進場：離開暗場
+      }
+      if (q && q.ok) {
+        var ph = q.ph, live = ph === "q" || ph === "rev" || ph === "board";
+        if (ph === "end") { if (!endAt) endAt = Date.now(); live = Date.now() - endAt < 90000; } else endAt = 0;
+        quizLive = live;
+      }
+      if (!filmNo) apply();
+    }).then(function () { setTimeout(poll, FAST ? 800 : 4000); });
   }
 
-  // ===== 保險：卡住就自己往下走（照片抓不到、影片卡住都不會停在原地） =====
-  var tick = Date.now(), lastT = -1, stuck = 0;
+  // ===== 保險：卡住就往下走（播 1／2／3 時不插手） =====
+  var lastT = -1, stuck = 0;
   setInterval(function () {
-    if (!started) return;
-    if (mode === "ph" && Date.now() - tick > 25000) { tick = Date.now(); nextPhoto(); }
-    if (mode === "mv") {
+    if (!started || filmNo) return;
+    if (view === "rot" && sub === "ph" && Date.now() - tick > 25000) { tick = Date.now(); nextPhoto(); }
+    if ((view === "mvonly" || (view === "rot" && sub === "mv")) && files.mv) {
       if (mv.currentTime === lastT && !mv.ended) stuck++; else stuck = 0;
       lastT = mv.currentTime;
-      if (stuck >= 4) { stuck = 0; showPhotos(); }          // 影片 20 秒沒動 → 先放照片
+      if (stuck >= 4) { stuck = 0; if (view === "rot") startPhotos(); else { try { mv.currentTime = 0; mv.play(); } catch (e) {} } }
     }
-    // 圖片快取太多就清掉舊的（整場好幾小時也不會越跑越慢）
     var ks = Object.keys(cache); if (ks.length > 60) ks.slice(0, ks.length - 40).forEach(function (k) { delete cache[k]; });
   }, 5000);
 
-  // ===== 開始 =====
-  var started = false;
-  $("go").onclick = function () {
-    started = true; $("setup").style.display = "none";
-    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch (e) {}
-    try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}   // 筆電不要睡著
-    document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
-    hasMv ? showMv() : showPhotos();
-  };
+  // ===== 鍵盤 =====
   addEventListener("keydown", function (e) {
     if (!started) return;
     var k = (e.key || "").toLowerCase();
-    if (k === "m") { manual = null; setQuiz(false); showMv(); }
-    else if (k === "p") { manual = null; setQuiz(false); showPhotos(); }
-    else if (k === "q") { manual = !qOn; setQuiz(manual); }
+    if (k === "1" || k === "2" || k === "3") {
+      if (filmNo) return;
+      if (armed === k) { armed = ""; clearTimeout(armT); hint(""); playFilm(k); }
+      else { armed = k; hint("再按一次 " + k + "：" + FN[k]); clearTimeout(armT); armT = setTimeout(function () { armed = ""; }, 3000); }
+    } else if (k === " " && filmNo) { e.preventDefault(); film.paused ? film.play() : film.pause(); }
+    else if (k === "escape" && filmNo) { stopFilm(); }
+    else if (k === "q") { manualQ = !(view === "quiz"); view = ""; apply(); }
   });
-  pollQuiz();
+
+  // ===== 開始 =====
+  $("go").onclick = function () {
+    started = true; $("setup").style.display = "none";
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
+    try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}
+    document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
+    music(true); apply();
+  };
+  poll();
+  APP._show = function () { return { view: view, sub: sub, step: step, film: filmNo, vol: +vol.toFixed(2), want: want, mvMuted: mv.muted, filmMuted: film.muted, song: bi }; };
 })();
 </script>
 </body>

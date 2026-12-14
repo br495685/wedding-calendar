@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="皓柔婚禮">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 <script>
 // 語言：網址 #my 或 ?l=my、或手機語言是緬文 → 緬文；否則沿用上次選的
 // 切換鍵跟喜帖一樣，藏在頁尾右下角的櫻花上
@@ -49,6 +49,14 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <p class="kicker"><span class="scr">Today</span><span class="zh" data-i="婚禮進度">婚禮進度</span></p>
     <img class="pose" id="pose" alt="" width="220" height="150">
     <div class="now" id="now"></div>
+    <div class="rec" id="rec" hidden aria-live="polite">
+    <p class="rk"><span class="scr">Now</span><span id="recK">現在推薦</span></p>
+    <p class="rt" id="recT"></p>
+    <p class="rs" id="recS"></p>
+    <button class="rgo" id="recGo" type="button"></button>
+    <button class="rdone" id="recDone" type="button" hidden></button>
+    <a class="ralt" id="recAlt" href="#" hidden></a>
+  </div>
     <p class="next" id="next"></p>
     <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
     <p class="upd" id="upd"></p>
@@ -295,15 +303,15 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
 <div class="petals" id="petals" aria-hidden="true"></div>
 <div class="egg" id="egg" hidden><div class="eggbox"><img id="eggImg" alt=""><p id="eggTxt"></p><small data-i="點一下關閉">點一下關閉</small></div></div>
 
-<script src="config.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<script src="wish.js?v=20"></script>
-<script src="seat.js?v=20"></script>
-<script src="frame.js?v=20"></script>
-<script src="gacha.js?v=20"></script>
-<script src="photo.js?v=20"></script>
-<script src="quiz-data.js?v=20"></script>
-<script src="quiz.js?v=20"></script>
-<script src="menu.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script src="wish.js?v=21"></script>
+<script src="seat.js?v=21"></script>
+<script src="frame.js?v=21"></script>
+<script src="gacha.js?v=21"></script>
+<script src="photo.js?v=21"></script>
+<script src="quiz-data.js?v=21"></script>
+<script src="quiz.js?v=21"></script>
+<script src="menu.js?v=21"></script>
 </body>
 </html>

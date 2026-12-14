@@ -43,11 +43,11 @@ html.my .now small{font-family:'Noto Sans Myanmar',sans-serif;font-size:14px;let
 html.my .next{font-size:14px;line-height:1.8;letter-spacing:0;border-radius:16px}
 .next b{color:var(--accent);font-weight:500}
 
-.bar{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0 0;position:relative}
-.bar::before{content:"";position:absolute;left:8.33%;right:8.33%;top:15px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px)}
-.bar .fill{position:absolute;left:8.33%;top:15px;height:2px;background:linear-gradient(90deg,var(--goldl),var(--gold));width:0;transition:width .8s ease}
+.bar{display:grid;grid-template-columns:repeat(7,1fr);margin:22px 0 0;position:relative}
+.bar::before{content:"";position:absolute;left:7.14%;right:7.14%;top:15px;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 4px,transparent 4px 8px)}
+.bar .fill{position:absolute;left:7.14%;top:15px;height:2px;background:linear-gradient(90deg,var(--goldl),var(--gold));width:0;transition:width .8s ease}
 .st{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:1}
-.dot{width:32px;height:32px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:#C6ABA7;transition:all .4s}
+.dot{width:30px;height:30px;border-radius:50%;background:#fff;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;color:#C6ABA7;transition:all .4s}
 .dot svg{width:15px;height:15px}
 .st.done .dot{background:linear-gradient(145deg,var(--gold2),var(--gold));border-color:var(--gold);color:#fff}
 .st.cur .dot{background:linear-gradient(145deg,#C9727A,#A9484E);border-color:#A9484E;color:#fff;transform:scale(1.22);box-shadow:0 0 0 4px #fff,0 0 0 5px var(--goldl);animation:glow 2.4s ease-in-out infinite}
@@ -735,3 +735,25 @@ html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16p
 .qplrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #eadbd8;font-size:16px}
 .qplrow.hid span{color:#aaa;text-decoration:line-through}
 .qplrow button{font:inherit;font-size:14px;padding:6px 14px;border-radius:10px;border:1px solid #c98a8a;background:#fff;color:#a0444a;flex:none}
+
+/* 首頁「現在推薦」：每個階段只推一件事 */
+.rec{position:relative;z-index:1;margin:14px 0 4px;background:linear-gradient(180deg,#FFF6F3 0%,#FBEEEB 100%);border:1.5px solid var(--rose);border-radius:22px;padding:16px 18px 18px;text-align:center;box-shadow:0 8px 22px rgba(169,72,78,.10)}
+.rec .rk{margin:0;display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:14px;color:var(--soft);letter-spacing:.15em}
+.rec .rk .scr{font-family:'Great Vibes',cursive;font-size:26px;color:var(--gold);letter-spacing:0}
+.rec .rt{margin:6px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:23px;line-height:1.45;color:var(--accent)}
+.rec .rs{margin:4px 0 0;font-size:16px;color:var(--soft);line-height:1.5}
+.rec .rgo{display:block;width:100%;margin:14px 0 0;padding:15px 10px;border:0;border-radius:16px;background:var(--accent);color:#fff;font:inherit;font-size:20px;font-weight:700;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 14px rgba(169,72,78,.25)}
+.rec .rgo[hidden]{display:none}
+.rec .rdone{display:block;width:100%;margin:10px 0 0;padding:11px 10px;border:1px solid var(--rose);border-radius:14px;background:#fff;color:var(--accent);font:inherit;font-size:16px;cursor:pointer}
+.rec .rdone[hidden]{display:none}
+.rec .ralt{display:inline-block;margin:12px 0 0;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+.rec .ralt[hidden]{display:none}
+.rec.rec-dance{background:linear-gradient(180deg,#FFFBF5 0%,#FBF1E4 100%);border-color:var(--gold2)}
+.rec.rec-dance .rt{font-size:26px}
+.rec.rec-quizlive .rgo{animation:recPulse 1.4s ease-in-out infinite}
+@keyframes recPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.rec.pop{animation:recPop .9s ease}
+@keyframes recPop{0%{transform:scale(.94);box-shadow:0 0 0 0 rgba(201,114,122,.55)}45%{transform:scale(1.03);box-shadow:0 0 0 12px rgba(201,114,122,0)}100%{transform:scale(1)}}
+
+/* 有「現在推薦」時不放底部「往下滑」提示，免得蓋住按鈕 */
+body.hasrec .scrollhint{display:none!important}

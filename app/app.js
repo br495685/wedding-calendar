@@ -54,7 +54,38 @@
     "點一下關閉": "ပိတ်ရန် နှိပ်ပါ",
     "新人進場囉！請抬頭看 ♡": "သတို့သားသတို့သမီး ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
-    "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡"
+    "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡",
+    "現在推薦": "ယခု လုပ်ရန်",
+    "找您的座位 🎬": "သင့်စားပွဲ ရှာပါ 🎬",
+    "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
+    "找座位 ▶": "စားပွဲ ရှာရန် ▶",
+    "我已經找到座位了": "စားပွဲ တွေ့ပြီးပါပြီ",
+    "來抽皓柔扭蛋 🎰": "ကံစမ်းကတ် ဆွဲကြည့်ပါ 🎰",
+    "開席前抽一張，有些卡之後會變身": "စားပွဲစရန် စောင့်နေစဉ် ဆွဲကြည့်ပါ၊ ကတ်အချို့ နောက်မှ ပြောင်းသွားပါမည်",
+    "抽扭蛋 ▶": "ကံစမ်းရန် ▶",
+    "還沒找到座位？點這裡查": "စားပွဲ မတွေ့သေးပါက ဤနေရာကို နှိပ်ပါ",
+    "寫一句祝福給新人 ✍️": "သတို့သားသတို့သမီးကို ဆုတောင်းစာ ရေးပေးပါ ✍️",
+    "會出現在祝福牆上": "ဆုတောင်းစာ နံရံတွင် ပေါ်ပါမည်",
+    "寫祝福 ▶": "ဆုတောင်းစာ ရေးရန် ▶",
+    "也可以：繼續抽皓柔扭蛋": "ကံစမ်းကတ်လည်း ဆက်ဆွဲနိုင်ပါသည်",
+    "小卡變身了！↻": "ကတ်များ ပြောင်းသွားပါပြီ! ↻",
+    "回扭蛋看看，哪幾張換了新樣子": "ကံစမ်းကတ်များကို ပြန်ကြည့်ပါ၊ ပုံစံသစ် ဖြစ်သွားပါပြီ",
+    "看小卡 ▶": "ကတ်များ ကြည့်ရန် ▶",
+    "也可以：拍照傳到婚禮 LINE": "ဓာတ်ပုံရိုက်ပြီး မင်္ဂလာ LINE သို့ ပို့နိုင်ပါသည်",
+    "拍張卡通合照 📸": "ကာတွန်း ဓာတ်ပုံ ရိုက်ပါ 📸", "新人來敬酒時，跟新人卡通一起拍": "သတို့သားသတို့သမီး လာရောက်ချိန် ကာတွန်းဘောင်ဖြင့် ရိုက်ပါ",
+    "拍合照 ▶": "ဓာတ်ပုံရိုက်ရန် ▶",
+    "也可以：看照片牆": "ဓာတ်ပုံများလည်း ကြည့်နိုင်ပါသည်",
+    "請大家看入口 ✨": "ဝင်ပေါက်ကို ကြည့်ပေးပါ ✨",
+    "新人要二次進場囉！手機先放一邊 ♡": "သတို့သားသတို့သမီး ဒုတိယအကြိမ် ဝင်လာပါတော့မည်! ဖုန်းကို ခဏထားပါ ♡",
+    "皓柔知多少要開始了！": "ပဟေဠိ ဂိမ်း စတော့မည်!",
+    "看看你有多了解新人": "သတို့သားသတို့သမီးကို ဘယ်လောက် သိလဲ ကစားကြည့်ပါ",
+    "點這裡加入 ▶": "ဝင်ရန် နှိပ်ပါ ▶",
+    "皓柔知多少進行中！": "ပဟေဠိ ဂိမ်း စတင်နေပါပြီ!",
+    "快來作答": "အမြန် ဖြေဆိုပါ",
+    "作答 ▶": "ဖြေဆိုရန် ▶",
+    "寫信給一年後的新人 💌": "တစ်နှစ်ကြာမှ ဖတ်မည့် စာ ရေးပါ 💌",
+    "時光膠囊，2028/3/13 結婚週年才寄出": "၂၀၂၈/၃/၁၃ မင်္ဂလာနှစ်ပတ်လည်နေ့တွင် ပို့ပါမည်",
+    "寫時光膠囊 ▶": "စာရေးရန် ▶"
   };
   APP.MY = MY;
   function T(zh) { return LANG === "my" && MY[zh] ? MY[zh] : zh; }
@@ -136,9 +167,69 @@
     var t = document.querySelector('.tile[data-f="quiz"]'), s = t.querySelector(".s");
     t.classList.toggle("live", on);
     s.textContent = T(on ? "進行中！點我加入" : APP._after ? "題目回顧" : "婚禮當天現場玩");
+    if (recQuiz !== on) { recQuiz = on; if (on) recPop = true; renderRec(); }
   }
   APP.quizLive = quizLive;
   if (/[?&]qlive=1/.test(qs)) setTimeout(function () { quizLive(true); }, 300);
+
+  // ---------- 現在推薦：每個階段只推一件事（大卡片），最多一行小字 ----------
+  var recQuiz = false, recPop = false, recKey = "";
+  var SEAT_SWITCH = "2027-03-13T11:50:00+08:00";   // 迎賓時沒找座位的人，這時間後改推扭蛋
+  function haveSeat() { try { return !!localStorage.getItem("mySeat") || localStorage.getItem("recSeatDone") === "1"; } catch (e) { return false; } }
+  function recFor(step) {
+    var t = APP.now();
+    if (recQuiz) return { k: "quizlive", t: "皓柔知多少進行中！", s: "快來作答", go: "quiz", b: "作答 ▶" };
+    if (step > N) return null;                                   // 婚禮結束：看紀念卡
+    if (step < 1) {
+      if (t < Date.parse(APP.GATE_CLOSE) || haveSeat()) return { k: "wish0", t: "寫一句祝福給新人 ✍️", s: "會出現在祝福牆上", go: "wish", b: "寫祝福 ▶" };
+      return { k: "seat0", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶" };
+    }
+    var z = S[step - 1].zh;
+    if (z === "迎賓") {
+      if (!haveSeat() && t < Date.parse(SEAT_SWITCH)) return { k: "seat", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶", done: "我已經找到座位了" };
+      return { k: "gacha", t: "來抽皓柔扭蛋 🎰", s: "開席前抽一張，有些卡之後會變身", go: "gacha", b: "抽扭蛋 ▶", alt: haveSeat() && localStorage.getItem("mySeat") ? "" : "還沒找到座位？點這裡查", altGo: "seat" };
+    }
+    if (z === "開席") return { k: "wish", t: "寫一句祝福給新人 ✍️", s: "會出現在祝福牆上", go: "wish", b: "寫祝福 ▶", alt: "也可以：繼續抽皓柔扭蛋", altGo: "gacha" };
+    if (z === "進場") return { k: "flip", t: "小卡變身了！↻", s: "回扭蛋看看，哪幾張換了新樣子", go: "gacha", b: "看小卡 ▶", alt: "也可以：拍照傳到婚禮 LINE", altGo: "line" };
+    if (z === "敬酒") return { k: "frame", t: "拍張卡通合照 📸", s: "新人來敬酒時，跟新人卡通一起拍", go: "frame", b: "拍合照 ▶", alt: "也可以：看照片牆", altGo: "photo" };
+    if (z === "二進") return { k: "dance", t: "請大家看入口 ✨", s: "新人要二次進場囉！手機先放一邊 ♡" };
+    if (z === "問答") return { k: "quiz", t: "皓柔知多少要開始了！", s: "看看你有多了解新人", go: "quiz", b: "點這裡加入 ▶" };
+    if (z === "送客") return { k: "cap", t: "寫信給一年後的新人 💌", s: "時光膠囊，2028/3/13 結婚週年才寄出", go: "wish", b: "寫時光膠囊 ▶", alt: "也可以：看照片牆", altGo: "photo" };
+    return null;
+  }
+  var recEl = document.getElementById("rec");
+  function renderRec() {
+    var r = recFor(state.step);
+    recEl.hidden = !r;
+    document.body.classList.toggle("hasrec", !!r);
+    if (!r) { recKey = ""; return; }
+    var key = r.k + LANG;
+    if (key !== recKey) {
+      recKey = key;
+      document.getElementById("recK").textContent = T("現在推薦");
+      document.getElementById("recT").textContent = T(r.t);
+      var rs = document.getElementById("recS"); rs.textContent = r.s ? T(r.s) : ""; rs.hidden = !r.s;
+      var g = document.getElementById("recGo"); g.hidden = !r.go; g.textContent = r.b ? T(r.b) : ""; g.setAttribute("data-g", r.go || "");
+      var d = document.getElementById("recDone"); d.hidden = !r.done; d.textContent = r.done ? T(r.done) : "";
+      var a = document.getElementById("recAlt"); a.hidden = !r.alt; a.textContent = r.alt ? T(r.alt) : ""; a.setAttribute("data-g", r.altGo || "");
+      recEl.className = "rec rec-" + r.k;
+    }
+    if (recPop) {
+      recPop = false;
+      recEl.classList.remove("pop"); void recEl.offsetWidth; recEl.classList.add("pop");
+      try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}   // Android 輕震一下；iPhone 不支援
+    }
+  }
+  function recGo(g) {
+    if (!g) return;
+    if (g === "line") { var pl = document.getElementById("pLine"); if (pl && pl.href && !/#$/.test(pl.href)) { location.href = pl.href; return; } g = "photo"; }
+    APP.cameFromHome = true; location.hash = "#/" + g;
+  }
+  document.getElementById("recGo").onclick = function () { recGo(this.getAttribute("data-g")); };
+  document.getElementById("recAlt").onclick = function (e) { e.preventDefault(); recGo(this.getAttribute("data-g")); };
+  document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", "1"); } catch (e) {} recPop = true; renderRec(); };
+  setInterval(function () { if (!APP.view) renderRec(); }, 30000);   // 11:50 自動換卡
+  APP.renderRec = function () { renderRec(); };
 
   // ---------- 提示 ----------
   var toastEl = document.getElementById("toast"), toastT;
@@ -185,7 +276,7 @@
       el.querySelector(".tm").textContent = s.t ? MYNUM(s.t) : "";
     });
     var pct = step <= 1 ? 0 : Math.min(step, N) - 1;
-    fill.style.width = (pct / (N - 1) * 83.34) + "%";
+    fill.style.width = (pct / (N - 1) * (100 - 200 / N)) + "%";
 
     var u = step >= APP.UNLOCK_STEP;
     if (APP._u !== u) {
@@ -195,8 +286,8 @@
     }
     var now = document.getElementById("now"), next = document.getElementById("next"), upd = document.getElementById("upd");
     // 卡通跟著進度換姿勢
-    var POSE = ["hello", "hello", "feast", "hand", "toast", "dance", "bye", "sleep2"];
-    var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, 7)];
+    var POSE = ["hello", "hello", "feast", "hand", "toast", "dance", "heart", "bye", "sleep2"];
+    var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, 8)];
     var pimg = document.getElementById("pose");
     if (pimg.getAttribute("data-k") !== pk) { pimg.setAttribute("data-k", pk); pimg.src = "img/pose/" + pk + ".webp"; pimg.className = "pose p-" + pk; void pimg.offsetWidth; pimg.classList.add("in"); }
     if (step >= 1 && step <= N) {
@@ -215,6 +306,7 @@
       next.textContent = my ? "မင်္ဂလာနေ့တွင် ယခုအစီအစဉ်ကို ဤနေရာ၌ ကြည့်နိုင်ပါသည်" : "當天打開這裡，就知道現在進行到哪裡";
     }
     homeExtras(step);
+    renderRec();
     upd.textContent = (state.ok && state.fetched && (step >= 1)) ? (my ? "နောက်ဆုံး ပြင်ဆင်ချိန် " + MYNUM(hhmm(state.fetched)) : "更新時間 " + hhmm(state.fetched)) : "";
   }
 
@@ -228,6 +320,7 @@
       if (j && j.ok && typeof j.step === "number") {
         if (!tpw && APP.beforeDay()) { j.step = 0; j.at = 0; }   // 婚禮以前一般賓客一律「還沒開始」（伺服器也會擋，這裡再保險）
         var prev = state.fetched ? state.step : null;
+        if (prev !== null && prev !== j.step) recPop = true;   // 換階段：推薦卡閃一下＋輕震（只在畫面開著時）
         if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };
         quizLive(!!j.qz);

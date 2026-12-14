@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <div class="wrap adm">
@@ -81,7 +81,7 @@
         <p class="qplhint">按「隱藏」後，這個名字不會出現在大螢幕和排行榜；那個人自己的手機照樣能玩。</p>
         <div id="qPl"></div>
       </details>
-      <a class="qlt" href="show.html" target="_blank" rel="noopener">🎞️ 大螢幕輪播（婚紗MV 無聲版 ⇄ 賓客照片；出題時自動切到問答）</a>
+      <a class="qlt" href="show.html" target="_blank" rel="noopener">🎞️ 婚禮當天大螢幕（跟著當天進度自動換：婚紗MV、1／2／3 影片、賓客照片、問答）</a>
       <a class="qlt" href="screen.html?offline=1" target="_blank" rel="noopener">📴 網路斷掉的備案：大螢幕離線模式（筆電鍵盤 → 下一步、← 上一步，不計分）</a>
       <a class="qlt" href="loadtest.html">🧪 壓力測試（婚禮前試 90 人同時玩，當天不要按）</a>
       <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">清空分數重新開始（試玩後用）</button>
@@ -90,8 +90,8 @@
   </div>
 </div>
 
-<script src="config.js?v=20"></script>
-<script src="quiz-data.js?v=20"></script>
+<script src="config.js?v=21"></script>
+<script src="quiz-data.js?v=21"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -119,7 +119,7 @@
       el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : (k + 1);
     });
     var pct = step <= 1 ? 0 : Math.min(step, N) - 1;
-    $("fill").style.width = (pct / (N - 1) * 83.34) + "%";
+    $("fill").style.width = (pct / (N - 1) * (100 - 200 / N)) + "%";
     $("now").innerHTML = '<small>目前</small>' + NAMES[step];
     $("prevBtn").disabled = busy || step <= 0;
     $("nextBtn").disabled = busy || step > N;
