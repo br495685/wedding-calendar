@@ -789,3 +789,11 @@ body.hasrec .scrollhint{display:none!important}
 #wStkBox.need{animation:needShake .5s ease 2}
 #wStkBox.need .stk{outline:2px dashed var(--accent);outline-offset:4px;border-radius:14px}
 @keyframes needShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* 時光膠囊卡：明顯一點（新人 2026-12-15） */
+.capsule{padding:18px 18px 16px;border:1.5px solid var(--gold2);box-shadow:0 8px 20px rgba(192,138,74,.15)}
+.capsule .env{font-size:44px}
+.capsule b{font-size:21px;color:var(--accent)}
+.capsule div span{display:block;margin-top:3px;font-size:15px;line-height:1.5;color:var(--soft)}
+.capsule .capmeta{grid-column:1/-1;margin:8px 0 0;font-size:14px;color:var(--soft);text-align:center}
+.capsule button{grid-column:1/-1;justify-self:stretch;margin-top:10px;padding:13px 10px;border:0;border-radius:14px;background:linear-gradient(135deg,#D9B06C,#C08A4A);color:#fff;font-size:18px;font-weight:700;letter-spacing:.06em;box-shadow:0 6px 14px rgba(192,138,74,.3)}

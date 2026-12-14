@@ -4,7 +4,7 @@
   var T = APP.T, MY = APP.MY;
   var DEMO = /[?&]demo=\d/.test(location.search);
   // 貼圖：新人的卡通（開場影片那批），存的是代號；舊的 emoji 也照樣顯示
-  var STK = ["shy", "cool", "sleepy", "eat", "deal", "cheek", "ring", "selfie"];
+  var STK = ["shy", "cool", "sleepy", "eat", "deal", "cheek", "selfie", "ring"];   // 求婚放最後（右下角）
   var STK_ALT = { deal: "跨腿腿", cheek: "滑手機", sleepy: "瞌睡蟲", eat: "大胃王", shy: "害羞", cool: "照鏡子", ring: "求婚", selfie: "自拍" };
   function stkHtml(s, cls) {
     if (STK_ALT[s]) return '<img class="' + cls + '" src="img/stk/' + s + '.webp" alt="' + STK_ALT[s] + '">';
@@ -21,7 +21,7 @@
     "想對新人說的話": "ဆုတောင်းစကား",
     "恭喜你們！祝…": "မင်္ဂလာပါ…",
     "選一個貼圖": "စတစ်ကာ ရွေးရန်",
-    "（必選）": "(မဖြစ်မနေ ရွေးပါ)", "請選一個貼圖 ♡": "စတစ်ကာ တစ်ခု ရွေးပေးပါ ♡",
+    "（必選）": "(မဖြစ်မနေ ရွေးပါ)", "寫一封信給一年後的皓柔，結婚一週年才會打開": "တစ်နှစ်ပြည့် မင်္ဂလာနှစ်ပတ်လည်နေ့မှ ဖွင့်မည့် စာ ရေးပါ", "請選一個貼圖 ♡": "စတစ်ကာ တစ်ခု ရွေးပေးပါ ♡",
     "送出祝福": "ပို့မည်",
     "收到您的祝福了！": "ဆုတောင်းစာ ရောက်ရှိပါပြီ!",
     "謝謝您，俊皓和良柔都會看到 ♡": "ကျေးဇူးတင်ပါသည် ♡",
@@ -74,7 +74,7 @@
 
   // 貼圖
   // 求婚是開場影片的反轉：影片播完才出現，之前先放「？」（其他梗圖先看到反而有前後呼應）
-  var SPOIL = { ring: 1 };
+  var SPOIL = {};   // 新人 2026-12-15：電影院求婚貼圖直接開放，不上鎖
   STK.forEach(function (e) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-s", e); b.setAttribute("aria-label", STK_ALT[e]);
     b.innerHTML = '<img src="img/stk/' + e + '.webp" alt="">' + (SPOIL[e] ? '<span class="lockq">?</span>' : "");
@@ -176,7 +176,10 @@
     } else rk.innerHTML = "";
     var cb = $("wCap");
     cb.hidden = false;
-    cb.innerHTML = '<span class="env">💌</span><div><b>' + esc(T("時光膠囊")) + '</b><span>' + (capN ? (LANG === "my" ? APP.MYNUM(capN) + " " + esc(T("封已封存")) : "已封存 <em>" + capN + "</em> 封") + "・" : "") + esc(T("2028.03.13 開啟")) + '</span></div><button type="button" id="wCapGo">' + esc(T("寫一封給一年後的皓柔 ›")) + "</button>";
+    // 新人 2026-12-15：時光膠囊要明顯一點 → 大卡片＋說明＋整排大按鈕
+    cb.innerHTML = '<span class="env">💌</span><div><b>' + esc(T("時光膠囊")) + '</b><span>' + esc(T("寫一封信給一年後的皓柔，結婚一週年才會打開")) + '</span></div>' +
+      '<p class="capmeta">' + (capN ? (LANG === "my" ? APP.MYNUM(capN) + " " + esc(T("封已封存")) : "已封存 <em>" + capN + "</em> 封") + "・" : "") + esc(T("2028.03.13 開啟")) + "</p>" +
+      '<button type="button" id="wCapGo">✉️ ' + esc(T("寫一封給一年後的皓柔 ›")) + "</button>";
     $("wCapGo").onclick = function () { done.hidden = true; form.hidden = false; setMode("cap"); form.scrollIntoView({ behavior: "smooth", block: "start" }); };
     countEl.innerHTML = all.length ? (LANG === "my" ? "ဆုတောင်းစာ " + APP.MYNUM(all.length) + " စောင်" : "已經有 <b>" + all.length + "</b> 則祝福") : "";
     if (!all.length) { list.innerHTML = '<p class="wempty">' + esc(T("還沒有人留言，來當第一個吧 ♡")) + "</p>"; return; }
