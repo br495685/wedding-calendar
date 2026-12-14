@@ -4,7 +4,7 @@
   var T = APP.T, MY = APP.MY;
   var add = {
     "把你的照片，做成跟俊皓良柔的紀念照 ♡": "သင့်ဓာတ်ပုံကို သတို့သား သတို့သမီးနှင့် အမှတ်တရ ဓာတ်ပုံ လုပ်ပါ ♡",
-    "選上面一個卡通": "အပေါ်က ကာတွန်းတစ်ခု ရွေးပါ", "選上面一個相框": "အပေါ်က ဘောင်တစ်ခု ရွေးပါ", "相框顏色": "ဘောင်အရောင်", "花紋": "ပုံစံ", "名字": "အမည်", "依相框": "မူလ", "中文": "တရုတ်", "加貼圖（點一下加上去，可以拖動、兩指縮放）": "စတစ်ကာ ထည့်ရန် နှိပ်ပါ (ဆွဲရွှေ့ / ချဲ့ချုံ့ နိုင်သည်)", "清除貼圖": "စတစ်ကာ ဖျက်ရန်", "無": "မရှိ", "點點": "အစက်", "櫻花": "ချယ်ရီ", "斜紋": "အစင်း", "花邊": "ဇာနား", "👆 可以拖動照片、兩指放大縮小": "👆 ဓာတ်ပုံကို ဆွဲရွှေ့ / လက်နှစ်ချောင်းဖြင့် ချဲ့ချုံ့နိုင်သည်", "選好相框 → 拍照或選照片 → 存下來傳到婚禮 LINE": "ဘောင်ရွေး → ဓာတ်ပုံရိုက်/ရွေး → သိမ်းပြီး LINE သို့ ပို့ပါ", "按下面的按鈕，拍照或選照片": "အောက်က ခလုတ်ကိုနှိပ်ပြီး ဓာတ်ပုံရိုက် (သို့) ရွေးပါ",
+    "選上面一個卡通": "အပေါ်က ကာတွန်းတစ်ခု ရွေးပါ", "選上面一個相框": "အပေါ်က ဘောင်တစ်ခု ရွေးပါ", "相框顏色": "ဘောင်အရောင်", "花紋": "ပုံစံ", "名字": "အမည်", "中文": "တရုတ်", "加貼圖（點一下加上去，可以拖動、兩指縮放）": "စတစ်ကာ ထည့်ရန် နှိပ်ပါ (ဆွဲရွှေ့ / ချဲ့ချုံ့ နိုင်သည်)", "清除貼圖": "စတစ်ကာ ဖျက်ရန်", "無": "မရှိ", "點點": "အစက်", "櫻花": "ချယ်ရီ", "斜紋": "အစင်း", "花邊": "ဇာနား", "👆 可以拖動照片、兩指放大縮小": "👆 ဓာတ်ပုံကို ဆွဲရွှေ့ / လက်နှစ်ချောင်းဖြင့် ချဲ့ချုံ့နိုင်သည်", "選好相框 → 拍照或選照片 → 存下來傳到婚禮 LINE": "ဘောင်ရွေး → ဓာတ်ပုံရိုက်/ရွေး → သိမ်းပြီး LINE သို့ ပို့ပါ", "按下面的按鈕，拍照或選照片": "အောက်က ခလုတ်ကိုနှိပ်ပြီး ဓာတ်ပုံရိုက် (သို့) ရွေးပါ",
     "存下來，傳到婚禮 LINE": "သိမ်းပြီး မင်္ဂလာ LINE သို့ ပို့ပါ", "範例：做出來會像這樣": "နမူနာ — ဒီလို ထွက်လာပါမယ်", "（您的照片）": "（သင့်ဓာတ်ပုံ）",
     "Photo Booth 說明": "ဘောင်ရွေးပြီး သတို့သားသတို့သမီး ကာတွန်းနှင့် ဓာတ်ပုံရိုက်ပါ ♡",
     "選一個框，拍一張跟俊皓良柔的合照 ♡": "ဘောင်ရွေးပြီး သတို့သားသတို့သမီး ကာတွန်းနှင့် ဓာတ်ပုံရိုက်ပါ ♡",
@@ -49,7 +49,7 @@
   FRAMES.forEach(function (f, i) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i2", i);
     b.innerHTML = '<span class="fp"><canvas width="' + f.W / 6 + '" height="' + f.H / 6 + '"></canvas></span><small data-i="' + f.name + '">' + T(f.name) + "</small>";
-    b.onclick = function () { cur = i; drawPick(); zoom = 1; ox = 0; oy = 0; $("fZoom").value = 100; if (photo) compose(); else compose(true); };
+    b.onclick = function () { cur = i; drawPick(); if (typeof nameMark === "function") { NAMEL = nameDef(FRAMES[i]); nameMark(); } zoom = 1; ox = 0; oy = 0; $("fZoom").value = 100; if (photo) compose(); else compose(true); };
     pick.appendChild(b);
   });
   // 相框顏色（新人 2026-12-15：可以自由選）
@@ -62,14 +62,16 @@
   ];
   var TH = THEMES[0];
   // 名字：依相框／中文／英文（新人 2026-12-15：讓賓客自己選）
-  var NAMEL = 0, nameRow = document.createElement("div"); nameRow.className = "fpat fname";
-  nameRow.innerHTML = '<span class="fck" data-i="名字">' + T("名字") + "</span>" + ["依相框", "中文", "English"].map(function (k, i) {
-    return '<button type="button" data-n="' + i + '"' + (i ? "" : ' class="on"') + ' data-i="' + k + '">' + T(k) + "</button>";
+  // 每款有預設（點相框時先跳到那款的預設），賓客可以再自己切換（新人 2026-12-15：不要「依相框」）
+  function nameDef(f) { return f.txt && f.txt.zh ? 1 : 2; }
+  var NAMEL = 2, nameRow = document.createElement("div"); nameRow.className = "fpat fname";
+  nameRow.innerHTML = '<span class="fck" data-i="名字">' + T("名字") + "</span>" + [["中文", 1], ["English", 2]].map(function (k) {
+    return '<button type="button" data-n="' + k[1] + '" data-i="' + k[0] + '">' + T(k[0]) + "</button>";
   }).join("");
+  function nameMark() { nameRow.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", +x.getAttribute("data-n") === NAMEL); }); }
   nameRow.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    NAMEL = +b.getAttribute("data-n");
-    nameRow.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    NAMEL = +b.getAttribute("data-n"); nameMark();
     thumbs(); if (photo) compose(); else compose(true);
   });
   var colorRow = document.createElement("div"); colorRow.className = "fcolor";
@@ -83,13 +85,13 @@
     thumbs(); if (photo) compose(); else compose(true);
   });
   pick.parentNode.insertBefore(colorRow, pick.nextSibling);
-  pick.parentNode.insertBefore(nameRow, colorRow.nextSibling);
+  pick.parentNode.insertBefore(nameRow, colorRow.nextSibling); nameMark();
   function drawPick() { pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("on", i === cur); }); }
   drawPick();
   function thumbs() {
     if (!sample) return;
     pick.querySelectorAll("canvas").forEach(function (cv, i) {
-      var f = FRAMES[i]; assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); paint(g, sample, a, f, true); });
+      var f = FRAMES[i]; assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL; NAMEL = nameDef(f); paint(g, sample, a, f, true); NAMEL = keep; });   // 縮圖顯示各款預設的名字
     });
   }
   APP.unlockHooks.push(function () {});
@@ -140,7 +142,7 @@
   // 名字：有的相框用英文草寫、有的用中文（新人 2026-12-15：不要中英重複），下面一行小小的日期
   function nameBlock(g, f, cx, y, opt) {
     opt = opt || {};
-    if (NAMEL && !!opt.zh !== (NAMEL === 1)) { opt.zh = NAMEL === 1; opt.big = opt.zh ? 58 : 56; }
+    if (!!opt.zh !== (NAMEL === 1)) { opt.zh = NAMEL === 1; opt.big = opt.zh ? 58 : 56; }
     g.textAlign = "center"; g.textBaseline = "alphabetic";
     if (opt.zh) {
       var parts = [["俊皓 ", (opt.big || 62) + "px Iansui, 'LXGW WenKai TC', serif", TH.zh, 0], ["♥", Math.round((opt.big || 62) * 0.7) + "px sans-serif", TH.heart, -5], [" 良柔", (opt.big || 62) + "px Iansui, 'LXGW WenKai TC', serif", TH.zh, 0]];
@@ -165,7 +167,8 @@
     g.restore();
     g.lineWidth = 2; g.strokeStyle = TH.line; g.strokeRect(wx + 1, wy + 1, ww - 2, wh - 2);
     // logo（壓在角落）
-    if (f.logo) { var lw = f.logo[2], lh = a.logo.height * lw / a.logo.width; g.drawImage(a.logo, f.logo[0], f.logo[1], lw, lh); }
+    if (false && f.logo) {   // 新人 2026-12-15：logo 不加分，相框不放 logo
+      var lw = f.logo[2], lh = a.logo.height * lw / a.logo.width; g.drawImage(a.logo, f.logo[0], f.logo[1], lw, lh); }
     // 日期（右上小字）
     if (f.date) { g.fillStyle = TH.date; g.font = "30px Cinzel, serif"; g.textAlign = "right"; g.fillText("2027 · 03 · 13", f.date[0], f.date[1]); }
     // 卡通（壓在照片和白邊之間）
