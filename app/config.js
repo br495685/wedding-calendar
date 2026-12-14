@@ -61,6 +61,12 @@ APP.now = function () {
   if (m) { var t = Date.parse(m[1] + (m[1].length <= 10 ? "T00:00" : "") + ":00+08:00"); if (!isNaN(t)) return t; }
   return Date.now();
 };
+// 新人測試手機帶的密碼（登入過管理頁，或用過 ?test=0313）；一般賓客是空的
+APP.testerPw = function () {
+  try { return localStorage.getItem("appAdminPw") || (APP.tester() && localStorage.getItem("appTester") === "1" ? "0313" : ""); } catch (e) { return ""; }
+};
+// 婚禮當天（台北）以前？
+APP.beforeDay = function () { return new Date(APP.now() + 8 * 3600e3).toISOString().slice(0, 10) < APP.WEDDING_DAY; };
 APP.tester = function () {
   var s = location.search;
   try {

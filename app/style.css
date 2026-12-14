@@ -727,3 +727,11 @@ html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16p
 .ncard .n-first{font-size:21px;letter-spacing:.06em;margin:0 0 18px;color:#5b4a3e}
 .ncard .n-line{font-size:17px;line-height:1.85;margin:0 0 12px;color:#6e5d50;white-space:pre-line}
 .ncard .n-sign{margin:22px 0 0;font-size:16px;letter-spacing:.12em;color:#8a7768}
+
+/* 管理頁：皓柔知多少玩家名單（隱藏不適當的名字） */
+.qpl{margin:18px 0 6px;background:#fff;border:1px solid #ecd9d6;border-radius:14px;padding:10px 14px;text-align:left}
+.qpl summary{cursor:pointer;font-size:15px;color:#8a5a5a}
+.qplhint{font-size:13px;color:#8a7768;margin:8px 0}
+.qplrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #eadbd8;font-size:16px}
+.qplrow.hid span{color:#aaa;text-decoration:line-through}
+.qplrow button{font:inherit;font-size:14px;padding:6px 14px;border-radius:10px;border:1px solid #c98a8a;background:#fff;color:#a0444a;flex:none}

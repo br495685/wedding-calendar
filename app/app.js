@@ -223,8 +223,10 @@
   function load() {
     if (DEMO != null || busy) return;
     busy = true;
-    APP.call({ action: "progress" }, 3).then(function (j) {
+    var tpw = APP.testerPw(), pq = { action: "progress" }; if (tpw) pq.pw = tpw;   // 新人測試手機看真的進度
+    APP.call(pq, 3).then(function (j) {
       if (j && j.ok && typeof j.step === "number") {
+        if (!tpw && APP.beforeDay()) { j.step = 0; j.at = 0; }   // 婚禮以前一般賓客一律「還沒開始」（伺服器也會擋，這裡再保險）
         var prev = state.fetched ? state.step : null;
         if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };

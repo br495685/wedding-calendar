@@ -27,9 +27,7 @@
 
   // 縮圖：同時最多抓 3 張，抓過的記在記憶體
   var q = [], running = 0;
-  function testerPw() {
-    try { return localStorage.getItem("appAdminPw") || (APP.tester() && localStorage.getItem("appTester") === "1" ? "0313" : ""); } catch (e) { return ""; }
-  }
+  function testerPw() { return APP.testerPw(); }
   function getImg(id, big) {
     var key = (big ? "b_" : "s_") + id;
     if (imgCache[key]) return Promise.resolve(imgCache[key]);

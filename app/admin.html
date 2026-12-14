@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <div class="wrap adm">
@@ -77,6 +77,11 @@
         <button class="bigbtn ghost" id="qBoard" type="button" style="font-size:16px">排行榜</button>
         <button class="bigbtn ghost" id="qWait" type="button" style="font-size:16px">回等待畫面</button>
       </div>
+      <details class="qpl" id="qPlayers"><summary>玩家名單（<span id="qPlN">0</span> 人）・不適當的名字可以隱藏</summary>
+        <p class="qplhint">按「隱藏」後，這個名字不會出現在大螢幕和排行榜；那個人自己的手機照樣能玩。</p>
+        <div id="qPl"></div>
+      </details>
+      <a class="qlt" href="screen.html?offline=1" target="_blank" rel="noopener">📴 網路斷掉的備案：大螢幕離線模式（筆電鍵盤 → 下一步、← 上一步，不計分）</a>
       <a class="qlt" href="loadtest.html">🧪 壓力測試（婚禮前試 90 人同時玩，當天不要按）</a>
       <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">清空分數重新開始（試玩後用）</button>
     </div>
@@ -84,8 +89,8 @@
   </div>
 </div>
 
-<script src="config.js?v=19"></script>
-<script src="quiz-data.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="quiz-data.js?v=20"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -273,7 +278,25 @@
     $("qMain").textContent = nx ? nx.t : "遊戲結束 ♡";
     $("qMain").disabled = !nx || qBusy;
     $("qJump").querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === qs.q && qs.ph !== "wait"); b.disabled = qBusy; });
+    qPlayers();
   }
+  // 玩家名單：隱藏不適當的名字（大螢幕、排行榜不顯示）
+  var qPlKey = "";
+  function qPlayers() {
+    var names = qs.names || {}, hid = qs.hid || {}, ids = Object.keys(names);
+    $("qPlN").textContent = ids.length;
+    var key = JSON.stringify([names, hid, qBusy]); if (key === qPlKey) return; qPlKey = key;
+    ids.sort(function (a, b) { return (hid[b] ? 1 : 0) - (hid[a] ? 1 : 0) || String(names[a]).localeCompare(String(names[b]), "zh-Hant"); });
+    $("qPl").innerHTML = ids.length ? ids.map(function (id) {
+      var h = !!hid[id];
+      return '<div class="qplrow' + (h ? " hid" : "") + '"><span>' + esc(names[id]) + (h ? "（已隱藏）" : "") + '</span><button type="button" data-pid="' + esc(id) + '" data-h="' + (h ? 0 : 1) + '"' + (qBusy ? " disabled" : "") + ">" + (h ? "恢復" : "隱藏") + "</button></div>";
+    }).join("") : '<p class="qplhint">還沒有人加入</p>';
+  }
+  $("qPl").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    var h = b.getAttribute("data-h"), n = b.parentNode.querySelector("span").textContent;
+    qCall({ op: "hide", pid: b.getAttribute("data-pid"), h: h }, h === "1" ? "要把「" + n + "」從大螢幕和排行榜隱藏嗎？" : null);
+  };
   var qOff = 0;
   function qCall(params, confirmText) {
     if (qBusy) return;
