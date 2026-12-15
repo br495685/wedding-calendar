@@ -905,3 +905,9 @@ body.hasrec .scrollhint{display:none!important}
 #photoView .pupb{align-items:center;gap:6px}
 /* 緬文不要字距（字距會把緬文字拆開） */
 html.my body *{letter-spacing:0 !important}
+/* LINE 裡：長按照片存 */
+.flong{position:fixed;inset:0;z-index:95;background:rgba(40,25,22,.82);display:flex;align-items:center;justify-content:center;padding:16px}
+.flong[hidden]{display:none}
+.flongc{background:#fffdfb;border-radius:18px;padding:14px;max-width:440px;width:100%;text-align:center}
+.flongc .flt{margin:2px 0 10px;font-weight:700;color:#A9484E;font-size:16px}
+.flongc img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px;border-radius:6px;-webkit-touch-callout:default;user-select:auto}

@@ -20,7 +20,7 @@
     "重新置中": "အလယ်ပြန်ထား", "卡通換邊 ⇄": "ကာတွန်း ဘက်ပြောင်း ⇄",
     "同時放到照片牆（大家都看得到）": "ဓာတ်ပုံနံရံတွင်လည်း တင်မည် (အားလုံး မြင်နိုင်)",
     "已放上照片牆 ♡": "ဓာတ်ပုံနံရံတွင် တင်ပြီးပါပြီ ♡", "上傳中…": "တင်နေသည်…",
-    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ", "沒有放上照片牆": "ဓာတ်ပုံနံရံသို့ မတင်ရသေးပါ", "網路不穩，照片還沒傳上去。存好的照片不受影響。": "အင်တာနက် မတည်ငြိမ်ပါ။ သိမ်းထားသော ဓာတ်ပုံ မပျက်ပါ။", "再傳一次": "ထပ်တင်ရန်", "👆 點一下換照片・拖動調整位置": "👆 နှိပ်၍ ဓာတ်ပုံပြောင်း・ဆွဲ၍ နေရာချိန်", "點這裡選照片 📷": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ 📷", "點這裡選照片": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ", "存到手機": "ဖုန်းထဲ သိမ်းရန်", "iPhone 按「存到手機」後，請點「儲存影像」": "iPhone တွင် 「Save Image」 ကို နှိပ်ပါ", "已存到手機 ♡（在相簿或下載資料夾）": "ဖုန်းထဲ သိမ်းပြီးပါပြီ ♡", "正在放上照片牆…": "ဓာတ်ပုံနံရံသို့ တင်နေသည်…", "✓ 已放上照片牆，大家都看得到 ♡": "✓ ဓာတ်ပုံနံရံသို့ တင်ပြီးပါပြီ ♡",
+    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ", "沒有放上照片牆": "ဓာတ်ပုံနံရံသို့ မတင်ရသေးပါ", "網路不穩，照片還沒傳上去。存好的照片不受影響。": "အင်တာနက် မတည်ငြိမ်ပါ။ သိမ်းထားသော ဓာတ်ပုံ မပျက်ပါ။", "再傳一次": "ထပ်တင်ရန်", "長按照片，選「儲存」或「加入照片」": "ဓာတ်ပုံကို ဖိထားပြီး「Save」ကို ရွေးပါ", "好了": "ပြီးပါပြီ", "在 LINE 裡：按「存到手機」後長按照片儲存": "LINE တွင်: ဖိထားပြီး သိမ်းပါ", "👆 點一下換照片・拖動調整位置": "👆 နှိပ်၍ ဓာတ်ပုံပြောင်း・ဆွဲ၍ နေရာချိန်", "點這裡選照片 📷": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ 📷", "點這裡選照片": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ", "存到手機": "ဖုန်းထဲ သိမ်းရန်", "iPhone 按「存到手機」後，請點「儲存影像」": "iPhone တွင် 「Save Image」 ကို နှိပ်ပါ", "已存到手機 ♡（在相簿或下載資料夾）": "ဖုန်းထဲ သိမ်းပြီးပါပြီ ♡", "正在放上照片牆…": "ဓာတ်ပုံနံရံသို့ တင်နေသည်…", "✓ 已放上照片牆，大家都看得到 ♡": "✓ ဓာတ်ပုံနံရံသို့ တင်ပြီးပါပြီ ♡",
     "存好後也可以傳到婚禮 LINE ♡": "သိမ်းပြီးလျှင် မင်္ဂလာ LINE သို့လည်း ပို့နိုင်ပါသည် ♡"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
@@ -250,7 +250,7 @@
   function out(c) {
     var first = $("fRes").hidden;
     if (pick.parentNode !== $("fPickSlot")) { $("fPickSlot").appendChild(pick); $("fPickSlot").appendChild(colorRow); $("fPickSlot").appendChild(nameRow); }   // 已經搬過就不要再搬（再搬會讓相框列跳回第一個） $("fTip").classList.remove("gone"); clearTimeout(window.__fTipT); window.__fTipT = setTimeout(function () { $("fTip").classList.add("gone"); }, 3000);   // 有照片後：相框列移到大圖正下方
-    $("fRes").hidden = false; $("fStart").hidden = true; $("fMsg").textContent = ""; $("fHint").textContent = IOS ? T("iPhone 按「存到手機」後，請點「儲存影像」") : ""; if (upEl) upBox("");
+    $("fRes").hidden = false; $("fStart").hidden = true; $("fMsg").textContent = ""; $("fHint").textContent = INLINE ? T("在 LINE 裡：按「存到手機」後長按照片儲存") : IOS ? T("iPhone 按「存到手機」後，請點「儲存影像」") : ""; if (upEl) upBox("");
     if (first) $("fRes").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -299,10 +299,25 @@
   };
   // 存到手機（新人 2026-12-15）：iPhone 只能用分享選單 →「儲存影像」；Android／電腦直接下載
   var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  // LINE 內建瀏覽器（賓客多半從 LINE 點進來）：下載、分享常常沒反應，改成「長按照片存」（2026-12-15）
+  var INLINE = /\bLine\//i.test(navigator.userAgent);
+  function longPress(blob) {
+    var box = $("fLong");
+    if (!box) {
+      box = document.createElement("div"); box.id = "fLong"; box.className = "flong";
+      box.innerHTML = '<div class="flongc"><p class="flt">' + T("長按照片，選「儲存」或「加入照片」") + '</p><img alt=""><button type="button" class="bigbtn ghost">' + T("好了") + "</button></div>";
+      document.body.appendChild(box);
+      box.querySelector("button").onclick = function () { box.hidden = true; };
+    }
+    var img = box.querySelector("img"); if (img.src) URL.revokeObjectURL(img.src);
+    img.src = URL.createObjectURL(blob); box.hidden = false;
+  }
   function saveBlob(blob, c) {
     if (!blob) return;
     var file = new File([blob], "皓柔婚禮合照.jpg", { type: "image/jpeg" });
-    if (IOS && navigator.canShare && navigator.canShare({ files: [file] })) {
+    if (INLINE || (IOS && !(navigator.canShare && navigator.canShare({ files: [file] })))) {
+      longPress(blob);   // LINE 裡的瀏覽器常常不能下載／分享 → 顯示大圖，長按存
+    } else if (IOS) {
       navigator.share({ files: [file], title: "皓柔婚禮合照" }).catch(function () {});
     } else {
       var url = URL.createObjectURL(blob);
