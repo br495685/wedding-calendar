@@ -909,8 +909,16 @@ html.my body *{letter-spacing:0 !important}
 .flong{position:fixed;inset:0;z-index:95;background:rgba(40,25,22,.82);display:flex;align-items:center;justify-content:center;padding:16px}
 .flong[hidden]{display:none}
 .flongc{background:#fffdfb;border-radius:18px;padding:14px;max-width:440px;width:100%;text-align:center}
-.flongc .flt{margin:2px 0 10px;font-weight:700;color:#A9484E;font-size:16px}
-.flongc img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.flongc .flt{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,#C9727A,#A9484E);color:#fff;box-shadow:0 4px 12px rgba(169,72,78,.25)}
+.flongc .flt b{display:block;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:24px;letter-spacing:.06em;line-height:1.3}
+.flongc .flt span{display:block;margin-top:4px;font-size:17px;font-weight:700;line-height:1.5}
+.flimg{position:relative;margin:0 auto 6px;width:fit-content;max-width:100%;border-radius:8px;animation:flpulse 1.6s ease-in-out infinite}
+.flongc img{display:block;max-width:100%;max-height:56vh;margin:0 auto;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+.flhand{position:absolute;left:50%;top:50%;font-style:normal;font-size:46px;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35));animation:flhand 1.6s ease-in-out 3 forwards}
+@keyframes flpulse{0%,100%{box-shadow:0 0 0 3px rgba(201,114,122,.9)}50%{box-shadow:0 0 0 9px rgba(201,114,122,.25)}}
+@keyframes flhand{0%{opacity:0;transform:translate(-50%,-30%)}20%,70%{opacity:1;transform:translate(-50%,-50%) scale(.92)}100%{opacity:0;transform:translate(-50%,-50%)}}
+.fldone{display:block;margin:8px auto 0;padding:8px 18px;border:0;background:none;font:inherit;font-size:15px;color:#8a6f6a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px}
+html.my .flongc .flt b,html.my .flongc .flt span{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0}
 /* 找座位（婚禮前）：當天怎麼去 */
 .nextcard #sNextWay{display:flex;justify-content:center;text-decoration:none}
 .nextcard #sNextWay + small{margin-top:8px}

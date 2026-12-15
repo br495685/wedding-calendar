@@ -20,7 +20,7 @@
     "重新置中": "အလယ်ပြန်ထား", "卡通換邊 ⇄": "ကာတွန်း ဘက်ပြောင်း ⇄",
     "同時放到照片牆（大家都看得到）": "ဓာတ်ပုံနံရံတွင်လည်း တင်မည် (အားလုံး မြင်နိုင်)",
     "已放上照片牆 ♡": "ဓာတ်ပုံနံရံတွင် တင်ပြီးပါပြီ ♡", "上傳中…": "တင်နေသည်…",
-    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ", "沒有放上照片牆": "ဓာတ်ပုံနံရံသို့ မတင်ရသေးပါ", "網路不穩，照片還沒傳上去。存好的照片不受影響。": "အင်တာနက် မတည်ငြိမ်ပါ။ သိမ်းထားသော ဓာတ်ပုံ မပျက်ပါ။", "再傳一次": "ထပ်တင်ရန်", "長按照片，選「儲存」或「加入照片」": "ဓာတ်ပုံကို ဖိထားပြီး「Save」ကို ရွေးပါ", "好了": "ပြီးပါပြီ", "在 LINE 裡：按「存到手機」後長按照片儲存": "LINE တွင်: ဖိထားပြီး သိမ်းပါ", "👆 點一下換照片・拖動調整位置": "👆 နှိပ်၍ ဓာတ်ပုံပြောင်း・ဆွဲ၍ နေရာချိန်", "點這裡選照片 📷": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ 📷", "點這裡選照片": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ", "存到手機": "ဖုန်းထဲ သိမ်းရန်", "iPhone 按「存到手機」後，請點「儲存影像」": "iPhone တွင် 「Save Image」 ကို နှိပ်ပါ", "已存到手機 ♡（在相簿或下載資料夾）": "ဖုန်းထဲ သိမ်းပြီးပါပြီ ♡", "正在放上照片牆…": "ဓာတ်ပုံနံရံသို့ တင်နေသည်…", "✓ 已放上照片牆，大家都看得到 ♡": "✓ ဓာတ်ပုံနံရံသို့ တင်ပြီးပါပြီ ♡",
+    "照片牆沒傳成功，可以再按一次儲存": "မတင်နိုင်ပါ၊ ထပ်နှိပ်ကြည့်ပါ", "沒有放上照片牆": "ဓာတ်ပုံနံရံသို့ မတင်ရသေးပါ", "網路不穩，照片還沒傳上去。存好的照片不受影響。": "အင်တာနက် မတည်ငြိမ်ပါ။ သိမ်းထားသော ဓာတ်ပုံ မပျက်ပါ။", "再傳一次": "ထပ်တင်ရန်", "長按照片，選「儲存」或「加入照片」": "ဓာတ်ပုံကို ဖိထားပြီး「Save」ကို ရွေးပါ", "還沒存喔！": "မသိမ်းရသေးပါ!", "用手指按住照片不放 → 選「儲存影像」或「加入照片」": "ဓာတ်ပုံကို လက်ဖြင့် ဖိထားပြီး →「Save」ကို ရွေးပါ", "我已經存好了": "သိမ်းပြီးပါပြီ", "好了": "ပြီးပါပြီ", "在 LINE 裡：按「存到手機」後長按照片儲存": "LINE တွင်: ဖိထားပြီး သိမ်းပါ", "👆 點一下換照片・拖動調整位置": "👆 နှိပ်၍ ဓာတ်ပုံပြောင်း・ဆွဲ၍ နေရာချိန်", "點這裡選照片 📷": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ 📷", "點這裡選照片": "ဓာတ်ပုံရွေးရန် နှိပ်ပါ", "存到手機": "ဖုန်းထဲ သိမ်းရန်", "iPhone 按「存到手機」後，請點「儲存影像」": "iPhone တွင် 「Save Image」 ကို နှိပ်ပါ", "已存到手機 ♡（在相簿或下載資料夾）": "ဖုန်းထဲ သိမ်းပြီးပါပြီ ♡", "正在放上照片牆…": "ဓာတ်ပုံနံရံသို့ တင်နေသည်…", "✓ 已放上照片牆，大家都看得到 ♡": "✓ ဓာတ်ပုံနံရံသို့ တင်ပြီးပါပြီ ♡",
     "存好後也可以傳到婚禮 LINE ♡": "သိမ်းပြီးလျှင် မင်္ဂလာ LINE သို့လည်း ပို့နိုင်ပါသည် ♡"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
@@ -48,7 +48,7 @@
   FRAMES.forEach(function (f, i) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-i2", i);
     b.innerHTML = '<span class="fp"><canvas width="' + f.W / 6 + '" height="' + f.H / 6 + '"></canvas></span><small data-i="' + f.name + '">' + T(f.name) + "</small>";
-    b.onclick = function () { cur = i; drawPick(); if (typeof nameMark === "function") { NAMEL = nameDef(FRAMES[i]); nameMark(); } zoom = 1; ox = 0; oy = 0; $("fZoom").value = 100; if (photo) compose(); else compose(true); };
+    b.onclick = function () { cur = i; drawPick(); if (typeof nameMark === "function") { NAMEL = nameDef(FRAMES[i]); nameMark(); } if (typeof colorMark === "function") { TH = thDef(FRAMES[i]); colorMark(); } zoom = 1; ox = 0; oy = 0; $("fZoom").value = 100; if (photo) compose(); else compose(true); };
     pick.appendChild(b);
   });
   // 相框顏色（新人 2026-12-15：可以自由選）
@@ -59,7 +59,10 @@
     { k: "灰藍", c: "#DCE3EA", bg: "#DCE3EA", name: "#3F5873", zh: "#2E3C4C", date: "#7A8EA3", heart: "#C9727A", line: "rgba(63,88,115,.35)" },
     { k: "咖啡", c: "#7A5646", bg: "#7A5646", name: "#FBE3D6", zh: "#FFF6EE", date: "#EBC892", heart: "#F4AEB2", line: "rgba(235,200,146,.6)" }
   ];
-  var TH = THEMES[0];
+  // 每款預設顏色（新人 2026-12-15：每色兩款，依照片配色）0白 1粉 2奶茶 3灰藍 4咖啡
+  var DEFC = { p1: 0, p6: 0, p2: 1, l1: 1, p12: 2, p18: 2, l9: 3, l7: 3, p4: 4, l11: 4 };
+  function thDef(f) { return THEMES[DEFC[f.k] || 0]; }
+  var TH = thDef(FRAMES[0]);
   // 名字：依相框／中文／英文（新人 2026-12-15：讓賓客自己選）
   // 每款有預設（點相框時先跳到那款的預設），賓客可以再自己切換（新人 2026-12-15：不要「依相框」）
   function nameDef(f) { return f.txt && f.txt.zh ? 1 : 2; }
@@ -75,14 +78,15 @@
   });
   var colorRow = document.createElement("div"); colorRow.className = "fcolor";
   colorRow.innerHTML = '<span class="fck" data-i="相框顏色">' + T("相框顏色") + "</span>" + THEMES.map(function (t, i) {
-    return '<button type="button" data-t="' + i + '" style="background:' + t.c + '" aria-label="' + t.k + '"' + (i ? "" : ' class="on"') + "></button>";
+    return '<button type="button" data-t="' + i + '" style="background:' + t.c + '" aria-label="' + t.k + '"></button>';
   }).join("");
   colorRow.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    TH = THEMES[+b.getAttribute("data-t")];
-    colorRow.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    TH = THEMES[+b.getAttribute("data-t")]; colorMark();
     thumbs(); if (photo) compose(); else compose(true);
   });
+  function colorMark() { colorRow.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", THEMES[+x.getAttribute("data-t")] === TH); }); }
+  colorMark();
   pick.parentNode.insertBefore(colorRow, pick.nextSibling);
   pick.parentNode.insertBefore(nameRow, colorRow.nextSibling); nameMark();
   function drawPick() { pick.querySelectorAll("button").forEach(function (b, i) { b.classList.toggle("on", i === cur); }); }
@@ -90,7 +94,7 @@
   function thumbs() {
     if (!sample) return;
     pick.querySelectorAll("canvas").forEach(function (cv, i) {
-      var f = FRAMES[i]; assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL; NAMEL = nameDef(f); paint(g, sample, a, f, true); NAMEL = keep; });   // 縮圖顯示各款預設的名字
+      var f = FRAMES[i]; assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL, keepT = TH; NAMEL = nameDef(f); TH = thDef(f); paint(g, sample, a, f, true); NAMEL = keep; TH = keepT; });   // 縮圖顯示各款預設的名字
     });
   }
   APP.unlockHooks.push(function () {});
@@ -305,7 +309,9 @@
     var box = $("fLong");
     if (!box) {
       box = document.createElement("div"); box.id = "fLong"; box.className = "flong";
-      box.innerHTML = '<div class="flongc"><p class="flt">' + T("長按照片，選「儲存」或「加入照片」") + '</p><img alt=""><button type="button" class="bigbtn ghost">' + T("好了") + "</button></div>";
+      // 新人 2026-12-15：提示要醒目；「好了」會讓人以為已經存了 → 改成小字「我已經存好了」
+      box.innerHTML = '<div class="flongc"><div class="flt"><b>' + T("還沒存喔！") + '</b><span>' + T("用手指按住照片不放 → 選「儲存影像」或「加入照片」") + '</span></div>' +
+        '<div class="flimg"><img alt=""><i class="flhand">👆</i></div><button type="button" class="fldone">' + T("我已經存好了") + "</button></div>";
       document.body.appendChild(box);
       box.querySelector("button").onclick = function () { box.hidden = true; };
     }
