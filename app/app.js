@@ -278,7 +278,7 @@
     sts.forEach(function (el, k) {
       var s = S[k];
       el.className = "st" + (k + 1 < step || step > N ? " done" : k + 1 === step ? " cur" : "");
-      el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : MYNUM(k + 1);
+      el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : (k + 1 === step ? "♡" : "");   // 不寫數字（跟大螢幕影片按鍵 1～4 混淆）
       el.querySelector(".lb").textContent = my ? s.my : s.zh;
       el.querySelector(".tm").textContent = s.t ? MYNUM(s.t) : "";
     });

@@ -938,3 +938,4 @@ html.my .gdbox .bigbtn span{font-size:20px}
 .mbtns.four{grid-template-columns:repeat(2,1fr)}
 .mbtns .mvid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff 0%,#FFF8F6 100%);color:var(--accent);text-decoration:none}
 .mbtns .mvid[hidden]{display:none}
+.arm{background:#a9484e!important;color:#fff!important;border-color:#a9484e!important}

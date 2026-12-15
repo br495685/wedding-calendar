@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 </head>
 <body>
 <div class="wrap adm">
@@ -92,8 +92,8 @@
   </div>
 </div>
 
-<script src="config.js?v=33"></script>
-<script src="quiz-data.js?v=33"></script>
+<script src="config.js?v=34"></script>
+<script src="quiz-data.js?v=34"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -108,17 +108,23 @@
     d.innerHTML = '<div class="dot"></div><div class="lb">' + S[i].zh + '</div><div class="tm"></div>';
     bar.appendChild(d);
   }
+  // 點第一下：按鈕變成「再按一次：○○」，3 秒內再按一次才執行（新人 12-15：confirm 跳窗在手機上沒反應）
+  function twice(b, label, fn) {
+    if (b._armed) { clearTimeout(b._t); b._armed = false; b.classList.remove("arm"); b.textContent = b._orig; fn(); return; }
+    b._orig = b._orig || b.textContent; b._armed = true; b.classList.add("arm"); b.textContent = label;
+    b._t = setTimeout(function () { b._armed = false; b.classList.remove("arm"); b.textContent = b._orig; }, 3000);
+  }
   var jump = $("jump");
   NAMES.forEach(function (n, k) {
     var b = document.createElement("button"); b.type = "button"; b.textContent = k === 0 ? "未開始" : k > N ? "結束" : S[k - 1].zh;
-    b.onclick = function () { if (k !== step && confirm("要把進度改成「" + n + "」嗎？")) set(k); };
+    b.onclick = function () { if (k !== step) twice(b, "再按一次", function () { set(k); }); };
     jump.appendChild(b);
   });
 
   function render() {
     bar.querySelectorAll(".st").forEach(function (el, k) {
       el.className = "st" + (k + 1 < step || step > N ? " done" : k + 1 === step ? " cur" : "");
-      el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : (k + 1);
+      el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : (k + 1 === step ? "♡" : "");   // 不寫數字（跟大螢幕影片按鍵 1～4 混淆）
     });
     var pct = step <= 1 ? 0 : Math.min(step, N) - 1;
     $("fill").style.width = (pct / (N - 1) * (100 - 200 / N)) + "%";
@@ -131,12 +137,12 @@
   }
   // 幫手提示：每一段要做什麼（大螢幕筆電的 1／2／3 要「連按兩下」）
   var GUIDE = {
-    "": ["<b>開場前（約 11:00）</b>", "大螢幕筆電：插電、接上大螢幕和音響 → 打開 <a href=\"show.html\" target=\"_blank\" rel=\"noopener\">🎞️ 婚禮當天大螢幕</a>→ <b>選資料夾「婚禮大螢幕」</b> → 確認五樣都對到 → 按開始", "確認大螢幕在播婚紗MV（沒聲音）、會場有背景音樂", "11:30 賓客開始進來 → 按「下一步：迎賓」"],
+    "": ["<b>開場前（約 11:00）</b>", "大螢幕筆電：插電、接上大螢幕和音響 → 打開 <a href=\"show.html\" target=\"_blank\" rel=\"noopener\">🎞️ 婚禮當天大螢幕</a>→ <b>選資料夾「婚禮大螢幕」</b> → 確認七樣都對到 → 按開始", "確認大螢幕在播婚紗MV（沒聲音）、會場有背景音樂", "11:30 賓客開始進來 → 按「下一步：迎賓」"],
     "迎賓": ["賓客入座中，大螢幕播婚紗MV，<b>不用動</b>", "12:00 開席 → 按「下一步：開席」"],
-    "開席": ["主持人開場後 → 大螢幕筆電<b>連按兩下 1</b>（愛情MV）", "愛情MV 播完會停在「準備好迎接新人了嗎？」→ 等主持人串場完 → <b>連按兩下 2</b>（開場影片）", "開場影片播完會自己停在「新人進場」→ 新人開始走進來時按「下一步：進場」"],
-    "進場": ["新人走完、開始用餐 → 按「下一步：敬酒」（大螢幕會開始放婚紗MV 和賓客照片）"],
-    "敬酒": ["主持人介紹二進前 → 大螢幕筆電<b>連按兩下 3</b>（成長感恩MV）", "播完會自己停在「新人二次進場」→ 新人進場時按「下一步：二進」"],
-    "二進": ["新人站好準備跳舞 → 大螢幕筆電<b>連按兩下 4</b>（跳舞音樂）；要停按 Esc", "舞跳完、主持人要開始玩 → 按「下一步：問答」（大家的手機和大螢幕會換到問答）", "然後到上面「皓柔知多少」分頁出題"],
+    "開席": ["主持人開場後 → 大螢幕筆電<b>連按兩下 1</b>（愛情MV）", "愛情MV 播完會停在「準備好迎接新人了嗎？」→ 等主持人串場完 → <b>連按兩下 2</b>（開場影片）", "開場影片播完會自己停在「新人進場」→ 主持人喊完「歡迎俊皓、良柔」→ 大螢幕筆電<b>連按兩下 3</b>（一進音樂），同時按「下一步：進場」"],
+    "進場": ["新人走完、入座 → 按「下一步：敬酒」（一進音樂會自己慢慢收掉，換成背景歌單；大螢幕開始放婚紗MV 和賓客照片）", "一進音樂要提早停：大螢幕筆電按 <b>0</b>"],
+    "敬酒": ["主持人介紹二進前 → 大螢幕筆電<b>連按兩下 4</b>（成長感恩MV）", "播完會自己停在「新人二次進場」→ 新人進場時按「下一步：二進」"],
+    "二進": ["新人站好準備跳舞 → 大螢幕筆電<b>連按兩下 5</b>（跳舞音樂）；要停按 <b>0</b>", "舞跳完、主持人要開始玩 → 按「下一步：問答」（大家的手機和大螢幕會換到問答）", "然後到上面「皓柔知多少」分頁出題"],
     "問答": ["在「皓柔知多少」分頁出題、公布答案、看排行榜", "全部玩完 → 回來按「下一步：送客」"],
     "送客": ["大螢幕回到婚紗MV 和照片，<b>不用動</b>", "賓客都離開了 → 按「下一步：結束」（大螢幕變成「謝謝你們，來見證這一天」）"],
     "end": ["辛苦了 ♡ 大螢幕筆電可以關了"]
@@ -144,7 +150,7 @@
   function guide() {
     var k = step <= 0 ? "" : step > N ? "end" : S[step - 1].zh, g = GUIDE[k] || [];
     $("guideBody").innerHTML = "<ol>" + g.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" +
-      (k === "" || k === "end" ? "" : '<p class="gtip">大螢幕筆電鍵盤：1／2／3 要<b>連按兩下</b>・空白鍵 暫停・Esc 停掉影片</p>');
+      (k === "" || k === "end" ? "" : '<p class="gtip">大螢幕筆電鍵盤：1 愛情MV・2 開場・3 一進音樂・4 成長感恩・5 跳舞，都要<b>連按兩下</b>・空白鍵 暫停・<b>0</b> 停（回到原本畫面）</p>');
   }
   function msg(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
 
@@ -159,7 +165,7 @@
     }).catch(function () { busy = false; msg("網路不穩，沒有成功，請再按一次", "err"); render(); });
   }
   $("nextBtn").onclick = function () { if (step <= N) set(step + 1); };
-  $("prevBtn").onclick = function () { if (step > 0 && confirm("要退回「" + NAMES[step - 1] + "」嗎？")) set(step - 1); };
+  $("prevBtn").onclick = function () { if (step > 0) twice($("prevBtn"), "再按一次退回「" + NAMES[step - 1] + "」", function () { set(step - 1); }); };
 
   function enter() {
     $("loginMsg").textContent = "確認中…"; $("loginMsg").className = "msg";
