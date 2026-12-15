@@ -84,6 +84,29 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .prep{position:absolute;left:0;right:0;top:300px;text-align:center}.prep b{display:block;font:600 200px/1 "Cormorant Garamond",serif;color:#B5484E;animation:pp 1s ease-in-out infinite}.prep p{font-size:40px;color:#8a6a5a;margin-top:50px}@keyframes pp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 #qpad{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:none}#qpad.on{display:block}#qpad button{font:600 20px sans-serif;padding:8px 22px;border-radius:12px;border:1px solid rgba(169,72,78,.45);background:rgba(255,255,255,.92);color:#8a3e44;cursor:pointer}#qpad button.arm{background:#a9484e;color:#fff}#qpad button:disabled{opacity:.5}#qpad{gap:10px}#qpad.on{display:flex}#qpad2{position:fixed;right:12px;bottom:58px;z-index:30;display:none}#qpad2.on{display:block}#qpad2 button{font:600 15px sans-serif;padding:6px 14px;border-radius:10px;border:1px solid rgba(120,90,70,.35);background:rgba(255,255,255,.92);color:#8a6a5a;cursor:pointer}#qpad2 button.arm{background:#a9484e;color:#fff}#qpad button.sm{font-size:15px;padding:6px 14px;color:#9a7a6a;border-color:rgba(120,90,70,.35)}#qpad button.sm.arm{background:#a9484e;color:#fff}
 .o.tease{animation:tz 2.6s ease-in-out infinite;box-shadow:0 0 0 4px rgba(159,177,194,.35),0 0 40px rgba(159,177,194,.55);position:relative;z-index:1}.o.tease::after{content:"💙";position:absolute;right:10px;top:8px;font-size:40px;animation:tzh 1.3s ease-in-out infinite}@keyframes tz{0%,70%,100%{transform:rotate(0) scale(1)}76%{transform:rotate(-2.5deg) scale(1.05)}82%{transform:rotate(2.5deg) scale(1.05)}88%{transform:rotate(-1.5deg) scale(1.03)}94%{transform:rotate(0) scale(1.02)}}@keyframes tzh{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.rev .o{opacity:.62;filter:grayscale(.55)}.rev .o .cnt{display:block!important;font-size:40px;padding:2px 18px}.rev .o .cnt small{font-size:22px}.o .bar{position:absolute;left:0;bottom:0;height:12px;background:rgba(255,255,255,.9);border-radius:0 6px 0 0;display:none}.rev .o .bar{display:block}
+.dbars{position:absolute;left:50%;top:178px;transform:translateX(-50%);display:flex;gap:64px;align-items:flex-end;height:196px}
+.db{width:132px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.db p{margin:0 0 6px;white-space:nowrap;line-height:1}.db b{font:600 56px/1 'Cormorant Garamond',serif;color:#5a4038}.db small{font-size:24px;color:#8a6a5a}
+.db i{display:block;width:100%;height:0;border-radius:14px 14px 0 0;background:var(--c);opacity:.55;transition:height .9s cubic-bezier(.2,.8,.2,1) var(--d)}
+.dbars.go .db i{height:var(--h)}
+.db span{width:100%;text-align:center;background:var(--c);color:#fff;font-size:20px;padding:3px 0 4px;border-radius:0 0 10px 10px;opacity:.75;flex:none}.db i{flex:none}
+.db.ok i,.db.ok span{opacity:1}.db.ok i{box-shadow:0 8px 20px rgba(0,0,0,.12)}.db:not(.ok) i{opacity:.42}.db:not(.ok) span{opacity:.62}.db.ok b{color:#a9484e;font-size:68px}
+.rev.hasbars .o .cnt,.rev.hasbars .o .bar{display:none!important}
+.o p,.db span{color:#3f2c27}   /* 莫蘭迪色上白字不清楚（新人 12-16）→ 深咖啡字 */
+/* 公布答案：文字題拿掉下面的選項卡，柱狀圖放大，選項文字寫在柱子下面（新人 12-16） */
+.dbars{top:200px;bottom:120px;height:auto;gap:44px}
+.db{width:300px}
+.db b{font-size:84px}.db.ok b{font-size:100px}.db small{font-size:32px}
+.db i{border-radius:20px 20px 0 0}
+.db span{box-sizing:border-box;font-size:44px;padding:12px 6px 14px;border-radius:0 0 16px 16px;line-height:1.2}
+.rev.hasbars{display:none}
+.db span.lg{font-size:34px}
+/* 選項文字放在色塊外（新人 12-16）：柱子高度才準、字比較清楚；符號用選項顏色 */
+.db i{border-radius:20px}
+.db span,.db:not(.ok) span{background:none;color:#5a4a44;opacity:1;padding:14px 0 0;border-radius:0}
+.db span em{font-style:normal;color:var(--c);filter:saturate(1.6) brightness(.85)}
+.db.ok span{color:#a9484e;font-weight:700}
 </style>
 </head>
 <body>
@@ -118,6 +141,26 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     return '<div class="top"><span><span class="scr">Love Quiz</span>　皓柔知多少' + (Q[q] && st.dbl ? "<b>最終題・分數加倍</b>" : "") +
       "</span><span>第 " + (q + 1) + " / " + Q.length + " 題</span></div>";
   }
+  // 答題分佈長條圖（新人 12-16 選 B）：題目和選項中間，柱子用選項顏色、長出來＋數字跳上去；正確答案那根有框和 ✓
+  function distBars(qd) {
+    if (!st.dist) return "";
+    var mx = Math.max.apply(null, [1].concat(st.dist.map(function (n) { return n || 0; })));
+    return '<div class="dbars">' + [0, 1, 2, 3].map(function (k) {
+      var n = st.dist[k] || 0, ok = st.ans === k;
+      return '<div class="db' + (ok ? " ok" : "") + '" style="--c:' + OPT[k].c + ";--h:" + Math.max(10, Math.round(n / mx * 330)) + 'px;--d:' + (k * 120) + 'ms">' +
+        '<p><b data-n="' + n + '">0</b><small> 人</small></p><i></i><span' + (qd.o[k][0].length > 5 ? ' class="lg"' : "") + '><em>' + OPT[k].s + "</em> " + esc(qd.o[k][0]) + (ok ? " ✓" : "") + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function growBars() {
+    var bs = stage.querySelectorAll(".dbars b"); if (!bs.length) return;
+    requestAnimationFrame(function () { stage.querySelector(".dbars").classList.add("go"); });
+    var t0 = Date.now(), dur = 900;
+    (function step() {
+      var f = Math.min(1, (Date.now() - t0) / dur);
+      bs.forEach(function (b) { b.textContent = Math.round((+b.getAttribute("data-n")) * (1 - Math.pow(1 - f, 3))); });
+      if (f < 1) requestAnimationFrame(step);
+    })();
+  }
   function opts(qd, cls) {
     var pic = !!qd.img;
     return '<div class="opts ' + (pic ? "" : "txt ") + (cls || "") + '">' + [0, 1, 2, 3].map(function (k) {
@@ -125,7 +168,8 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       return '<div class="o' + (st.ans === k ? " ok" : "") + (qd.tease === k && cls !== "rev" ? " tease" : "") + '" style="--c:' + o.c + '">' +
         (pic ? (im ? '<img src="' + im + '" alt="" onerror="this.outerHTML=\'<div class=x>?</div>\'">' : '<div class="x">?</div>') : "") +
         "<p><i>" + o.s + "</i>" + esc(qd.o[k][0]) + "</p>" +
-        '<span class="cnt">' + (st.dist ? st.dist[k] || 0 : "") + "</span></div>";
+        // 答題分佈（主持人 12-16）：公布時每個選項顯示幾個人選、下面一條比例長條
+        (st.dist ? '<span class="cnt">' + (st.dist[k] || 0) + '<small> 人</small></span><b class="bar" style="width:' + Math.round((st.dist[k] || 0) / Math.max(1, st.dist.reduce(function (a, b) { return a + (b || 0); }, 0)) * 100) + '%"></b>' : "") + "</div>";
     }).join("") + "</div>";
   }
   function revealCard(qd) {
@@ -178,10 +222,11 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     }
     if (st.ph === "rev") {
       var nOk = st.dist ? st.dist[st.ans] || 0 : 0;
-      stage.innerHTML = top(q) + "<h1>" + esc(qd.zh) + "</h1>" + opts(qd, "rev") +
+      stage.innerHTML = top(q) + "<h1>" + esc(qd.zh) + "</h1>" + (qd.img ? "" : distBars(qd)) + opts(qd, "rev" + (qd.img ? "" : " hasbars")) +
         '<div class="bot"><span>' + (OFF ? "" : "答對 " + nOk + " 人" + (st.top && st.top[0] ? "　目前第一名：" + esc(st.top[0][0]) : "")) + "</span><span></span></div>" + revealCard(qd);
       var rv = document.getElementById("rv");
-      if (rv) revT = setTimeout(function () { rv.classList.add("on"); }, 1800);
+      if (rv) revT = setTimeout(function () { rv.classList.add("on"); }, qd.img ? 1800 : 3800);   // 文字題先讓大家看 3.8 秒答題分佈，再跳揭曉卡
+      growBars();
       return;
     }
     var t = st.top || [];
@@ -247,13 +292,13 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   }
   function show() {
     var x = steps[si], qd = Q[x.q];
-    st = { q: x.q, ph: x.ph, t0: Date.now(), lim: x.q < 4 ? 15000 : x.q < 9 ? 12000 : 10000, np: 0, cnt: 0, dbl: x.q === Q.length - 1 ? 1 : 0, top: [] };
+    st = { q: x.q, ph: x.ph, t0: Date.now(), lim: x.q < 2 ? 15000 : 10000, np: 0, cnt: 0, dbl: x.q === Q.length - 1 ? 1 : 0, top: [] };
     if (x.ph === "rev") st.ans = KEY[x.q];
     off = 0; render();
   }
   // ===== 大螢幕上的小操控鈕（新人 12-15）：滑鼠動一下才出現、1.2 秒收起；按兩下才執行，跟管理頁的主按鈕一樣 =====
   var cpw = (APP.testerPw && APP.testerPw()) || "0313", cArm = "", cArmT, cBusy = false, cT;
-  var cp = document.createElement("div"); cp.id = "qpad"; cp.innerHTML = '<button type="button" id="qpN"></button>'; document.body.appendChild(cp);
+  var cp = document.createElement("div"); cp.id = "qpad"; cp.innerHTML = '<button type="button" id="qpA"></button><button type="button" id="qpN"></button>'; document.body.appendChild(cp);   // 自動進行：開始／暫停／繼續＋⏭ 下一步
   var cp2 = document.createElement("div"); cp2.id = "qpad2"; cp2.innerHTML = '<button type="button" id="qpR">↺ 從頭來過</button>'; document.body.appendChild(cp2);   // 從頭來過放右下角（新人 12-15），在大螢幕「停」「MV」按鈕上面
   function cNext() {
     if (!st) return null;
@@ -264,12 +309,28 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     if (st.ph === "board") return st.q >= last ? { op: "end", t: "最終排名 🏆" } : { op: "open", q: st.q + 1, t: "出第 " + (st.q + 2) + " 題 ▶" };
     return null;
   }
-  function cDraw() { var nx = cNext(), b = document.getElementById("qpN"); b.textContent = cBusy ? "處理中…" : !nx ? "問答結束" : cArm ? "再按一次：" + nx.t.replace(" ▶", "") : nx.t; b.className = cArm ? "arm" : ""; b.disabled = !nx || cBusy; }
+  function cAuto() {
+    if (!st || st.ph === "end") return null;
+    var qd = Q[st.q], live = qd && qd.rev && qd.rev.live;
+    if (!st.auto) return { op: "start", t: "▶ 開始" };
+    if (st.hold) return { op: "resume", t: "▶ 繼續" };
+    if (st.ph === "rev" && live) return { op: "next", t: "▶ 表演完了，繼續" };
+    return { op: "pause", t: "⏸ 暫停" };
+  }
+  function cDraw() {
+    var nx = cNext(), b = document.getElementById("qpN"); b.textContent = cBusy ? "處理中…" : !nx ? "問答結束" : cArm ? "再按一次：" + nx.t.replace(" ▶", "") : "⏭ " + nx.t.replace(" ▶", ""); b.className = cArm ? "arm" : "sm"; b.disabled = !nx || cBusy;
+    var A = cAuto(), a = document.getElementById("qpA"); a.hidden = !A; if (A) { a.textContent = A.t; a.disabled = cBusy; }
+  }
+  document.getElementById("qpA").onclick = function () {   // 開始／暫停／繼續：按一下就好
+    var A = cAuto(); cShow(); if (!A || cBusy) return;
+    cBusy = true; cDraw();
+    APP.call({ action: "qctl", op: A.op, pw: cpw }, 3).then(function (j) { cBusy = false; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); } cDraw(); }).catch(function () { cBusy = false; cDraw(); });
+  };
   function cGo() {   // 第一次：變色提示；3 秒內再按一次才送出
     var nx = cNext(); if (!nx || cBusy || OFF) return false;
     if (!cArm) { cArm = "1"; cDraw(); clearTimeout(cArmT); cArmT = setTimeout(function () { cArm = ""; cDraw(); }, 3000); return true; }
     cArm = ""; clearTimeout(cArmT); cBusy = true; cDraw();
-    var pr = { action: "qctl", op: nx.op, pw: cpw }; if (nx.q != null) pr.q = nx.q;
+    var pr = { action: "qctl", op: "next", pw: cpw };
     APP.call(pr, 3).then(function (j) { cBusy = false; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); } cDraw(); }).catch(function () { cBusy = false; cDraw(); });
     return true;
   }

@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=34">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <div class="wrap adm">
@@ -24,9 +24,9 @@
   <div id="panel" hidden>
     <div class="tabs" id="tabs">
       <button type="button" data-tab="prog" class="on">當天進度</button>
-      <button type="button" data-tab="wish">祝福管理</button>
-      <button type="button" data-tab="photo">照片管理</button>
       <button type="button" data-tab="quiz">皓柔知多少</button>
+      <button type="button" data-tab="wish">祝福</button>
+      <button type="button" data-tab="photo">照片</button>
     </div>
     <div id="tabProg">
     <section class="prog">
@@ -35,18 +35,19 @@
       <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
     </section>
 
-    <div class="row2">
-      <button class="bigbtn ghost" id="prevBtn" type="button">◀ 上一步</button>
-      <button class="bigbtn" id="nextBtn" type="button">下一步 ▶</button>
-    </div>
+    <!-- 幫手只看到一顆大按鈕＋現在該做什麼；上一步、跳段收在「按錯了？」（新人 12-16） -->
+    <button class="bigbtn" id="nextBtn" type="button">下一步 ▶</button>
     <p class="msg" id="msg"></p>
 
     <section class="guide" id="guide"><p class="gk">📋 現在該做什麼</p><div id="guideBody"></div></section>
 
-    <p class="sect">— 按錯了？直接點要去的那一段 —</p>
-    <div class="jump" id="jump"></div>
+    <details class="qmore"><summary>▸ 按錯了？（上一步、直接跳到某一段）</summary>
+      <button class="bigbtn ghost" id="prevBtn" type="button" style="font-size:16px;min-height:46px">◀ 上一步</button>
+      <p class="sect">— 直接點要去的那一段 —</p>
+      <div class="jump" id="jump"></div>
+    </details>
 
-    <p class="sect" style="margin-top:28px">按「下一步」約 30 秒內，所有賓客的手機都會更新</p>
+    <p class="sect" style="margin-top:18px">按「下一步」後約 5 秒內，賓客的手機和大螢幕都會換</p>
     </div>
 
     <div id="tabWish" hidden>
@@ -69,9 +70,13 @@
         <p class="qstat" id="qStat"></p>
         <div class="qcur" id="qCur"></div>
       </section>
-      <div class="qmiss" id="qMiss"></div>
-      <button class="bigbtn" id="qMain" type="button">—</button>
+      <div class="qdist" id="qDist"></div>
+      <!-- 自動進行（新人 12-16）：主持人按一次開始，之後自己走；只留暫停／繼續＋下一步 -->
+      <button class="bigbtn" id="qAuto" type="button">—</button>
+      <button class="bigbtn ghost" id="qMain" type="button" style="font-size:17px;min-height:50px">—</button>
       <p class="msg" id="qMsg"></p>
+      <details class="qmore"><summary>▸ 更多（按錯、名單、備案）</summary>
+      <div class="qmiss" id="qMiss"></div>
       <a class="bigbtn ghost qscr" href="screen.html" target="_blank" rel="noopener">📺 打開大螢幕畫面（投影用）</a>
       <p class="sect">— 跳到第幾題（按錯或要重出時用） —</p>
       <div class="jump qjump" id="qJump"></div>
@@ -87,6 +92,7 @@
       <a class="qlt" href="screen.html?offline=1" target="_blank" rel="noopener">📴 網路斷掉的備案：大螢幕離線模式（筆電鍵盤 → 下一步、← 上一步，不計分）</a>
       <a class="qlt" href="loadtest.html">🧪 壓力測試（婚禮前試 90 人同時玩，當天不要按）</a>
       <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">↺ 皓柔知多少從頭來過（清空分數和名單，手機會自動重新加入）</button>
+      </details>
     </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
@@ -142,15 +148,15 @@
     "開席": ["主持人開場後 → 大螢幕筆電<b>連按兩下 1</b>（愛情MV）", "愛情MV 播完會停在「準備好迎接新人了嗎？」→ 等主持人串場完 → <b>連按兩下 2</b>（開場影片）", "開場影片播完會自己停在「新人進場」→ 主持人喊完「歡迎俊皓、良柔」→ 按「<b>下一步：進場</b>」，一進音樂會<b>自動開始</b>（不用另外按 3）"],
     "進場": ["新人走完、入座 → 按「下一步：敬酒」（一進音樂會自己慢慢收掉，換成背景歌單；大螢幕開始放婚紗MV 和賓客照片）", "一進音樂要提早停：大螢幕筆電按 <b>0</b>"],
     "敬酒": ["主持人介紹二進前 → 大螢幕筆電<b>連按兩下 4</b>（成長感恩MV）", "播完會自己停在「新人二次進場」→ 新人進場時按「下一步：二進」"],
-    "二進": ["新人站好準備跳舞 → 大螢幕筆電<b>連按兩下 5</b>（跳舞音樂）；要停按 <b>0</b>", "舞跳完、主持人要開始玩 → 按「下一步：問答」（大家的手機和大螢幕會換到問答）", "然後到上面「皓柔知多少」分頁出題"],
-    "問答": ["在「皓柔知多少」分頁出題、公布答案、看排行榜", "全部玩完 → 回來按「下一步：送客」"],
+    "二進": ["新人站好準備跳舞 → 大螢幕筆電<b>連按兩下 5</b>（跳舞音樂）；要停按 <b>0</b>", "舞跳完、主持人要開始玩 → 按「下一步：問答」（大家的手機和大螢幕會換到問答）"],
+    "問答": ["到「皓柔知多少」分頁，大家加入後按「<b>▶ 開始</b>」，之後會自己出題、公布、看排行榜", "第 8 題柔柔表演完 → 按「繼續」；主持人想多聊 → 「⏸ 暫停」", "最終排名出來後 → 回來按「下一步：送客」"],
     "送客": ["大螢幕回到婚紗MV 和照片，<b>不用動</b>", "賓客都離開了 → 按「下一步：結束」（大螢幕變成「謝謝你們，來見證這一天」）"],
     "end": ["辛苦了 ♡ 大螢幕筆電可以關了"]
   };
   function guide() {
     var k = step <= 0 ? "" : step > N ? "end" : S[step - 1].zh, g = GUIDE[k] || [];
     $("guideBody").innerHTML = "<ol>" + g.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" +
-      (k === "" || k === "end" ? "" : '<p class="gtip">大螢幕筆電鍵盤：1 愛情MV・2 開場・3 一進音樂・4 成長感恩・5 跳舞，都要<b>連按兩下</b>・空白鍵 暫停・<b>0</b> 停（回到原本畫面）・<b>M</b>（或左下角「MV」）一鍵回婚紗MV輪播；<b>畫面跑錯</b>：大螢幕鍵盤（或簡報筆）都連按兩下：→ ↓／下一頁＝照順序走下一格（走到影片就播；要跳過影片請點左下角小點）、← ↑／上一頁＝退回上一個畫面；整場進度也跟著改，投影看不到按鈕；或滑鼠動一下，左下角出現 1～5 和停，按鈕前後的小點照時間順序各代表一個靜止畫面（迎賓・開席・準備好・新人進場・敬酒・二次進場・問答・送客・謝謝），點兩下換過去，整場進度也跟著改</p>');
+      (k === "" || k === "end" ? "" : '<details class="gtipd"><summary>▸ 大螢幕按鍵小抄</summary><p class="gtip">大螢幕筆電鍵盤：1 愛情MV・2 開場・3 一進音樂・4 成長感恩・5 跳舞，都要<b>連按兩下</b>・空白鍵 暫停・<b>0</b> 停（回到原本畫面）・<b>M</b>（或左下角「MV」）一鍵回婚紗MV輪播；<b>畫面跑錯</b>：大螢幕鍵盤（或簡報筆）都連按兩下：→ ↓／下一頁＝照順序走下一格（走到影片就播；要跳過影片請點左下角小點）、← ↑／上一頁＝退回上一個畫面；整場進度也跟著改，投影看不到按鈕；或滑鼠動一下，左下角出現 1～5 和停，按鈕前後的小點照時間順序各代表一個靜止畫面（迎賓・開席・準備好・新人進場・敬酒・二次進場・問答・送客・謝謝），點兩下換過去，整場進度也跟著改</p></details>');
   }
   function msg(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
 
@@ -281,7 +287,7 @@
 
   // ---------- 皓柔知多少（主持人控制） ----------
   // 正確答案（給主持人看；要跟 app.gs 的 APP_QUIZ 一樣）
-  var QA = [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3];
+  var QA = [2, 2, 1, 1, 2, 3, 0, 1, 2, 1, 0, 2, 3];   // 要跟 app.gs 的 APP_QUIZ 一樣（12-15：第 3 題 2 年＝第 2 個、第 5 題一起哭）
   var Q = window.QUIZ, OPTS = window.QUIZ_OPT, qs = null, qTimer = null, qBusy = false, qTick = null;
   var PH = { wait: "等待畫面", q: "作答中", rev: "公布答案", board: "排行榜", end: "最終排名" };
   for (var qi = 0; qi < Q.length; qi++) { var jb = document.createElement("button"); jb.type = "button"; jb.textContent = qi + 1; jb.setAttribute("data-q", qi); $("qJump").appendChild(jb); }
@@ -302,8 +308,19 @@
     var left = qs.ph === "q" ? Math.max(0, Math.ceil((qs.t0 + qs.lim - (Date.now() - qOff)) / 1000)) : null;
     $("qStat").innerHTML = "已加入 <b>" + (qs.np || 0) + "</b> 人" + (qs.ph === "q" ? "・已作答 <b>" + (qs.cnt || 0) + "</b> 人・" + (left ? "剩 <b>" + left + "</b> 秒" : "<b>時間到</b>") + (qs.np > 0 && qs.cnt >= qs.np ? '<br><span class="qall">✓ 全員作答完畢，可以公布答案</span>' : "") : "");
     $("qCur").innerHTML = qd ? "<p>" + esc(qd.zh) + "</p><small>答案：" + OPTS[QA[qs.q]].s + " " + esc(qd.o[QA[qs.q]][0]) + (qd.rev && qd.rev.live ? "　🎤 揭曉後請柔柔現場吹口哨" : "") + "</small>" : "<p>大螢幕正在等大家加入</p>";
-    $("qMain").textContent = nx ? nx.t : "遊戲結束 ♡";
+    $("qMain").textContent = nx ? "⏭ 下一步：" + nx.t.replace(" ▶", "") : "遊戲結束 ♡";
     $("qMain").disabled = !nx || qBusy;
+    // 自動進行的大按鈕＋倒數
+    var A = qAutoBtn(); $("qAuto").textContent = A.t; $("qAuto").disabled = !A.op || qBusy; $("qAuto").classList.toggle("ghost", A.op === "pause");
+    var nowS = Date.now() - qOff, live = qd && qd.rev && qd.rev.live;
+    if (qs.auto && !qs.hold && (qs.ph === "rev" || qs.ph === "board") && !(qs.ph === "rev" && live)) {
+      var dw = Math.max(0, Math.ceil((qs.pt + (qs.ph === "rev" ? 8000 : 6000) - nowS) / 1000));
+      $("qStat").innerHTML += "<br>" + dw + " 秒後自動" + (qs.q >= Q.length - 1 ? "公布最終排名" : qs.ph === "rev" ? "看排行榜" : "出第 " + (qs.q + 2) + " 題");
+    } else if (qs.hold) $("qStat").innerHTML += '<br><span class="qall">⏸ 暫停中（按「繼續」）</span>';
+    else if (qs.ph === "rev" && live && qs.auto) $("qStat").innerHTML += '<br><span class="qall">🎤 柔柔表演中，表演完按「繼續」</span>';
+    // 答題分佈
+    var dist = qs.ph === "rev" && qs.dist, tot = dist ? dist.reduce(function (a, b) { return a + (b || 0); }, 0) : 0;
+    $("qDist").innerHTML = dist && qd ? [0, 1, 2, 3].map(function (k) { var n = dist[k] || 0; return '<div class="qdr' + (k === QA[qs.q] ? " ok" : "") + '"><span>' + OPTS[k].s + " " + esc(qd.o[k][0]) + '</span><i style="width:' + Math.round(n / Math.max(1, tot) * 100) + '%;background:' + OPTS[k].c + '"></i><b>' + n + " 人</b></div>"; }).join("") : "";
     $("qJump").querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === qs.q && qs.ph !== "wait"); b.disabled = qBusy; });
     qPlayers();
   }
@@ -338,9 +355,19 @@
     }).catch(function (e) { qMsg("沒有成功（" + (e && e.message || "網路不穩") + "），請再按一次", "err"); })
       .then(function () { qBusy = false; qDraw(); });
   }
+  function qAutoBtn() {   // 開始／暫停／繼續
+    if (!qs) return { t: "—" };
+    if (qs.ph === "end") return { t: "問答結束 ♡" };
+    var qd = Q[qs.q], live = qd && qd.rev && qd.rev.live;
+    if (!qs.auto) return { t: qs.q < 0 ? "▶ 開始（之後自動進行）" : "▶ 開始自動進行", op: "start" };
+    if (qs.hold) return { t: "▶ 繼續", op: "resume" };
+    if (qs.ph === "rev" && live) return { t: "▶ 柔柔表演完了，繼續", op: "next" };
+    return { t: "⏸ 暫停", op: "pause" };
+  }
+  $("qAuto").onclick = function () { var A = qAutoBtn(); if (A.op) qCall({ op: A.op }); };
   $("qMain").onclick = function () {
     var nx = qNext(); if (!nx) return;
-    var go = function () { qCall({ op: nx.op, q: nx.q != null ? nx.q : "" }); };
+    var go = function () { qCall({ op: "next" }); };
     // 時間還沒到就要公布：按兩下才算（時間到會自動公布；手機跳不出 confirm）
     if (nx.op === "rev" && qs.t0 + qs.lim + 3000 - (Date.now() - qOff) > 0) { twice($("qMain"), "還沒到時間！再按一次：提早公布", go); return; }
     go();

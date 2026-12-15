@@ -253,7 +253,7 @@
 
   function out(c) {
     var first = $("fRes").hidden;
-    if (pick.parentNode !== $("fPickSlot")) { $("fPickSlot").appendChild(pick); $("fPickSlot").appendChild(colorRow); $("fPickSlot").appendChild(nameRow); }   // 已經搬過就不要再搬（再搬會讓相框列跳回第一個） $("fTip").classList.remove("gone"); clearTimeout(window.__fTipT); window.__fTipT = setTimeout(function () { $("fTip").classList.add("gone"); }, 3000);   // 有照片後：相框列移到大圖正下方
+    if (pick.parentNode !== $("fPickSlot")) { $("fPickSlot").appendChild(pick); $("fPickSlot").appendChild(colorRow); $("fPickSlot").appendChild(nameRow); }   /* 已經搬過就不要再搬（再搬會讓相框列跳回第一個） */ $("fTip").classList.remove("gone"); clearTimeout(window.__fTipT); window.__fTipT = setTimeout(function () { $("fTip").classList.add("gone"); }, 3000);   // 有照片後：相框列移到大圖正下方
     $("fRes").hidden = false; $("fStart").hidden = true; $("fMsg").textContent = ""; $("fHint").textContent = INLINE ? T("在 LINE 裡：按「存到手機」後長按照片儲存") : IOS ? T("iPhone 按「存到手機」後，請點「儲存影像」") : ""; if (upEl) upBox("");
     if (first) $("fRes").scrollIntoView({ behavior: "smooth", block: "start" });
   }
