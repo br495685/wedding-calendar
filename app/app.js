@@ -333,7 +333,7 @@
         if (prev !== null && prev !== j.step) recPop = true;   // 換階段：推薦卡閃一下＋輕震（只在畫面開著時）
         if ((j.step === 3 || j.step === 5) && (prev !== null ? prev !== j.step : Date.now() - (j.at || 0) < 180000)) celebrate(j.step);
         state = { step: j.step, at: j.at || 0, ok: true, fetched: Date.now() };
-        quizLive(!!j.qz);
+        quizLive(!!j.qz && (j.step === 5 || j.step === 6));   // 只在二進、問答兩段才喊「進行中」（新人 12-15：開席放愛情MV時首頁卻推皓柔知多少）
         if (prev !== null && prev !== j.step && APP.view) stageBar(j.step);   // 正在別頁（例如拍合照）：上方跳一條提醒
         try { localStorage.setItem("appProgress", JSON.stringify(state)); } catch (e) {}
         render();
