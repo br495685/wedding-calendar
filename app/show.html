@@ -65,13 +65,25 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
 /* 操作的人才看得到的小提示（角落、很小、3 秒消失） */
 #hint{position:fixed;right:14px;bottom:12px;z-index:20;font:15px sans-serif;color:rgba(120,90,70,.8);background:rgba(255,255,255,.75);padding:4px 10px;border-radius:8px;display:none}
 #hint.on{display:block}
-#pad{position:fixed;left:12px;bottom:34px;z-index:21;display:none;gap:8px}
-#pad.on{display:flex}
-#pad button{min-width:58px;height:58px;padding:0 8px;border-radius:14px;border:1px solid rgba(120,90,70,.35);background:rgba(255,255,255,.88);color:#7a4a3a;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
-#pad button b{font:600 22px sans-serif}
-#pad button small{font:13px sans-serif;color:#9a7a6a}
-#pad button.stop{margin-left:6px;border-color:rgba(169,72,78,.5)}
-#hud{position:fixed;left:10px;bottom:8px;z-index:9;font:12px sans-serif;color:rgba(120,90,70,.35)}
+#pad{position:fixed;left:10px;bottom:10px;z-index:21;display:none;align-items:center;gap:0}
+#pad.on,#pad2.on{display:flex}
+#pad2{position:fixed;right:10px;bottom:10px;z-index:21;display:none;align-items:center}
+#pad2 button{height:58px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+body.padon #hint{bottom:78px}
+body.idle,body.idle *{cursor:none!important}
+#pad button{width:22px;height:58px;padding:0;margin:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#pad button i{display:block;width:8px;height:8px;border-radius:50%;background:rgba(120,90,70,.35)}
+#pad button:hover i{background:rgba(169,72,78,.75)}
+#pad button.cur i{background:#a9484e}
+#pad button.arm i{background:#a9484e;box-shadow:0 0 0 4px rgba(169,72,78,.25)}
+#pad .gap{width:12px}
+#pad button.k,#pad2 button.k{width:auto;min-width:58px;margin:0 3px;padding:0 8px;border-radius:14px;border:1px solid rgba(120,90,70,.35);background:rgba(255,255,255,.88);color:#7a4a3a;flex-direction:column;gap:1px;line-height:1}
+#pad button.k b,#pad2 button.k b{font:600 22px sans-serif}
+#pad button.k small,#pad2 button.k small{font:13px sans-serif;color:#9a7a6a}
+#pad button.k:hover,#pad2 button.k:hover{border-color:#a9484e}
+#pad2 button.stop{border-color:rgba(169,72,78,.5)}
+#pad2 button.mvb b{font-size:18px}
+#hud{position:fixed;left:300px;bottom:8px;z-index:9;font:12px sans-serif;color:rgba(120,90,70,.35)}
 /* 開始前的設定 */
 #setup{position:fixed;inset:0;z-index:30;background:#f6efe3;display:flex;align-items:flex-start;justify-content:center;font-size:19px;overflow:auto}
 #setup .box{background:#fff;border-radius:22px;padding:28px 38px;max-width:720px;width:92%;box-shadow:0 10px 30px rgba(92,60,42,.15);line-height:1.6;margin:24px 0}
@@ -143,7 +155,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function fit() { var s = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = "translate(-50%,-50%) scale(" + s + ")"; }
   addEventListener("resize", fit); fit();
   function on(id, v) { $(id).classList.toggle("on", !!v); }
-  function hud(t) { $("hud").textContent = t || ""; }
+  function hud(t) { $("hud").textContent = FAST || DEMO ? t || "" : ""; }   // 角落狀態字只在測試時顯示
   var hintT;
   function hint(t) { var h = $("hint"); clearTimeout(hintT); h.textContent = t; h.classList.toggle("on", !!t); if (t) hintT = setTimeout(function () { h.classList.remove("on"); }, 3000); }
 
@@ -282,8 +294,11 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     if (step >= ST.toast) return "rot";
     return "mvonly";
   }
+  var force = null;   // 左下角「畫面」小按鈕手動指定（同一段內有效，換段自動取消）
   function wanted() {
     if (filmNo) return "film";
+    if (force && force.step === step) return force.w;
+    force = null;
     if (view === "black" && !hold) return "black";
     if (manualQ !== null) return manualQ ? "quiz" : baseOf();
     if (quizLive) return "quiz";
@@ -305,8 +320,9 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     if (!started) return;
     var w = wanted();
     $("nowln").textContent = stepName(step) ? "現在・" + stepName(step) : "";
+    markView();
     if (w === view) return;
-    view = w;
+    view = w; markView();
     clearTimeout(timer);
     if (w !== "film") { on("film", false); try { film.pause(); } catch (e) {} }
     on("black", w === "black");
@@ -362,7 +378,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function playFilm(n) {
     if (!files[n]) { hint("沒有選" + FN[n] + "的檔案"); return; }
     userPause = false; clearInterval(dzFade); if (!dz.paused) { dz.pause(); dz.currentTime = 0; dz.volume = 1; dzK = ""; }   // 跳舞／一進音樂在放時按影片：音樂先停
-    if (!filmNo) prevHold = hold; filmNo = n; clearTimeout(filmT); hold = null;   // 記住播之前的畫面：按錯時 Esc 回到原畫面
+    if (!filmNo) prevHold = force && force.step === step && force.w.indexOf("card:") === 0 ? { k: force.w.slice(5), step: step } : hold; force = null; filmNo = n; clearTimeout(filmT); hold = null;   // 記住播之前的畫面：按錯時 Esc 回到原畫面
     music(false); on("black", true);                 // 畫面慢慢暗下、音樂淡出
     film.src = files[n]; film.muted = false; film.volume = 1;
     try { film.currentTime = 0; } catch (e) {}
@@ -425,16 +441,24 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
   function onKey(e) {
     if (e.code === "Space" && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
     var c = e.code || "", k = (e.key || "").toLowerCase(), m = c.match(/^(?:Digit|Numpad)([0-9])$/);
-    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q";
+    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "PageDown" || c === "PageUp") k = c === "PageDown" ? "next" : "prev"; else if (c === "ArrowRight" || c === "ArrowLeft") { if (view === "quiz") return; k = c === "ArrowRight" ? "next" : "prev"; }
     if (e.isComposing && !m && c !== "Escape" && c !== "Space") return;
     handleKey(k, e);
   }
   addEventListener("keydown", onKey, true);
   // 問答畫面（iframe）拿到焦點時，按鍵也要有效
-  $("quiz").addEventListener("load", function () { try { $("quiz").contentWindow.addEventListener("keydown", onKey, true); } catch (e) {} });
+  $("quiz").addEventListener("load", function () { try { $("quiz").contentWindow.addEventListener("keydown", onKey, true); $("quiz").contentWindow.addEventListener("mousemove", function () { showPad(); }); $("quiz").contentWindow.addEventListener("touchstart", function () { showPad(); }, { passive: true }); } catch (e) {} });   // 問答畫面裡動滑鼠也叫出左下角按鈕
   function handleKey(k, e) {
     e = e || { preventDefault: function () {} };
     if (!started) { if (/^[1-5]$/.test(k)) hint("請先在設定頁按「開始」"); return; }
+    // MV（M 鍵或左下角「MV」）：一鍵回到這一段的婚紗MV輪播（敬酒以前只放婚紗MV；敬酒起婚紗MV⇄照片），不改整場進度；正在播的影片／音樂也會停（新人 12-15：要能無腦點回MV）
+    if (k === "m") {
+      if (filmNo) { clearTimeout(filmT); filmNo = ""; prevHold = null; on("black", false); try { film.pause(); } catch (x) {} }
+      if (!dz.paused) { clearInterval(dzFade); dz.pause(); dz.currentTime = 0; dz.volume = 1; dzK = ""; }
+      userPause = false; hold = null; manualQ = null; force = { w: step >= ST.toast && step <= N ? "rot" : "mvonly", step: step }; view = ""; apply(); hint("✓ 回到婚紗MV" + (force.w === "rot" ? "⇄照片" : "")); return;
+    }
+    // → ／ ← （或簡報筆的翻頁鍵）：照時間順序換到下一個／上一個靜止畫面，連按兩下才換，整場進度也跟著改（筆電只能鏡像投影、不想讓賓客看到按鈕時用）
+    if (k === "next" || k === "prev") { e.preventDefault(); if (sArm >= 0 && navDir === k) { pickScreen(sArm); navDir = ""; return; } navDir = k; var ci = curScreen(), ni = ci; do { ni += k === "next" ? 1 : -1; } while (ni >= 0 && ni < SCR.length && typeof SCR[ni] === "string"); if (ni >= 0 && ni < SCR.length) pickScreen(ni); return; }
     if (k === "0" || k === "backspace" || k === "delete" || k === "s") k = "escape";
     // 按鍵照當天順序（新人 12-15）：1 愛情MV、2 開場、3 一進音樂、4 成長感恩MV、5 跳舞音樂；程式內部仍用 1/2/3=影片、4=跳舞、5=一進
     if (k === "3" || k === "4" || k === "5") k = { "3": "i5", "4": "i3", "5": "i4" }[k];
@@ -459,18 +483,56 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
       else { try { mv.play().catch(function () {}); } catch (x) {} music(want === 1); hint("▶ 繼續"); }
     }
     else if (k === "escape" && filmNo) { stopFilm(); }
-    else if (k === "escape") { hint("婚紗MV／照片是主畫面，不用停；要暫停請按空白鍵"); }
-    else if (k === "q") { manualQ = !(view === "quiz"); view = ""; apply(); }
+    else if (k === "escape") { hint("沒有在播影片或音樂；要暫停請按空白鍵，要換畫面請用 → ←"); }
+    else if (k === "q") { force = null; manualQ = !(view === "quiz"); view = ""; apply(); }
   }
-  // 沒有鍵盤時（平板、手機測試）：滑鼠移動／點一下畫面，左下角出現 1 2 3 4 5 按鈕，3 秒後收起
+  // 左下角一排很小的點（新人 12-15：「非常小的點就好，我們自己知道怎麼按」「每個點代表一個靜止的畫面」「時序上點的位置要正確」）
+  // 實心點＝一個靜止畫面，點兩下就換過去，整場進度也一起改（跟管理頁一樣，大家手機也會跟著換）；
+  // 中間的空心小點＝1～5（都點兩下）；最後空一格的方點＝停
   var pad = document.createElement("div"); pad.id = "pad";
-  // 照當天順序排，數字旁寫小字（新人 12-15）
-  pad.innerHTML = [["1", "愛情"], ["2", "開場"], ["3", "一進"], ["4", "成長"], ["5", "二進"]].map(function (x) { return '<button type="button" data-k="' + x[0] + '"><b>' + x[0] + "</b><small>" + x[1] + "</small></button>"; }).join("") + '<button type="button" data-k="escape" class="stop"><b>停</b><small>0</small></button>';
+  var SCR = [
+    { l: "迎賓・婚紗MV", st: 1 }, { l: "開席・婚紗MV", st: 2 }, "1", { l: "準備好迎接新人了嗎？", st: 2, hold: "ready" }, "2",
+    { l: "新人進場", st: 3 }, "3", { l: "敬酒・婚紗MV⇄照片", st: 4 }, "4", { l: "新人二次進場", st: 5 }, "5",
+    { l: "皓柔知多少", st: 6 }, { l: "送客・婚紗MV⇄照片", st: 7 }, { l: "謝謝你們（結束）", st: N + 1 }];
+  var KN = { "1": "愛情", "2": "開場", "3": "一進", "4": "成長", "5": "二進" };
+  pad.innerHTML = SCR.map(function (x, i) {
+    return typeof x === "string" ? '<button type="button" class="k" data-k="' + x + '"><b>' + x + "</b><small>" + KN[x] + "</small></button>"
+      : '<button type="button" data-c="' + i + '" title="' + x.l + '"><i></i></button>';
+  }).join("") + '';
   document.body.appendChild(pad);
-  var padT;
-  function showPad() { if (!started) return; pad.classList.add("on"); clearTimeout(padT); padT = setTimeout(function () { pad.classList.remove("on"); }, 3000); }
+  // 右下角：補救用的「停」「MV」（跟左下角分開，按 5 時不會誤按到停；新人 12-15）
+  var pad2 = document.createElement("div"); pad2.id = "pad2";
+  pad2.innerHTML = '<button type="button" class="k stop" data-k="escape"><b>停</b><small>0</small></button><button type="button" class="k mvb" data-k="m"><b>MV</b><small>回輪播</small></button>';
+  document.body.appendChild(pad2);
+  var sArm = -1, sArmT, sBusy = false;
+  var navDir = "";
+  function curScreen() { var last = 0, x; for (var i = 0; i < SCR.length; i++) { x = SCR[i]; if (typeof x === "string") continue; if (isCur(x)) return i; if (x.st <= step) last = i; } return last; }
+  function isCur(x) { return x.st === step && (x.hold ? view === "card:" + x.hold : view !== "card:ready"); }
+  function markView() { [].forEach.call(pad.querySelectorAll("[data-c]"), function (b) { var i = +b.getAttribute("data-c"); b.classList.toggle("cur", isCur(SCR[i])); b.classList.toggle("arm", i === sArm); }); }
+  function pickScreen(i) {   // 點兩下才換，避免誤觸
+    var x = SCR[i];
+    if (sArm !== i) { sArm = i; markView(); hint("再點一次：換到「" + x.l + "」" + (x.st !== step ? "（整場進度也會改）" : "")); clearTimeout(sArmT); sArmT = setTimeout(function () { sArm = -1; markView(); }, 3000); return; }
+    sArm = -1; clearTimeout(sArmT); markView();
+    function show() {
+      if (filmNo) { clearTimeout(filmT); filmNo = ""; prevHold = null; on("black", false); try { film.pause(); } catch (e) {} }
+      hold = x.hold ? { k: x.hold, step: step } : null; force = null; manualQ = null; view = ""; apply(); hint("✓ 已換到「" + x.l + "」");
+    }
+    if (x.st === step) { show(); return; }
+    if (sBusy) return; sBusy = true; hint("更新中…");
+    APP.call({ action: "setProgress", step: x.st, pw: tpw }, 5).then(function (j) {
+      sBusy = false;
+      if (j && j.ok) { step = j.step; show(); }
+      else hint(j && j.err === "pw" ? "密碼不對，請到管理頁改" : "沒有成功，請再點兩下");
+    }).catch(function () { sBusy = false; hint("網路不穩，沒有成功，請再點兩下"); });
+  }
+  // 滑鼠動一下（或碰一下螢幕）才出現；1.2 秒沒動就收起來、藏游標（新人 12-15：要更快消失）；滑鼠停在上面或點了第一下時不收
+  var padT, padIn = false;
+  function hidePad() { if (padIn || sArm >= 0 || armed) { padT = setTimeout(hidePad, 400); return; } pad.classList.remove("on"); pad2.classList.remove("on"); document.body.classList.remove("padon"); document.body.classList.add("idle"); }
+  function showPad() { document.body.classList.remove("idle"); clearTimeout(padT); if (!started) return; pad.classList.add("on"); pad2.classList.add("on"); document.body.classList.add("padon"); padT = setTimeout(hidePad, 1200); }
+  [pad, pad2].forEach(function (el) { el.addEventListener("mouseenter", function () { padIn = true; }); el.addEventListener("mouseleave", function () { padIn = false; }); });
   addEventListener("mousemove", showPad); addEventListener("touchstart", showPad, { passive: true });
-  pad.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; handleKey(b.getAttribute("data-k")); b.blur(); showPad(); });
+  pad.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-c")) pickScreen(+b.getAttribute("data-c")); else handleKey(b.getAttribute("data-k")); b.blur(); showPad(); });
+  pad2.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.hasAttribute("data-c")) pickScreen(+b.getAttribute("data-c")); else handleKey(b.getAttribute("data-k")); b.blur(); showPad(); });
 
   // ===== 開始 =====
   $("go").onclick = function () {
@@ -478,7 +540,7 @@ video.v{position:absolute;inset:0;width:100%;height:100%;background:#000}
     try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); } catch (e) {}
     try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}
     document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
-    music(true); apply();
+    music(true); apply(); padT = setTimeout(hidePad, 1200);
   };
   poll();
   APP._show = function () { return { view: view, sub: sub, step: step, film: filmNo, vol: +vol.toFixed(2), want: want, mvMuted: mv.muted, filmMuted: film.muted, song: bi, dz: !dz.paused, dzK: dzK }; };
