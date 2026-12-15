@@ -302,7 +302,7 @@ body.idle,body.idle *{cursor:none!important}
     force = null;
     if (view === "black" && !hold) return "black";
     if (manualQ !== null) return manualQ ? "quiz" : baseOf();
-    if (quizLive) return "quiz";
+    if (quizLive && step >= ST.enter2 && step <= ST.quiz) return "quiz";   // 問答進行中自動切過去，只在二進～問答這兩段（新人 12-15：進度退回「還沒開始」，大螢幕還停在問答）
     if (hold && hold.step === step) return "card:" + hold.k;
     hold = null;
     return baseOf();
@@ -508,7 +508,8 @@ body.idle,body.idle *{cursor:none!important}
   // 中間的空心小點＝1～5（都點兩下）；最後空一格的方點＝停
   var pad = document.createElement("div"); pad.id = "pad";
   var SCR = [
-    { l: "迎賓・婚紗MV", st: 1, v: "mvonly" }, { l: "開席・婚紗MV", st: 2, v: "mvonly" }, "1", { l: "準備好迎接新人了嗎？", st: 2, hold: "ready", v: "card:ready" }, "2",
+    // 大螢幕上迎賓和開席一樣，合成一點（新人 12-15）；點它時進度已在迎賓或開席就不改
+    { l: "迎賓／開席・婚紗MV", st: 2, lo: 0, v: "mvonly" }, "1", { l: "準備好迎接新人了嗎？", st: 2, hold: "ready", v: "card:ready" }, "2",
     { l: "新人進場", st: 3, v: "card:enter" }, "3", { l: "敬酒・婚紗MV⇄照片", st: 4, v: "rot" }, "4", { l: "新人二次進場", st: 5, v: "card:enter2" }, "5",
     { l: "皓柔知多少", st: 6, v: "quiz" }, { l: "送客・婚紗MV⇄照片", st: 7, v: "rot" }, { l: "謝謝你們（結束）", st: N + 1, v: "card:end" }];
   var KN = { "1": "愛情", "2": "開場", "3": "一進", "4": "成長", "5": "二進" };
@@ -536,17 +537,17 @@ body.idle,body.idle *{cursor:none!important}
     armed = ""; handleKey(u); handleKey(u);
   }
   function curScreen() { var last = 0, x; for (var i = 0; i < SCR.length; i++) { x = SCR[i]; if (typeof x === "string") continue; if (isCur(x)) return i; if (x.st <= step) last = i; } return last; }
-  function isCur(x) { return view === x.v && (x.v === "mvonly" || x.v === "rot" ? x.st === step : true); }
+  function isCur(x) { return view === x.v && (x.v === "mvonly" || x.v === "rot" ? (x.lo != null ? step >= x.lo && step <= x.st : x.st === step) : true); }
   function markView() { [].forEach.call(pad.querySelectorAll("[data-c]"), function (b) { var i = +b.getAttribute("data-c"); b.classList.toggle("cur", isCur(SCR[i])); b.classList.toggle("arm", i === sArm); }); }
   function pickScreen(i) {   // 點兩下才換，避免誤觸
     var x = SCR[i];
-    if (sArm !== i) { sArm = i; markView(); hint("再點一次：換到「" + x.l + "」" + (x.st !== step ? "（整場進度也會改）" : "")); clearTimeout(sArmT); sArmT = setTimeout(function () { sArm = -1; markView(); }, 3000); return; }
+    if (sArm !== i) { sArm = i; markView(); hint("再點一次：換到「" + x.l + "」" + (x.st !== step && !(x.lo != null && step >= x.lo && step <= x.st) ? "（整場進度也會改）" : "")); clearTimeout(sArmT); sArmT = setTimeout(function () { sArm = -1; markView(); }, 3000); return; }
     sArm = -1; clearTimeout(sArmT); markView();
     function show() {
       if (filmNo) { clearTimeout(filmT); filmNo = ""; prevHold = null; on("black", false); try { film.pause(); } catch (e) {} }
       hold = x.hold ? { k: x.hold, step: step } : null; force = null; manualQ = null; view = ""; apply(); hint("✓ 已換到「" + x.l + "」");
     }
-    if (x.st === step) { show(); return; }
+    if (x.st === step || (x.lo != null && step >= x.lo && step <= x.st)) { show(); return; }
     if (sBusy) return; sBusy = true; hint("更新中…");
     APP.call({ action: "setProgress", step: x.st, pw: tpw }, 5).then(function (j) {
       sBusy = false;
