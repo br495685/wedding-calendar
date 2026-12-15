@@ -353,7 +353,7 @@
   $("qBoard").onclick = function () { qCall({ op: "board" }); };
   // 手機上 confirm() 跳不出來（新人 12-15），改成按兩下確認
   $("qWait").onclick = function () { twice($("qWait"), "再按一次：大螢幕回到等待畫面", function () { qCall({ op: "wait" }); }); };
-  $("qReset").onclick = function () { twice($("qReset"), "再按一次：清空分數和名單，從第 1 題重來", function () { qCall({ op: "reset", all: "1" }); });   // 名單也清（壓力測試的假玩家）；開著小站的手機會自動重新加入 };
+  $("qReset").onclick = function () { twice($("qReset"), "再按一次：清空分數和名單，從第 1 題重來", function () { qCall({ op: "reset", all: "1" }); }); };   // 名單也清（壓力測試的假玩家）；開著小站的手機會自動重新加入
   var qGetting = false;
   function qLoad() {
     clearTimeout(qTimer); clearInterval(qTick);
