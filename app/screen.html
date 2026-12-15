@@ -247,7 +247,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   }
   function show() {
     var x = steps[si], qd = Q[x.q];
-    st = { q: x.q, ph: x.ph, t0: Date.now(), lim: 20000, np: 0, cnt: 0, dbl: x.q === Q.length - 1 ? 1 : 0, top: [] };
+    st = { q: x.q, ph: x.ph, t0: Date.now(), lim: x.q < 4 ? 15000 : x.q < 9 ? 12000 : 10000, np: 0, cnt: 0, dbl: x.q === Q.length - 1 ? 1 : 0, top: [] };
     if (x.ph === "rev") st.ans = KEY[x.q];
     off = 0; render();
   }

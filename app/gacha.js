@@ -330,7 +330,7 @@
   $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(showInGrid, 150); setTimeout(storyPrompt, 1600); };
   $("gModal").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
   // 點卡片本身＝收進收藏；點扭蛋機＝轉一下（跟下面的大按鈕一樣）
-  $("gCard").addEventListener("click", function () { $("gClose").click(); });
+  $("gCard").addEventListener("click", function () { if (this.classList.contains("canflip")) return; $("gClose").click(); });   // 可翻面的變身卡：點卡片是翻面（新人 12-15），收藏請按下面的按鈕
   $("gMachBox").addEventListener("click", function () {
     var b = $("gSpin"); if (APP.gated() || busy || b.disabled || b.hidden || !$("gCap").hidden) return;
     b.click();
