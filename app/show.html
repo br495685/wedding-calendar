@@ -225,7 +225,7 @@ body.idle,body.idle *{cursor:none!important}
 
   // ===== 二進跳舞音樂：按 4 兩下播放，畫面不變；播放中空白鍵暫停、Esc 停 =====
   var dz = new Audio(); dz.volume = 1;
-  dz.addEventListener("ended", function () { hint(""); dzK = ""; apply(); });   // 一進／跳舞音樂自己播完：背景歌單接回來
+  dz.addEventListener("ended", function () { hint(""); dzK = ""; dzDoneStep = step; apply(); });   // 一進／跳舞音樂自己播完：背景歌單接回來
   function dzFade_on() { return dz.volume < 1 && !dz.paused; }
   function UK(k) { return { "3": "4", "4": "5", "5": "3" }[k] || k; }   // 內部編號 → 鍵盤上的數字
   var TN = { "4": "二進跳舞音樂", "5": "一進音樂" }, dzK = "", dzFade;
@@ -234,8 +234,17 @@ body.idle,body.idle *{cursor:none!important}
     if (!files[n]) { hint("沒有選" + TN[n] + "的檔案"); return; }
     clearInterval(dzFade); dzK = n;
     music(false); vol = 0; au.volume = 0; au.pause();   // 背景歌單先停
-    dz.src = files[n]; dz.volume = 1; dz.currentTime = 0; dz.play().catch(function () {});
+    // 一進音樂：約 2.5 秒漸強進來（新人 12-15）；跳舞音樂直接開始
+    var fin = n === "5";
+    dz.src = files[n]; dz.volume = fin ? 0 : 1; dz.currentTime = 0; dz.play().catch(function () {});
+    if (fin) dzFade = setInterval(function () { if (dz.paused) { clearInterval(dzFade); return; } dz.volume = Math.min(1, dz.volume + 0.08); if (dz.volume >= 1) clearInterval(dzFade); }, 200);
     hint("♪ " + TN[n] + "播放中（空白鍵暫停、0 停）"); setTimeout(function () { if (!dz.paused) hint(""); }, 4000);
+  }
+  // 進度一換到「新人進場」就自動放一進音樂（新人 12-15）：不用另外按 3；已經在放、或正在播影片就不重來
+  var dzDoneStep = -1;   // 這一段的一進／跳舞音樂已經放過（放完或被停掉）
+  function autoEnter(prev) {
+    if (!started || prev >= ST.enter || step !== ST.enter || filmNo || !dz.paused || !files["5"]) return;
+    playDance("5");
   }
   function fadeDz() {   // 換段時慢慢收掉（約 3 秒），不要突然停
     clearInterval(dzFade);
@@ -322,7 +331,9 @@ body.idle,body.idle *{cursor:none!important}
     var w = wanted();
     $("nowln").textContent = stepName(step) ? "現在・" + stepName(step) : "";
     markView();
-    music(!(w === "film" || w === "black" || w === "card:enter" || w === "card:enter2") && !(dz && !dz.paused));
+    // 新人進場／二次進場畫面：一進／跳舞音樂放完之後，背景歌單接上來當橋段（新人 12-15：跳完舞直接接問答怪怪的）
+    var quietCard = (w === "card:enter" || w === "card:enter2") && dzDoneStep !== step;
+    music(!(w === "film" || w === "black" || quietCard) && !(dz && !dz.paused));
     if (!dz.paused && !dzFade_on() && ((dzK === "4" && w !== "card:enter2") || (dzK === "5" && w !== "card:enter"))) fadeDz();   // 離開二進／進場就慢慢收掉
     if (w === view) return;
     view = w; markView();
@@ -412,7 +423,7 @@ body.idle,body.idle *{cursor:none!important}
     Promise.all([a.catch(function () { return null; }), b.catch(function () { return null; })]).then(function (r) {
       var p = r[0], q = r[1];
       if (p && p.ok && typeof p.step === "number" && p.step !== step) {
-        step = p.step; manualQ = null;
+        var prevS = step; step = p.step; manualQ = null; autoEnter(prevS);
         if (view === "black" && step >= ST.enter) view = "";   // 已經按到新人進場：離開暗場
       }
       if (q && q.ok) {
@@ -488,7 +499,7 @@ body.idle,body.idle *{cursor:none!important}
     }
     if (!dz.paused || dz.currentTime > 0 && !dz.ended) {
       if (k === " ") { e.preventDefault(); dz.paused ? dz.play() : dz.pause(); return; }
-      if (k === "escape") { clearInterval(dzFade); dz.pause(); dz.currentTime = 0; dz.volume = 1; dzK = ""; hint(""); apply(); return; }
+      if (k === "escape") { clearInterval(dzFade); dz.pause(); dz.currentTime = 0; dz.volume = 1; dzK = ""; dzDoneStep = step; hint(""); apply(); return; }
     }
     if (k === "1" || k === "2" || k === "3") {
       if (armed === k) { armed = ""; clearTimeout(armT); hint(""); playFilm(k); }
@@ -551,7 +562,7 @@ body.idle,body.idle *{cursor:none!important}
     if (sBusy) return; sBusy = true; hint("更新中…");
     APP.call({ action: "setProgress", step: x.st, pw: tpw }, 5).then(function (j) {
       sBusy = false;
-      if (j && j.ok) { step = j.step; show(); }
+      if (j && j.ok) { var prevS = step; step = j.step; show(); autoEnter(prevS); }
       else hint(j && j.err === "pw" ? "密碼不對，請到管理頁改" : "沒有成功，請再點兩下");
     }).catch(function () { sBusy = false; hint("網路不穩，沒有成功，請再點兩下"); });
   }
@@ -573,7 +584,7 @@ body.idle,body.idle *{cursor:none!important}
     music(true); apply(); padT = setTimeout(hidePad, 1200);
   };
   poll();
-  APP._show = function () { return { view: view, sub: sub, step: step, film: filmNo, vol: +vol.toFixed(2), want: want, mvMuted: mv.muted, filmMuted: film.muted, song: bi, dz: !dz.paused, dzK: dzK }; };
+  APP._show = function () { return { view: view, sub: sub, step: step, film: filmNo, vol: +vol.toFixed(2), want: want, mvMuted: mv.muted, filmMuted: film.muted, song: bi, dz: !dz.paused, dzK: dzK, dzv: +dz.volume.toFixed(2) }; };
 })();
 </script>
 </body>
