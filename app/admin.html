@@ -86,7 +86,7 @@
       <a class="qlt" href="show.html" target="_blank" rel="noopener">🎞️ 婚禮當天大螢幕（跟著當天進度自動換：婚紗MV、1／2／3 影片、賓客照片、問答）</a>
       <a class="qlt" href="screen.html?offline=1" target="_blank" rel="noopener">📴 網路斷掉的備案：大螢幕離線模式（筆電鍵盤 → 下一步、← 上一步，不計分）</a>
       <a class="qlt" href="loadtest.html">🧪 壓力測試（婚禮前試 90 人同時玩，當天不要按）</a>
-      <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">清空分數重新開始（試玩後用）</button>
+      <button class="bigbtn ghost" id="qReset" type="button" style="font-size:15px;min-height:44px;margin-top:22px;color:#b04a44">↺ 皓柔知多少從頭來過（清空分數，名單保留）</button>
     </div>
     <button class="bigbtn ghost" id="logoutBtn" type="button" style="font-size:16px;min-height:46px">登出</button>
   </div>
@@ -340,8 +340,10 @@
   }
   $("qMain").onclick = function () {
     var nx = qNext(); if (!nx) return;
-    if (nx.op === "rev" && !(qs.np > 0 && qs.cnt >= qs.np) && qs.t0 + qs.lim + 3000 - (Date.now() - qOff) > 0 && !confirm("還有人可能在送答案（網路慢的人），確定要現在公布嗎？\n建議等倒數結束再按。")) return;
-    qCall({ op: nx.op, q: nx.q != null ? nx.q : "" });
+    var go = function () { qCall({ op: nx.op, q: nx.q != null ? nx.q : "" }); };
+    // 時間還沒到就要公布：按兩下才算（時間到會自動公布；手機跳不出 confirm）
+    if (nx.op === "rev" && qs.t0 + qs.lim + 3000 - (Date.now() - qOff) > 0) { twice($("qMain"), "還沒到時間！再按一次：提早公布", go); return; }
+    go();
   };
   $("qJump").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
@@ -349,11 +351,9 @@
     qCall({ op: "open", q: k }, "要直接出第 " + (k + 1) + " 題嗎？（這題如果答過，會清掉重答）");
   };
   $("qBoard").onclick = function () { qCall({ op: "board" }); };
-  $("qWait").onclick = function () { qCall({ op: "wait" }, "大螢幕要回到等待畫面嗎？"); };
-  $("qReset").onclick = function () {
-    if (!confirm("要清空所有分數、作答，從頭開始嗎？（試玩完、正式開始前用）")) return;
-    qCall({ op: "reset", all: confirm("加入的名單也要清掉嗎？\n（按「確定」＝大家要重新輸入名字；按「取消」＝保留名單）") ? "1" : "0" });
-  };
+  // 手機上 confirm() 跳不出來（新人 12-15），改成按兩下確認
+  $("qWait").onclick = function () { twice($("qWait"), "再按一次：大螢幕回到等待畫面", function () { qCall({ op: "wait" }); }); };
+  $("qReset").onclick = function () { twice($("qReset"), "再按一次：清空分數，從第 1 題重來（名單保留）", function () { qCall({ op: "reset", all: "0" }); }); };
   var qGetting = false;
   function qLoad() {
     clearTimeout(qTimer); clearInterval(qTick);

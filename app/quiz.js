@@ -21,6 +21,8 @@
     "已送出 ✓": "ပို့ပြီးပါပြီ ✓",
     "等主持人公布答案…": "အဖြေ ကြေညာရန် စောင့်နေသည်…",
     "時間到！": "အချိန်ပြည့်ပါပြီ!",
+    "下一題開始就能作答 ♡": "နောက်မေးခွန်းကစပြီး ဖြေလို့ရပါပြီ ♡",
+    "這題來不及了，請看大螢幕，準備下一題": "ဒီမေးခွန်း မမီတော့ပါ၊ နောက်မေးခွန်းအတွက် အဆင်သင့်နေပါ",
     "沒作答": "မဖြေခဲ့",
     "答對": "မှန်",
     "準備作答": "ဖြေဖို့ အဆင်သင့်",
@@ -70,8 +72,14 @@
   // Apps Script 有時候回得很慢，用慢的那次去算時間差會差好幾秒；所以只在這次比之前快（或上次已經超過 2 分鐘）時才更新
   var bestRtt = 1e9, offAt = 0;
   function syncOff(t1, t2, sv) { var rtt = t2 - t1, stale = Date.now() - offAt > 120000; if (rtt <= bestRtt + 150 || stale) { off = (t1 + t2) / 2 - sv; offAt = Date.now(); bestRtt = stale ? rtt : Math.min(bestRtt, rtt); } }
+  var rejoining = false;
   var st = null, off = 0, mine = {}, timer = null, tick = null, busy = false, editing = false;
   try { mine = JSON.parse(localStorage.getItem("quizMine") || "{}"); } catch (e) {}
+  // 這一次出題（t0）的作答才算：測試完重玩、同一題重出時，不會沿用上一次的「已送出」（新人 12-15：還沒回答就顯示已送出）
+  // 晚加入（這題出了才加入、又沒答到）：不給看這題答案，改顯示「下一題開始就能作答」（新人 12-15）
+  function lateJoin() { var t = 0; try { t = +localStorage.getItem("quizJoinAt") || 0; } catch (e) {} return !!(st && st.t0 && t > st.t0); }
+  function lateCard(q) { return head(q) + '<div class="qcard qwait"><img class="qpose" src="img/pose/hello2.webp" alt=""><p class="qbig">' + T("下一題開始就能作答 ♡") + '</p><p class="qsub">' + T("這題來不及了，請看大螢幕，準備下一題") + "</p></div>"; }
+  function myAns(q) { var m = mine[q]; return m && st && m.t0 === st.t0 ? m : null; }
   function saveMine() { try { localStorage.setItem("quizMine", JSON.stringify(mine)); } catch (e) {} }
   function srvNow() { return Date.now() - off; }
 
@@ -92,7 +100,7 @@
     if (st && st.review && !editing) return renderReview();
     if (!joined || editing) return renderJoin();
     if (!st) { box.innerHTML = '<div class="qcard qwait"><p class="qbig">' + T("等主持人開始…") + "</p></div>"; return; }
-    var q = st.q, qd = Q[q], a = mine[q];
+    var q = st.q, qd = Q[q], a = myAns(q);
     if (st.ph === "wait" || q < 0 || !qd) {
       box.innerHTML = '<div class="qcard qwait"><img class="qpose" src="img/pose/hello2.webp" alt="">' +
         '<p class="qbig">' + T("等主持人開始…") + "</p><p class=\"qsub\">" + T("題目出來時，會自動出現在這裡 ♡") + "</p>" +
@@ -130,6 +138,7 @@
         }
         return;
       }
+      if (left <= 0 && lateJoin()) { box.innerHTML = lateCard(q); return; }
       if (left <= 0) { box.innerHTML = head(q) + '<div class="qcard"><p class="qbig">' + T("時間到！") + '</p><p class="qsub">' + T("這題沒有作答") + "</p></div>"; return; }
       box.innerHTML = head(q) + '<div class="qtime"><b id="qLeft">' + N(left) + '</b><small>' + T("秒") + '</small><i><span id="qBar"></span></i></div>' +
         '<h3 class="qtext">' + esc(L(qd)) + "</h3>" +
@@ -154,6 +163,7 @@
     // 公布答案／排行榜／結束：自己的成績
     var me = st.me || [0, 0, 0, -1];
     var rankLine = me[1] ? '<p class="qrank">' + (my() ? T("目前第") + " " + N(me[1]) : "目前第 <b>" + me[1] + "</b> 名") + '<small>' + T("總分") + " " + fmt(me[0]) + "</small></p>" : "";
+    if (st.ph === "rev" && !a && lateJoin()) { box.innerHTML = lateCard(q); return; }
     if (st.ph === "rev") {
       var ok = me[3] === 1, late = a && !a.ok && me[3] === -1, none = me[3] === -1 || !a;
       box.innerHTML = head(q) + '<div class="qcard qres ' + (ok ? "good" : "bad") + '">' +
@@ -219,7 +229,7 @@
       if (!n) { $("qMsg").textContent = T("請先寫名字喔"); return; }
       if (APP.hasMy(n)) { $("qMsg").textContent = T("名字請用中文或英文輸入"); return; }
       var btn = this.querySelector("button"); btn.disabled = true;
-      var done = function () { name = n; joined = true; editing = false; try { localStorage.setItem("quizName", n); localStorage.setItem("quizJoined", pid + "|" + n); } catch (x) {} render(); load(); };
+      var done = function () { name = n; joined = true; editing = false; try { localStorage.setItem("quizJoinAt", String(Math.round(srvNow())));  localStorage.setItem("quizName", n); localStorage.setItem("quizJoined", pid + "|" + n); } catch (x) {} render(); load(); };
       if (DEMO) return done();
       APP.call({ action: "qjoin", pid: pid, n: n }, 4).then(function (j) {
         if (j && j.ok) done(); else throw 0;
@@ -229,7 +239,7 @@
 
   // ---------- 作答 ----------
   function send(q, c, ms) {
-    var tag = Date.now(); mine[q] = { c: c, ms: ms, tag: tag }; saveMine(); render();
+    var tag = Date.now(); mine[q] = { c: c, ms: ms, tag: tag, t0: st && st.t0 }; saveMine(); render();
     if (DEMO) { mine[q].ok = 1; saveMine(); return render(); }
     // 作答要快：每次最多等 5 秒，失敗 0.8 秒後馬上重送，一直送到截止（伺服器會擋重複）
     var t0 = st && st.t0, end = (t0 || srvNow()) + (st && st.lim || 20000) + 4000;
@@ -259,7 +269,7 @@
   // 切到別的 App 再回來：還沒送到的答案馬上補送（iPhone 會把背景網頁暫停）
   document.addEventListener("visibilitychange", function () {
     if (document.hidden || DEMO || !st || st.ph !== "q") return;
-    var a = mine[st.q];
+    var a = myAns(st.q);
     if (a && !a.ok && !a.late) send(st.q, a.c, a.ms);
   });
 
@@ -268,9 +278,11 @@
     if (APP.view !== "quiz" || DEMO || busy) return;
     busy = true;
     var t1 = Date.now();
-    APP.call({ action: "qstate", pid: pid }, 2).then(function (j) {
+    APP.call(joined ? { action: "qstate", pid: pid, j: 1 } : { action: "qstate", pid: pid }, 2).then(function (j) {
       if (!j || !j.ok) return;
       var t2 = Date.now(); syncOff(t1, t2, j.now);
+      // 名單裡沒有這支手機（主持人清空名單、或加入沒成功）：用原本的名字自動重新加入（新人 12-15：顯示已加入，大螢幕排名卻沒有我）
+      if (j.nj && joined && name && !rejoining) { rejoining = true; APP.call({ action: "qjoin", pid: pid, n: name }, 3).then(function () {}, function () {}).then(function () { rejoining = false; }); }
       var changed = !st || st.seq !== j.seq || st.ph !== j.ph || st.np !== j.np || st.review !== j.review || JSON.stringify(st.me) !== JSON.stringify(j.me);
       if (!joined && !j.review && st && !changed) { st = j; return; }
       if (st && st.q !== j.q && j.ph === "q") try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
@@ -311,10 +323,11 @@
         board: { ph: "board", top: top, me: [3990, 5, 870, 1] }, end: { ph: "end", top: top, me: [3990, 5, 0, 1] }
       };
       st = Object.assign(base, M[DEMO] || M.wait);
-      if (DEMO === "ok" || DEMO === "no") st.ans = [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3][qn];
+      if (DEMO === "ok" || DEMO === "no") st.ans = [2, 2, 1, 1, 2, 3, 0, 1, 2, 1, 0, 2, 3][qn];
       if (DEMO === "sent") mine[qn] = { c: 1, ok: 1 }; else delete mine[qn];
       if (DEMO === "ok") mine[qn] = { c: st.ans, ok: 1 };
       if (DEMO === "no") mine[qn] = { c: (st.ans + 1) % 4, ok: 1 };
+      if (mine[qn]) mine[qn].t0 = st.t0;
     }
   }
   if (APP.view === "quiz") { render(); load(); }
