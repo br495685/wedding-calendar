@@ -911,3 +911,22 @@ html.my body *{letter-spacing:0 !important}
 .flongc{background:#fffdfb;border-radius:18px;padding:14px;max-width:440px;width:100%;text-align:center}
 .flongc .flt{margin:2px 0 10px;font-weight:700;color:#A9484E;font-size:16px}
 .flongc img{display:block;max-width:100%;max-height:62vh;margin:0 auto 12px;border-radius:6px;-webkit-touch-callout:default;user-select:auto}
+/* 找座位（婚禮前）：當天怎麼去 */
+.nextcard #sNextWay{display:flex;justify-content:center;text-decoration:none}
+.nextcard #sNextWay + small{margin-top:8px}
+.nextcard .nkalso{display:block;margin:10px auto 0;border:0;background:none;color:var(--accent);font:inherit;font-size:15px;text-decoration:underline;cursor:pointer}
+.nextcard #sNextWay{align-items:center}
+
+#gMachBox,#gCard{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#photoView .porig{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:10px 4px 0;font-size:13px;line-height:1.5;color:#8a6f6a;text-align:center}
+#photoView .porigb{flex:none;display:inline-flex;align-items:center;padding:5px 14px;border-radius:999px;background:#06c755;color:#fff;font-size:13px;font-weight:600;text-decoration:none;letter-spacing:.04em}
+html.my #photoView .porigb{letter-spacing:0}
+#photoView .pline{margin-top:14px}
+#photoView .pupb{margin-top:14px}
+#photoView .plhint{margin:6px 4px 0;font-size:13px;line-height:1.5;color:#8a6f6a;text-align:center}
+.gdbox .bigbtn span{display:inline;margin:0;font-size:22px;color:#fff;line-height:1.3}
+html.my .gdbox .bigbtn span{font-size:20px}
+.gdbox .gdx span{display:inline;margin:0;font-size:16px;color:var(--soft)}
+.mbtns.four{grid-template-columns:repeat(2,1fr)}
+.mbtns .mvid{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,#fff 0%,#FFF8F6 100%);color:var(--accent);text-decoration:none}
+.mbtns .mvid[hidden]{display:none}

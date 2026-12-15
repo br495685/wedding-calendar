@@ -137,6 +137,7 @@
     var ng = $("sNextGo"), nh = $("sNextHome");
     if (ng) ng.onclick = function () { APP.recGo(this.getAttribute("data-g")); };
     if (nh) nh.onclick = function () { location.hash = "#/"; };
+    var nw = $("sNextWish"); if (nw) nw.onclick = function () { APP.recGo("wish"); };
     $("sAgain").onclick = function () { res.hidden = true; form.hidden = false; nameEl.focus(); };
     $("sTear").onclick = function () {
       var tk = $("tk"); tk.classList.add("tearing");
@@ -153,6 +154,15 @@
 
   // 找到座位以後：告訴大家「接下來可以做什麼」，不會以為網頁只能找座位
   function nextCard() {
+    // 婚禮前（3/13 之前）：主推當天交通（截圖存起來），次推寫祝福（新人 2026-12-15）；3/13 當天照各階段推薦
+    if (APP.beforeDay && APP.beforeDay()) {
+      var href = (document.documentElement.classList.contains("my") ? "../#my-invite" : "../#details");
+      return '<div class="nextcard"><p class="nk">' + esc(T("找到座位了！接下來可以 ♡")) + "</p>" +
+        '<a class="bigbtn" id="sNextWay" href="' + href + '">' + esc(T("當天怎麼去 🚇")) + "</a>" +
+        "<small>" + esc(T("💡 截圖存起來，當天不用再查")) + "</small>" +
+        '<button class="nkalso" type="button" id="sNextWish">' + esc(T("也可以：寫一句祝福 ✍️")) + "</button>" +
+        '<button class="bigbtn ghost" type="button" id="sNextHome">' + esc(T("回首頁看看還能玩什麼")) + "</button></div>";
+    }
     var r = APP.recNow ? APP.recNow() : null, go = r && r.go && r.go !== "seat" ? r : null;
     return '<div class="nextcard"><p class="nk">' + esc(T("找到座位了！接下來可以 ♡")) + "</p>" +
       (go ? "<b>" + esc(T(go.t)) + "</b>" + (go.s ? "<small>" + esc(T(go.s)) + "</small>" : "") +

@@ -38,12 +38,12 @@
     "我的收藏": "ကျွန်ုပ်၏ စုဆောင်းမှု", "點一下打開扭蛋": "ဆေးတောင့်ကို နှိပ်ပြီး ဖွင့်ပါ",
     "收進收藏 ♡": "သိမ်းမည် ♡", "收進收藏了": "သိမ်းပြီးပါပြီ",
     "點圖片可以再看一次": "ပုံကို နှိပ်ပြီး ပြန်ကြည့်နိုင်ပါသည်",
-    "再收集": "နောက်ထပ်", "張，就能打開我們的故事": "ကတ် စုရင် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ်",
+    "再收集": "နောက်ထပ်", "張，就能打開皓柔故事": "ကတ် စုရင် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ်",
     "🎉 集滿 20 張了！": "🎉 ကတ် ၂၀ ခု စုပြီးပါပြီ!", "20 張小卡，其實是一個故事 ♡": "ကတ် ၂၀ ခုက ဇာတ်လမ်းတစ်ပုဒ်ပါ ♡",
-    "新人進場後，就能打開我們的故事 📖": "သတို့သား သတို့သမီး ဝင်ရောက်ပြီးနောက် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ် 📖",
-    "📖 打開我們的故事": "📖 ဇာတ်လမ်းကို ဖွင့်မည်", "等一下再看": "နောက်မှ ကြည့်မည်",
-    "集滿啦！打開我們的故事": "အကုန်စုပြီးပါပြီ! ကျွန်ုပ်တို့၏ ဇာတ်လမ်းကို ဖွင့်ကြည့်ပါ", "20 張小卡，串成一個故事 ♡": "ကတ် ၂၀ ခုဖြင့် ဇာတ်လမ်းတစ်ပုဒ် ♡",
-    "開場影片播完後，可以打開我們的故事 📖": "ဖွင့်ပွဲဗီဒီယို ပြီးရင် ဇာတ်လမ်းကို ဖွင့်ကြည့်နိုင်ပါမယ် 📖",
+    "新人進場後，就能打開皓柔故事 📖": "သတို့သား သတို့သမီး ဝင်ရောက်ပြီးနောက် ဇာတ်လမ်းကို ဖွင့်နိုင်ပါမယ် 📖",
+    "📖 打開皓柔故事": "📖 ဇာတ်လမ်းကို ဖွင့်မည်", "等一下再看": "နောက်မှ ကြည့်မည်",
+    "集滿啦！打開皓柔故事": "အကုန်စုပြီးပါပြီ! ကျွန်ုပ်တို့၏ ဇာတ်လမ်းကို ဖွင့်ကြည့်ပါ", "20 張小卡，串成一個故事 ♡": "ကတ် ၂၀ ခုဖြင့် ဇာတ်လမ်းတစ်ပုဒ် ♡",
+    "開場影片播完後，可以打開皓柔故事 📖": "ဖွင့်ပွဲဗီဒီယို ပြီးရင် ဇာတ်လမ်းကို ဖွင့်ကြည့်နိုင်ပါမယ် 📖",
     "▶ 自動播放": "▶ အလိုအလျောက် ဖွင့်ရန်", "❚❚ 暫停": "❚❚ ခဏရပ်ရန်",
     "‹ 上一頁": "‹ နောက်သို့", "下一頁 ›": "ရှေ့သို့ ›", "回到收藏 ♡": "စုဆောင်းမှုသို့ ပြန်သွားမည် ♡",
     "謝謝你，陪我們走完這個故事 ♡": "ဒီဇာတ်လမ်းကို အတူလျှောက်ပေးလို့ ကျေးဇူးတင်ပါတယ် ♡",
@@ -95,18 +95,18 @@
   function render() {
     var o = own(), n = CARDS.filter(function (c) { return o[c[0]]; }).length;
     $("gSpin").disabled = busy;
-    // 集滿後：按鈕變成「打開我們的故事」（影片前先不顯示）
+    // 集滿後：按鈕變成「打開皓柔故事」（影片前先不顯示）
     var full = CARDS.every(function (c) { return o[c[0]]; }), sp = $("gSpin").querySelector("span");
-    sp.setAttribute("data-i", full ? "📖 打開我們的故事" : "轉一下 ♡"); sp.textContent = T(sp.getAttribute("data-i"));
+    sp.setAttribute("data-i", full ? "📖 打開皓柔故事" : "轉一下 ♡"); sp.textContent = T(sp.getAttribute("data-i"));
     $("gSpin").hidden = full && !APP.unlocked();
     $("gLeft").innerHTML = APP.unlocked() ? "" : '<span class="gnote"><b>' + esc(T("開場影片播完後，卡片會更新喔 👀")) + "</b>" + esc(T("有些卡會變身喔！")) + "</span>";
     $("gCount").innerHTML = "<b>" + APP.MYNUM(n) + "</b> / " + APP.MYNUM(CARDS.length);
     $("gBar").style.width = (n / CARDS.length * 100) + "%";
     var full = n === CARDS.length;
-    $("gGoal").innerHTML = full ? "" : "📖 " + esc(T("再收集")) + " <b>" + APP.MYNUM(CARDS.length - n) + "</b> " + esc(T("張，就能打開我們的故事"));
+    $("gGoal").innerHTML = full ? "" : "📖 " + esc(T("再收集")) + " <b>" + APP.MYNUM(CARDS.length - n) + "</b> " + esc(T("張，就能打開皓柔故事"));
     $("gGrid").innerHTML = (full ? (APP.unlocked()
-        ? '<button type="button" class="gfull gopen" id="gOpenStory"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！打開我們的故事")) + "</b><small>" + esc(T("20 張小卡，串成一個故事 ♡")) + '</small></span><i>›</i></button>'
-        : '<div class="gfull"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！謝謝你這麼愛我們 ♡")) + "</b><small>" + esc(T("開場影片播完後，可以打開我們的故事 📖")) + "</small></span></div>") : "") +
+        ? '<button type="button" class="gfull gopen" id="gOpenStory"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！打開皓柔故事")) + "</b><small>" + esc(T("20 張小卡，串成一個故事 ♡")) + '</small></span><i>›</i></button>'
+        : '<div class="gfull"><img src="img/logo.webp" alt=""><span><b>' + esc(T("集滿啦！謝謝你這麼愛我們 ♡")) + "</b><small>" + esc(T("開場影片播完後，可以打開皓柔故事 📖")) + "</small></span></div>") : "") +
       CARDS.map(function (c, i) {
         var head = i === 0 ? "第一章　兩個內科醫師" : i === 4 ? "第二章　交往日常" : i === 12 ? "第三章　婚禮當天" : "";
         var has = o[c[0]];
@@ -189,7 +189,7 @@
     setTimeout(function () { flipBefore = !flipBefore; card.innerHTML = face(c, i, false, flipBefore); card.classList.toggle("isback", flipBefore); card.classList.remove("flipping"); card.classList.add("flipin"); }, 230);
     setTimeout(function () { card.classList.remove("flipin"); }, 480);
   });
-  // ---------- 我們的故事 ----------
+  // ---------- 皓柔故事 ----------
   // 每頁：[卡片, 前面的文字, 後面補一句（可省略）]；卡片的字幕放中間、用粉紅色
   var STORY_INTRO = "在一個訊息總是隔很久才回的世界，經過家人介紹，俊皓認識了良柔。先告白的是他，接著是台北到高雄、兩年的遠距離。後來良柔考上台大內科、搬到台北，兩個人終於在同一間醫院、同一條走廊上了。";
   var STORY = {
@@ -300,7 +300,7 @@
   })();
   var gs = (qs.match(/[?&]gstory=(\d+)/) || [])[1]; if (gs) setTimeout(function () { openStory(); sp = +gs; storyPage(); }, 600);
 
-  // 集滿那一刻（或影片播完後第一次回來）自動跳出「打開我們的故事」
+  // 集滿那一刻（或影片播完後第一次回來）自動跳出「打開皓柔故事」
   function fullNow() { var o = own(); return CARDS.every(function (c) { return o[c[0]]; }); }
   function storyPrompt() {
     if (APP.gated()) return;
@@ -309,7 +309,7 @@
     try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) {}
     var u = APP.unlocked();
     $("gDoneT").textContent = T("🎉 集滿 20 張了！");
-    $("gDoneS").textContent = T(u ? "20 張小卡，其實是一個故事 ♡" : "新人進場後，就能打開我們的故事 📖").replace(/ (\S+)$/, "\u00a0$1").replace("，", "，\n");
+    $("gDoneS").textContent = T(u ? "20 張小卡，其實是一個故事 ♡" : "新人進場後，就能打開皓柔故事 📖").replace(/ (\S+)$/, "\u00a0$1").replace("，", "，\n");
     $("gDoneGo").hidden = !u; $("gDone").hidden = false;
   }
   $("gDoneGo").onclick = function () { $("gDone").hidden = true; openStory(); };
@@ -329,6 +329,12 @@
   function LANG_MY() { return document.documentElement.classList.contains("my"); }
   $("gClose").onclick = function () { $("gModal").hidden = true; setTimeout(showInGrid, 150); setTimeout(storyPrompt, 1600); };
   $("gModal").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
+  // 點卡片本身＝收進收藏；點扭蛋機＝轉一下（跟下面的大按鈕一樣）
+  $("gCard").addEventListener("click", function () { $("gClose").click(); });
+  $("gMachBox").addEventListener("click", function () {
+    var b = $("gSpin"); if (APP.gated() || busy || b.disabled || b.hidden || !$("gCap").hidden) return;
+    b.click();
+  });
 
   APP.viewHooks.push(function (v) { if (v === "gacha") render(); });
   APP.unlockHooks.push(function () { render(); });

@@ -11,6 +11,10 @@
     "拍了照片，傳到婚禮 LINE，就會出現在這裡喔 ♡": "ဓာတ်ပုံရိုက်ပြီး မင်္ဂလာ LINE သို့ ပို့ပါ၊ ဤနေရာတွင် ပေါ်ပါမည် ♡",
     "有新照片": "ဓာတ်ပုံအသစ်", "張": "ပုံ", "共": "စုစုပေါင်း",
     "長按照片可以存到手機": "ဓာတ်ပုံကို ဖိထားပြီး ဖုန်းထဲ သိမ်းနိုင်ပါသည်",
+    "想保留原始畫質，請用婚禮 LINE 傳照片，選「原始照片」": "မူရင်းအရည်အသွေးဖြင့် ပို့လိုပါက မင်္ဂလာ LINE မှ ပို့ပြီး「Original」ကို ရွေးပါ",
+    "回到聊天室後，按左下角＋選照片（畫質最好）": "chat ထဲ ပြန်ရောက်လျှင် ဘယ်ဘက်အောက်ထောင့်ရှိ ＋ ကိုနှိပ်ပြီး ဓာတ်ပုံရွေးပါ (အရည်အသွေး အကောင်းဆုံး)",
+    "照片會自動出現在照片牆和大螢幕 ♡": "ဓာတ်ပုံများသည် ဓာတ်ပုံနံရံနှင့် ဖန်သားပြင်ကြီးပေါ်တွင် အလိုအလျောက် ပေါ်ပါမည် ♡",
+    "用 LINE 傳": "LINE ဖြင့် ပို့ရန်",
     "照片讀取中…": "ဓာတ်ပုံ ဖွင့်နေသည်…", "連不上，等一下會自動再試": "ချိတ်ဆက်မရပါ၊ ခဏနေ ပြန်ကြိုးစားပါမည်"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
@@ -107,14 +111,21 @@
 
   // ---------- 從手機直接上傳（新人 2026-12-15：不用開 LINE 也能傳；跟合照框共用 upPhoto）----------
   function upBox(kind, html) { var el = $("pUp"); el.className = "fup " + kind; el.hidden = !kind; el.innerHTML = html || ""; }
-  function shrink(file) {   // 長邊最多 1600、JPEG 0.82，約 300–500 KB
+  function shrink(file) {   // 長邊最多 2400、JPEG 0.88，約 1–1.5 MB（原始畫質請用 LINE「原始照片」）
+    var MAXB64 = 3800000;   // app.gs 上限 4,000,000 字（約 3 MB），留一點空間
     return new Promise(function (ok, no) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
-        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
-        var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+        URL.revokeObjectURL(url);
+        var tries = [[2400, 0.88], [2400, 0.8], [2000, 0.8], [1600, 0.8]];
+        for (var i = 0; i < tries.length; i++) {
+          var k = Math.min(1, tries[i][0] / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+          c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+          var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
+          var b = c.toDataURL("image/jpeg", tries[i][1]).split(",")[1];
+          c.width = c.height = 0;   // 馬上釋放記憶體（iPhone 大圖）
+          if (b.length <= MAXB64 || i === tries.length - 1) return ok(b);
+        }
       };
       im.onerror = function () { URL.revokeObjectURL(url); no(new Error("img")); };
       im.src = url;
