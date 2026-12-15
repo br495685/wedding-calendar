@@ -190,7 +190,7 @@
       '<p class="hint">' + T("排行榜會顯示這個名字") + "</p>" +
       '<button class="bigbtn" type="submit">' + T("加入遊戲 ♡") + '</button><p class="msg" id="qMsg"></p></form>';
     var inp = $("qName");
-    var pre = name; if (!pre) try { pre = localStorage.getItem("wishName") || ""; } catch (e) {}
+    var pre = name; if (!pre) try { pre = localStorage.getItem("wishName") || (JSON.parse(localStorage.getItem("mySeat") || "{}").name) || ""; } catch (e) {}
     if (!pre) pre = APP.lineName || "";
     inp.value = pre;
     $("qJoin").onsubmit = function (e) {

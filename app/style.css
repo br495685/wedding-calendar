@@ -903,3 +903,5 @@ body.hasrec .scrollhint{display:none!important}
 #photoView .pupb.busy{opacity:.5;pointer-events:none}
 #photoView #pUp{margin-top:10px}
 #photoView .pupb{align-items:center;gap:6px}
+/* 緬文不要字距（字距會把緬文字拆開） */
+html.my body *{letter-spacing:0 !important}

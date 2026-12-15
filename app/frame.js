@@ -118,8 +118,11 @@
   $("fEx").addEventListener("click", function () { $("fFile").click(); });
 
   // 範例用的假照片
-  var sample = null;
-  (function () {
+  var sample = null, started = false;
+  // 第一次打開合照框才載入相框圖（約 1.4 MB）：首頁不載，90 人同時開小站時省網路（2026-12-15）
+  APP.viewHooks.push(function (v) { if (v === "frame" && !started) { started = true; initSample(); } });
+  if (location.hash === "#/frame") { started = true; setTimeout(initSample, 0); }
+  function initSample() {
     var cv = document.createElement("canvas"); cv.width = 900; cv.height = 1200; var x = cv.getContext("2d");
     var gg = x.createLinearGradient(0, 0, 900, 1200); gg.addColorStop(0, "#c9d7e8"); gg.addColorStop(1, "#e8cdbf"); x.fillStyle = gg; x.fillRect(0, 0, 900, 1200);
     // 中間放「點這裡選照片」（新人 2026-12-15：放下面會被卡通／新人擋住；橫式也看得到中間）
@@ -129,7 +132,7 @@
     x.fillStyle = "rgba(169,72,78,.9)"; x.beginPath(); x.roundRect ? x.roundRect(450 - tw / 2, 615, tw, 96, 48) : x.rect(450 - tw / 2, 615, tw, 96); x.fill();
     x.fillStyle = "#fff"; x.fillText(T("點這裡選照片"), 450, 665);
     var im = new Image(); im.onload = function () { sample = im; thumbs(); if (!photo) compose(true); }; im.src = cv.toDataURL();
-  })();
+  }
 
   // 照片可以拖動、縮放（新人 2026-12-15）
   var zoom = 1, ox = 0, oy = 0, ready = null, uploaded = false;
