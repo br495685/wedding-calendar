@@ -21,6 +21,10 @@
     "已送出 ✓": "ပို့ပြီးပါပြီ ✓",
     "等主持人公布答案…": "အဖြေ ကြေညာရန် စောင့်နေသည်…",
     "時間到！": "အချိန်ပြည့်ပါပြီ!",
+    "沒作答": "မဖြေခဲ့",
+    "答對": "မှန်",
+    "準備作答": "ဖြေဖို့ အဆင်သင့်",
+    "選項馬上出現 ♡": "အဖြေများ ခဏနေ ပေါ်ပါမည် ♡",
     "這題沒有作答": "ဤမေးခွန်းကို မဖြေခဲ့ပါ",
     "答對了！": "မှန်ပါတယ်!",
     "可惜～答錯了": "နှမြောစရာ～ မှားသွားပါတယ်",
@@ -62,6 +66,10 @@
   var joined = false; try { joined = localStorage.getItem("quizJoined") === pid + "|" + name && !!name; } catch (e) {}
 
   // 伺服器狀態＋時鐘誤差（手機時間 − 伺服器時間）
+  // 手機和伺服器的時間差：只相信「來回最快」的那幾次（新人 12-15：大螢幕還在倒數，手機已經顯示時間到）。
+  // Apps Script 有時候回得很慢，用慢的那次去算時間差會差好幾秒；所以只在這次比之前快（或上次已經超過 2 分鐘）時才更新
+  var bestRtt = 1e9, offAt = 0;
+  function syncOff(t1, t2, sv) { var rtt = t2 - t1, stale = Date.now() - offAt > 120000; if (rtt <= bestRtt + 150 || stale) { off = (t1 + t2) / 2 - sv; offAt = Date.now(); bestRtt = stale ? rtt : Math.min(bestRtt, rtt); } }
   var st = null, off = 0, mine = {}, timer = null, tick = null, busy = false, editing = false;
   try { mine = JSON.parse(localStorage.getItem("quizMine") || "{}"); } catch (e) {}
   function saveMine() { try { localStorage.setItem("quizMine", JSON.stringify(mine)); } catch (e) {} }
@@ -70,11 +78,11 @@
   // ---------- 畫面 ----------
   function head(q) {
     return '<p class="qhd"><span>' + (my() ? T("第") + " " + N(q + 1) + " / " + N(Q.length) : "第 " + (q + 1) + " / " + Q.length + " 題") + "</span>" +
-      (st && st.dbl ? '<b class="qdbl">' + T("分數加倍！") + "</b>" : "") + "</p>";
+      (q === Q.length - 1 ? '<b class="qdbl">' + T("分數加倍！") + "</b>" : "") + "</p>";
   }
   function optBtn(qd, k, extra) {
     var o = OPT[k], im = qd.img && qd.img[k];
-    return '<button type="button" class="qo' + (im ? " qimg" : "") + (extra || "") + '" data-k="' + k + '" style="--c:' + o.c + '">' +
+    return '<button type="button" class="qo' + (im ? " qimg" : "") + (extra || "") + (qd.tease === k && !extra ? " tease" : "") + '" data-k="' + k + '" style="--c:' + o.c + '">' +
       (im ? '<img src="' + im + '" alt="" onerror="this.style.visibility=\'hidden\'">' : qd.img ? '<span class="qq">?</span>' : "") +
       '<span class="ql"><i>' + o.s + "</i>" + esc(my() ? qd.o[k][1] : qd.o[k][0]).replace(/（(.+)）/, "<small>（$1）</small>") + "</span></button>";
   }
@@ -93,12 +101,24 @@
       $("qEdit").onclick = function () { editing = true; render(); };
       return;
     }
+    if (st.ph === "q" && !a && srvNow() < st.t0) {
+      // 出題前倒數（新人 12-15：手機比大螢幕慢 5～10 秒）：先看題目，倒數完大家同時出現選項、同時開始算 20 秒
+      box.innerHTML = head(q) + '<div class="qtime qprep"><b id="qPrep">' + N(Math.ceil((st.t0 - srvNow()) / 1000)) + '</b><small>' + T("準備作答") + "</small></div>" +
+        '<h3 class="qtext">' + esc(L(qd)) + '</h3><p class="qsub qprepsub">' + T("選項馬上出現 ♡") + "</p>";
+      var updP = function () {
+        var ms = st.t0 - srvNow();
+        if (ms <= 0) { clearInterval(tick); tick = null; try { navigator.vibrate && navigator.vibrate(60); } catch (e) {} return render(); }
+        var el = $("qPrep"); if (el) el.textContent = N(Math.ceil(ms / 1000));
+      };
+      tick = setInterval(updP, 100);
+      return;
+    }
     if (st.ph === "q") {
       var left = Math.ceil((st.t0 + st.lim - srvNow()) / 1000);
       if (a) {
-        box.innerHTML = head(q) + (left > 0 ? '<div class="qtime"><b id="qLeft">' + N(left) + '</b><small>' + T("秒") + '</small><i><span id="qBar"></span></i></div>' : '<div class="qtime"><b>' + T("時間到！") + "</b></div>") + '<div class="qcard qsent"><p class="qbig">' + (a.ok ? T("已送出 ✓") : a.late ? T("答案太晚送到 😢") : T("送出中…")) + "</p>" +
+        box.innerHTML = head(q) + (left > 0 ? '<div class="qtime"><b id="qLeft">' + N(left) + '</b><small>' + T("秒") + '</small><i><span id="qBar"></span></i></div>' : '<div class="qtime"><b>' + T("時間到！") + "</b></div>") + '<div class="qcard qsent"><p class="qbig">' + (a.late ? T("答案太晚送到 😢") : a.retry && !a.ok ? T("送出中…") : T("已送出 ✓")) + "</p>" +
           '<div class="qpick">' + optBtn(qd, a.c, " on") + "</div>" +
-          (a.ok ? '<p class="qsub">' + T("等主持人公布答案…") + "</p>" : a.late ? "" : '<p class="qsub">' + (a.retry ? T("網路有點慢，自動重送中…") : T("請稍等，不用再按")) + "</p>") + (a.code ? '<p class="qsub" style="font-size:12px;opacity:.6">(' + esc(a.code) + ")</p>" : "") + "</div>";
+          (a.late ? "" : '<p class="qsub">' + (a.retry && !a.ok ? T("網路有點慢，自動重送中…") : T("等主持人公布答案…")) + "</p>") + (a.code ? '<p class="qsub" style="font-size:12px;opacity:.6">(' + esc(a.code) + ")</p>" : "") + "</div>";
         if (left > 0) {
           var upd2 = function () {
             var ms = st.t0 + st.lim - srvNow(), sec = Math.ceil(ms / 1000), el = $("qLeft"), br = $("qBar");
@@ -164,24 +184,24 @@
 
   // ---------- 題目回顧（遊戲結束、或婚禮當天 18:00 後）：不用名字、不計分，一題一題看答案和揭曉 ----------
   var rvI = 0;
-  function renderReview() {
-    var key = st.key || [], qd = Q[rvI], me = st.me, top = (st.top || []).slice(0, 5);
+  function renderReview() {   // 題目回顧：13 題一頁往下滑（新人 12-15）
+    var key = st.key || [], me = st.me, top = (st.top || []).slice(0, 5);
     var board = top.length ? '<div class="qcard qboard qrvtop"><p class="qbig">' + T("最終排名") + "</p>" +
       (me && me[1] ? '<p class="qrank">' + (my() ? T("您是第") + " " + N(me[1]) : "您是第 <b>" + me[1] + "</b> 名") + "<small>" + T("總分") + " " + fmt(me[0]) + "</small></p>" : "") +
       '<ol class="qtop">' + top.map(function (t) { return "<li><b>" + N(t[2]) + "</b><span>" + esc(t[0]) + "</span><em>" + fmt(t[1]) + "</em></li>"; }).join("") + "</ol></div>" : "";
-    var a = key[rvI], r = qd.rev || {};
-    var opts = '<div class="qopts' + (qd.img ? " grid" : "") + ' qrvopts">' + [0, 1, 2, 3].map(function (k) { return optBtn(qd, k, k === a ? " ok" : " dim"); }).join("") + "</div>";
-    var revBox = revCard(qd, true);
-    box.innerHTML = board + '<p class="qrvh">' + T("題目回顧") + "</p>" +
-      '<div class="qcard qrv" id="qRv">' + head(rvI) + '<h3 class="qtext">' + esc(L(qd)) + "</h3>" + opts +
-      '<p class="qsub qans">' + T("答案是") + " " + OPT[a].s + " " + esc(my() ? qd.o[a][1] : qd.o[a][0]) + "</p>" + revBox + "</div>" +
-      '<div class="qrvnav"><button type="button" class="gsbtn" id="qPrev"' + (rvI ? "" : " disabled") + ">" + T("‹ 上一題") + '</button><button type="button" class="gsbtn next" id="qNext"' + (rvI < Q.length - 1 ? "" : " disabled") + ">" + T("下一題 ›") + "</button></div>";
-    $("qPrev").onclick = function () { if (rvI > 0) { rvI--; renderReview(); scrollRv(); } };
-    $("qNext").onclick = function () { if (rvI < Q.length - 1) { rvI++; renderReview(); scrollRv(); } };
-    var x0 = null, el = $("qRv");
-    el.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    el.addEventListener("touchend", function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) $("qNext").click(); else if (dx > 50) $("qPrev").click(); });
+    // 像改考卷（新人 12-15）：自己答對打紅圈、答錯打叉，標出自己選的；最上面寫答對幾題（作答紀錄存在這支手機）
+    var nOk = 0, nAns = 0;
+    Q.forEach(function (qd, i) { var m = mine[i]; if (m && key[i] != null && (m.ok || !m.late)) { nAns++; if (m.c === key[i]) nOk++; } });
+    var also = APP.alsoHtml ? APP.alsoHtml("quiz") : "";
+    box.innerHTML = board + also + '<p class="qrvh">' + T("題目回顧") + "</p>" + (nAns ? '<p class="qrvsum">' + (my() ? T("答對") + " " + N(nOk) + " / " + N(Q.length) : "答對 <b>" + nOk + "</b> / " + Q.length + " 題") + "</p>" : "") + Q.map(function (qd, i) {
+      var a = key[i], m = mine[i], mc = m && (m.ok || !m.late) ? m.c : null;
+      var opts = '<div class="qopts' + (qd.img ? " grid" : "") + ' qrvopts">' + [0, 1, 2, 3].map(function (k) { return optBtn(qd, k, k === a ? " ok" + (k === mc ? " mine" : "") : k === mc ? " wrong" : " dim"); }).join("") + "</div>";
+      var grade = mc == null ? '<span class="qgrade none">' + T("沒作答") + "</span>" : "";   // 有作答：紅圈／叉直接打在自己選的那個選項上
+      return '<div class="qcard qrv">' + grade + head(i) + '<h3 class="qtext">' + esc(L(qd)) + "</h3>" + opts +
+        (a != null && qd.o[a] ? '<p class="qsub qans">' + T("答案是") + " " + OPT[a].s + " " + esc(my() ? qd.o[a][1] : qd.o[a][0]) + "</p>" : "") + revCard(qd, true) + "</div>";
+    }).join("") + also;
   }
+
   function scrollRv() { var h = document.querySelector(".qrvh"); if (h && h.getBoundingClientRect().top < 0) h.scrollIntoView({ behavior: "smooth" }); }
 
   function renderJoin() {
@@ -250,7 +270,7 @@
     var t1 = Date.now();
     APP.call({ action: "qstate", pid: pid }, 2).then(function (j) {
       if (!j || !j.ok) return;
-      var t2 = Date.now(); off = (t1 + t2) / 2 - j.now;
+      var t2 = Date.now(); syncOff(t1, t2, j.now);
       var changed = !st || st.seq !== j.seq || st.ph !== j.ph || st.np !== j.np || st.review !== j.review || JSON.stringify(st.me) !== JSON.stringify(j.me);
       if (!joined && !j.review && st && !changed) { st = j; return; }
       if (st && st.q !== j.q && j.ph === "q") try { navigator.vibrate && navigator.vibrate([80, 60, 80]); } catch (e) {}
@@ -279,7 +299,7 @@
   if (DEMO) {
     var qn = Math.min(Math.max(DQN, 0), Q.length - 1);
     var top = [["林小美", 4850, 1], ["陳良誠", 4620, 2], ["Kayla", 4410, 3], ["駱叔叔", 4100, 4], ["王小明", 3990, 5]];
-    if (DEMO === "review") { joined = false; st = { review: 1, ph: "end", q: 12, seq: 1, key: [2, 2, 2, 1, 0, 3, 0, 1, 2, 1, 0, 2, 3], top: [["林小美", 9850, 1], ["陳良誠", 9620, 2], ["Kayla", 9410, 3], ["駱叔叔", 8100, 4], ["王小明", 7990, 5]], me: /[?&]me=1/.test(qs) ? [6420, 12, 0, 1] : null }; rvI = qn; }
+    if (DEMO === "review") { joined = false; st = { review: 1, ph: "end", q: 12, seq: 1, key: [2, 2, 1, 1, 2, 3, 0, 1, 2, 1, 0, 2, 3], top: [["林小美", 9850, 1], ["陳良誠", 9620, 2], ["Kayla", 9410, 3], ["駱叔叔", 8100, 4], ["王小明", 7990, 5]], me: /[?&]me=1/.test(qs) ? [6420, 12, 0, 1] : null }; rvI = qn; }
     else if (DEMO === "join") { joined = false; name = ""; }
     else {
       joined = true; name = name || "王小明";

@@ -210,13 +210,14 @@ body.idle,body.idle *{cursor:none!important}
   au.addEventListener("ended", function () { nextSong(); });
   au.addEventListener("error", function () { setTimeout(nextSong, 500); });
   function nextSong() { if (!bgm.length) return; bi = (bi + 1) % bgm.length; au.src = bgm[bi]; if (want && !userPause) au.play().catch(function () {}); }
-  var userPause = false;   // 空白鍵暫停中（背景歌單、婚紗MV、照片都停）
+  var userPause = false, hush = false;   // hush：問答現場表演那題公布時，背景音樂收小聲（不關掉）
+  APP.quizHush = function (on) { if (hush === on) return; hush = on; apply(); };   // 空白鍵暫停中（背景歌單、婚紗MV、照片都停）
   function music(onv) {
     want = onv ? 1 : 0;
     if (want && bgm.length && !userPause) { if (!au.src) au.src = bgm[bi]; au.play().catch(function () {}); }
   }
   setInterval(function () {   // 約 2 秒淡入淡出
-    var t = want ? BGV : 0;
+    var t = want ? (hush && view === "quiz" ? 0.15 : BGV) : 0;   // 現場表演那題：留一點小聲的背景音樂（新人 12-15）
     if (Math.abs(vol - t) < 0.02) vol = t; else vol += (t > vol ? 1 : -1) * 0.05;
     vol = Math.max(0, Math.min(1, vol)); au.volume = vol;
     if (!want && vol === 0 && !au.paused) au.pause();
@@ -441,7 +442,7 @@ body.idle,body.idle *{cursor:none!important}
   function onKey(e) {
     if (e.code === "Space" && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
     var c = e.code || "", k = (e.key || "").toLowerCase(), m = c.match(/^(?:Digit|Numpad)([0-9])$/);
-    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "PageDown" || c === "PageUp") k = c === "PageDown" ? "fwd" : "prev"; else if (/^Arrow(Right|Left|Up|Down)$/.test(c)) { if (view === "quiz") return; k = { ArrowRight: "fwd", ArrowLeft: "prev", ArrowUp: "prev", ArrowDown: "fwd" }[c]; }
+    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "PageDown" || c === "PageUp") k = c === "PageDown" ? "fwd" : "prev"; else if (/^Arrow(Right|Left|Up|Down)$/.test(c)) { k = { ArrowRight: "fwd", ArrowLeft: "prev", ArrowUp: "prev", ArrowDown: "fwd" }[c]; }
     if (e.isComposing && !m && c !== "Escape" && c !== "Space") return;
     handleKey(k, e);
   }
@@ -459,6 +460,12 @@ body.idle,body.idle *{cursor:none!important}
     }
     // → ／ ← （或簡報筆的翻頁鍵）：照時間順序換到下一個／上一個靜止畫面，連按兩下才換，整場進度也跟著改（筆電只能鏡像投影、不想讓賓客看到按鈕時用）
     // 新人 12-15「都要」：→ ↓（或簡報筆下一頁）＝照順序一格一格走，走到 1～5 就播那支（要跳過影片請點左下角小點）；← ↑（或上一頁）＝退回上一個靜止畫面（不重播影片）。都要連按兩下，整場進度也跟著改
+    if ((k === "fwd" || k === "next" || k === "prev") && view === "quiz") {   // 問答畫面：→／下一頁＝問答的下一步（出題→公布→排行榜→下一題）；離線模式交給問答畫面自己；問答結束後才照常走到送客
+      var QC = null; try { QC = $("quiz").contentWindow.QCTL; } catch (x) {}
+      var qph = QC ? QC.ph() : "";
+      if (qph === "off") return;
+      if (QC && qph !== "end") { e.preventDefault(); if (k === "prev") hint("問答中要退回，請用管理頁"); else QC.next(); return; }
+    }
     if (k === "fwd" || k === "next" || k === "prev") {
       e.preventDefault();
       if (navDir === k && navTo >= 0) { var t = navTo; navDir = ""; navTo = -1; clearTimeout(navT); if (typeof SCR[t] === "string") playFromNav(SCR[t]); else pickScreen(t); return; }

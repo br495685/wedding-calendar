@@ -396,6 +396,10 @@
     bar.innerHTML = '<p class="alsot">' + T("還可以玩 ♡") + "</p><div class=\"alsor\">" +
       items.map(function (x) { return '<button type="button" data-go="' + x[0] + '"><span>' + x[1] + "</span>" + T(x[2]) + "</button>"; }).join("") + "</div>";
   }
+  APP.alsoHtml = function (v) {   // 題目回顧也放（新人 12-15）
+    var items = ALSO.filter(function (x) { return x[0] !== v && !((x[0] === "gacha" || x[0] === "photo") && APP.gated()); });
+    return '<div class="also"><p class="alsot">' + T("還可以玩 ♡") + '</p><div class="alsor">' + items.map(function (x) { return '<button type="button" data-go="' + x[0] + '"><span>' + x[1] + "</span>" + T(x[2]) + "</button>"; }).join("") + "</div></div>";
+  };
   APP.viewHooks.push(alsoBar);
   APP.route = route;
   window.addEventListener("hashchange", route);
