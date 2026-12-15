@@ -213,8 +213,8 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       fails = 0; lastOk = Date.now(); syncOff(t1, Date.now(), j.now); hint(false);
       var key = [j.seq, j.ph, j.q].join("|");
       st = j;
-      if (key !== shown) { shown = key; render(); }
       if (cp.classList.contains("on") && !cBusy) cDraw();
+      if (key !== shown) { shown = key; render(); }
       else if (j.ph === "q") { var c = document.getElementById("cnt"); if (c) c.textContent = "已作答 " + (j.cnt || 0) + " / " + (j.np || 0) + " 人"; allDone(); }
       else if (j.ph === "wait") { var n = stage.querySelector(".np b"); if (n) n.textContent = j.np || 0; }
     }).catch(function () { fails++; }).then(function () {
@@ -276,13 +276,13 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   function cShow() { if (OFF || DEMO) return; cDraw(); cp.classList.add("on"); cp2.classList.add("on"); clearTimeout(cT); cT = setTimeout(function hideC() { if (cArm || rArm || cp.matches(":hover") || cp2.matches(":hover")) { cT = setTimeout(hideC, 400); return; } cp.classList.remove("on"); cp2.classList.remove("on"); }, 1200); }
   addEventListener("mousemove", cShow); addEventListener("touchstart", cShow, { passive: true });
   document.getElementById("qpN").onclick = function () { cGo(); cShow(); };
-  // ↺ 從頭來過（新人 12-15）：按兩下 → 清空分數和作答、回到等待畫面，加入的名單保留（大家不用重打名字）
+  // ↺ 從頭來過（新人 12-15）：按兩下 → 清空分數、作答和名單（壓力測試的假玩家也清掉）；開著小站的手機會用原本的名字自動重新加入
   var rArm = false, rT;
   document.getElementById("qpR").onclick = function () {
     var b = this; cShow();
     if (!rArm) { rArm = true; b.classList.add("arm"); b.textContent = "再按一次：從第 1 題重來"; clearTimeout(rT); rT = setTimeout(function () { rArm = false; b.classList.remove("arm"); b.textContent = "↺ 從頭來過"; }, 3000); return; }
     rArm = false; clearTimeout(rT); b.classList.remove("arm"); b.textContent = "處理中…";
-    APP.call({ action: "qctl", op: "reset", all: "0", pw: cpw }, 3).then(function (j) { b.textContent = "↺ 從頭來過"; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); cDraw(); } }).catch(function () { b.textContent = "↺ 從頭來過"; });
+    APP.call({ action: "qctl", op: "reset", all: "1", pw: cpw }, 3).then(function (j) { b.textContent = "↺ 從頭來過"; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); cDraw(); } }).catch(function () { b.textContent = "↺ 從頭來過"; });
   };
   window.QCTL = { next: function () { var r = cGo(); cShow(); return r; }, ph: function () { return OFF ? "off" : st ? st.ph : ""; } };   // 大螢幕 show.html 的 → ／簡報筆下一頁在問答時交給這裡
   addEventListener("keydown", function (e) {
