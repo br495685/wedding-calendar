@@ -124,13 +124,15 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
     <div class="subhead">
       <p class="script">Photo Wall</p>
       <h2 data-i="照片牆">照片牆</h2>
-      <p class="lead" data-i="傳到婚禮 LINE 的照片，都會在這裡 ♡">傳到婚禮 LINE 的照片，都會在這裡 ♡</p>
+      <p class="lead" data-i="大家拍的照片，都會在這裡 ♡">大家拍的照片，都會在這裡 ♡</p>
     </div>
     <div class="card lockcard"><p class="lk">🔒</p><h3 data-i="婚禮當天在會場開放 ♡">婚禮當天在會場開放 ♡</h3><p class="lkt" data-i="3/13（六）上午 10:00 開放">3/13（六）上午 10:00 開放</p><p data-i="當天傳到婚禮 LINE 的照片會出現在這 ♡">當天傳到婚禮 LINE 的照片會出現在這 ♡</p></div>
     <a class="bigbtn pline" id="pLine" href="#" target="_blank" rel="noopener"><span data-i="📤 傳照片到婚禮 LINE">📤 傳照片到婚禮 LINE</span></a>
+    <label class="bigbtn ghost pupb" id="pUpBtn"><span data-i="📷 從手機直接上傳">📷 從手機直接上傳</span><input type="file" id="pFile" accept="image/*" multiple hidden></label>
+    <div class="fup" id="pUp" hidden></div>
     <p class="pcount" id="pCount"></p>
     <p class="pmsg" id="pMsg"></p>
-    <div class="pempty" id="pEmpty" hidden><b data-i="還沒有照片">還沒有照片</b><span data-i="拍了照片，傳到婚禮 LINE，就會出現在這裡喔 ♡">拍了照片，傳到婚禮 LINE，就會出現在這裡喔 ♡</span></div>
+    <div class="pempty" id="pEmpty" hidden><b data-i="還沒有照片">還沒有照片</b><span data-i="成為第一個上傳的人吧 📷">成為第一個上傳的人吧 📷</span></div>
     <div class="pgrid" id="pGrid"></div>
   </section>
   <button class="pnew" id="pNew" type="button" hidden>↑ <span data-i="有新照片">有新照片</span> <b id="pNewN"></b> <span data-i="張">張</span></button>

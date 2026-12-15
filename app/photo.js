@@ -104,6 +104,58 @@
     this.hidden = true; draw(); window.scrollTo({ top: $("pGrid").offsetTop - 80, behavior: "smooth" });
   };
   APP.viewHooks.push(function (v) { if (v === "photo" && !APP.gated()) { load(); } else clearTimeout(timer); });
+
+  // ---------- 從手機直接上傳（新人 2026-12-15：不用開 LINE 也能傳；跟合照框共用 upPhoto）----------
+  function upBox(kind, html) { var el = $("pUp"); el.className = "fup " + kind; el.hidden = !kind; el.innerHTML = html || ""; }
+  function shrink(file) {   // 長邊最多 1600、JPEG 0.82，約 300–500 KB
+    return new Promise(function (ok, no) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); ok(c.toDataURL("image/jpeg", 0.82).split(",")[1]);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); no(new Error("img")); };
+      im.src = url;
+    });
+  }
+  function send(b64) {
+    if (DEMO) return new Promise(function (ok) { setTimeout(function () { ok({ ok: true }); }, 500); });
+    var name = ""; try { name = localStorage.getItem("wishName") || (JSON.parse(localStorage.getItem("mySeat") || "{}").name) || ""; } catch (e) {}
+    return fetch(APP.API + "?action=upPhoto&d=1&n=" + encodeURIComponent(name) + "&_=" + Date.now(), { method: "POST", body: b64, headers: { "Content-Type": "text/plain;charset=utf-8" } })
+      .then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(t); });
+  }
+  var failed = [];
+  function tryOne(f) {   // 失敗自動再試一次
+    function once() { return shrink(f).then(send).then(function (j) { if (!j || !j.ok) throw new Error("x"); return true; }); }
+    return once().catch(function () { return new Promise(function (ok) { setTimeout(ok, 2000); }).then(once); }).catch(function () { return false; });
+  }
+  function upAll(files) {
+    files = files.slice(0, 10);
+    var n = files.length, bad = [], i = 0;
+    if (!n) return;
+    $("pUpBtn").classList.add("busy");
+    (function next() {
+      if (i >= n) {
+        $("pUpBtn").classList.remove("busy"); failed = bad;
+        if (!bad.length) upBox("ok", "✓ " + T("已放上照片牆") + " " + n + " " + T("張") + " ♡");
+        else {
+          upBox("err", '<p class="fupt">⚠️ ' + T("有") + " " + bad.length + " " + T("張沒有傳上去") + '</p><p class="fups">' + T("網路不穩，可以再試一次。") + '</p><button type="button" class="fupb">' + T("再傳一次") + "</button>");
+          $("pUp").querySelector(".fupb").onclick = function () { upAll(failed); };
+        }
+        if (bad.length < n) setTimeout(load, 1500);
+        return;
+      }
+      upBox("ing", T("上傳中…") + " " + (i + 1) + " / " + n);
+      tryOne(files[i]).then(function (ok) { if (!ok) bad.push(files[i]); i++; next(); });
+    })();
+  }
+  $("pFile").addEventListener("change", function () {
+    var fs = Array.prototype.slice.call(this.files || []); this.value = "";
+    if (fs.length > 10) APP.toast(T("一次最多 10 張，先傳前 10 張"));
+    upAll(fs);
+  });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "photo") { clearTimeout(timer); load(); } });
   $("pLine").href = LINE_URL;
 

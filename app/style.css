@@ -898,3 +898,8 @@ body.hasrec .scrollhint{display:none!important}
 #frameView .fex img{max-height:100%;max-width:100%}
 .fres .fcvw{display:flex;align-items:center;justify-content:center;width:100%;height:min(52vh,calc((100vw - 76px) * 4 / 3))}
 .fres .fcvw #fCv{max-height:100%;max-width:100%;width:auto;height:auto}
+/* 照片牆：從手機直接上傳 */
+#photoView .pupb{margin-top:10px;display:flex;justify-content:center;cursor:pointer}
+#photoView .pupb.busy{opacity:.5;pointer-events:none}
+#photoView #pUp{margin-top:10px}
+#photoView .pupb{align-items:center;gap:6px}
