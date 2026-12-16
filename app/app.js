@@ -62,10 +62,12 @@
     "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
     "找座位 ▶": "စားပွဲ ရှာရန် ▶",
     "我已經找到座位了": "စားပွဲ တွေ့ပြီးပါပြီ",
+    "我已經找到座位了（玩小遊戲）": "စားပွဲ တွေ့ပြီးပါပြီ (ဂိမ်းကစားရန်)",
     "來抽皓柔扭蛋 🎰": "Gacha ကတ် ဆွဲကြည့်ပါ 🎰",
     "開席前抽一張，有些卡之後會變身": "စားပွဲစရန် စောင့်နေစဉ် ဆွဲကြည့်ပါ၊ ကတ်အချို့ နောက်မှ ပြောင်းသွားပါမည်",
     "抽扭蛋 ▶": "Gacha ▶",
     "還沒找到座位？點這裡查": "စားပွဲ မတွေ့သေးပါက ဤနေရာကို နှိပ်ပါ",
+    "還沒到？看怎麼去 🚇": "မရောက်သေးဘူးလား? လမ်းကြောင်း ကြည့်ရန် 🚇",
     "放大": "ချဲ့ရန်", "還原": "မူလ",
     "幫忙的親友停超過 5 小時，請找穿西裝的飯店人員": "ကူညီပေးသူများ ၅ နာရီထက် ကျော်ပါက ဝတ်စုံဝတ်ထားသော ဟိုတယ်ဝန်ထမ်းထံ ဆက်သွယ်ပါ",
     "🅿️ 開車的貴賓：掃桌上 QR Code 折抵 5 小時": "🅿️ ကားဖြင့်လာသူများ: စားပွဲပေါ်ရှိ QR Code ကို စကင်ဖတ်ပါက ကားပါကင် ၅ နာရီ အခမဲ့ ရယူနိုင်ပါသည်",
@@ -154,7 +156,8 @@
     document.getElementById("memo").hidden = !after;
     var mv = document.getElementById("memoVid"), vu = APP.VIDEO_URL || "";   // 「我們的影片」頁做好後，在 config.js 填 APP.VIDEO_URL 就出現
     mv.hidden = !vu; if (vu) mv.href = vu;
-    document.querySelector("#memo .mbtns").classList.toggle("four", !!vu);
+    var mb = document.querySelector("#memo .mbtns"); mb.classList.toggle("four", !vu); mb.classList.toggle("five", !!vu);   // 照片牆／題目回顧／皓柔故事／婚紗照（＋婚禮影片）
+    document.getElementById("memoAlb").href = LANG === "my" ? "../?l=my#album" : "../#album";   // 婚紗照在喜帖網站（新人 12-16）
     APP._after = after;
     var qt = document.querySelector('.tile[data-f="quiz"]');
     if (!qt.classList.contains("live")) qt.querySelector(".s").textContent = T(after ? "題目回顧" : "婚禮當天現場玩");
@@ -205,7 +208,7 @@
     }
     var z = S[step - 1].zh;
     if (z === "迎賓") {
-      if (!haveSeat() && t < Date.parse(SEAT_SWITCH)) return { k: "seat", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶", done: "我已經找到座位了" };
+      if (!haveSeat() && t < Date.parse(SEAT_SWITCH)) return { k: "seat", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶", done: "我已經找到座位了（玩小遊戲）" };
       return { k: "gacha", t: "來抽皓柔扭蛋 🎰", s: "開席前抽一張，有些卡之後會變身", go: "gacha", b: "抽扭蛋 ▶", alt: haveSeat() && localStorage.getItem("mySeat") ? "" : "還沒找到座位？點這裡查", altGo: "seat" };
     }
     if (z === "開席") return { k: "wish", t: "寫一句祝福給新人 ✍️", s: "會出現在祝福牆上", go: "wish", b: "寫祝福 ▶", alt: "也可以：繼續抽皓柔扭蛋", altGo: "gacha" };
@@ -222,6 +225,9 @@
     recEl.hidden = !r;
     document.body.classList.toggle("hasrec", !!r);
     if (!r) { recKey = ""; return; }
+    // 3/13 開席前：還沒到的人看交通（新人 12-16：長輩當天常要找路）
+    var rw = document.getElementById("recWay"); rw.href = LANG === "my" ? "../#my-invite" : "../#details";
+    rw.hidden = !(typeof isDay === "function" && isDay() && APP.now() < Date.parse(APP.WEDDING_DAY + "T12:00:00+08:00") && state.step <= 1);
     var key = r.k + LANG;
     if (key !== recKey) {
       recKey = key;
@@ -248,7 +254,7 @@
   }
   document.getElementById("recGo").onclick = function () { recGo(this.getAttribute("data-g")); };
   document.getElementById("recAlt").onclick = function (e) { e.preventDefault(); recGo(this.getAttribute("data-g")); };
-  document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", "1"); } catch (e) {} recPop = true; renderRec(); };
+  document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", "1"); } catch (e) {} recPop = true; renderRec(); };   // 找到座位 → 推薦卡換成「來抽皓柔扭蛋」（新人 12-16）
   setInterval(function () { if (!APP.view) renderRec(); }, 30000);   // 11:50 自動換卡
   APP.renderRec = function () { renderRec(); };
   APP.recNow = function () { return recFor(state.step); };   // 其他頁（例如找到座位後）也能顯示「接下來可以…」

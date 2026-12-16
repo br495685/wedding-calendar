@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=45">
+<link rel="stylesheet" href="style.css?v=47">
 </head>
 <body>
 <div class="wrap adm">
@@ -22,6 +22,7 @@
   </div>
 
   <div id="panel" hidden>
+    <div class="pcwarn" id="pcWarn" hidden></div>
     <div class="tabs" id="tabs">
       <button type="button" data-tab="prog" class="on">當天進度</button>
       <button type="button" data-tab="quiz">皓柔知多少</button>
@@ -48,6 +49,14 @@
     </details>
 
     <p class="sect" style="margin-top:18px">按「下一步」後約 5 秒內，賓客的手機和大螢幕都會換</p>
+
+    <!-- 婚禮前檢查（新人 12-16）：3/12 晚上、3/13 早上各按一次 -->
+    <details class="qmore" id="pcBox"><summary>▸ 婚禮前檢查（3/12 晚上、3/13 早上各按一次）</summary>
+      <button class="bigbtn ghost" id="pcBtn" type="button" style="font-size:16px;min-height:46px">🔍 檢查一次</button>
+      <div class="pcres" id="pcRes"></div>
+      <button class="bigbtn ghost" id="capTest" type="button" style="font-size:15px;min-height:44px;margin-top:12px">💌 時光膠囊：寄一封測試信給自己</button>
+      <p class="msg" id="capMsg"></p>
+    </details>
     </div>
 
     <div id="tabWish" hidden>
@@ -98,7 +107,7 @@
   </div>
 </div>
 
-<script src="config.js?v=34"></script>
+<script src="config.js?v=39"></script>
 <script src="quiz-data.js?v=43"></script>
 <script>
 (function () {
@@ -156,7 +165,7 @@
   function guide() {
     var k = step <= 0 ? "" : step > N ? "end" : S[step - 1].zh, g = GUIDE[k] || [];
     $("guideBody").innerHTML = "<ol>" + g.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ol>" +
-      (k === "" || k === "end" ? "" : '<details class="gtipd"><summary>▸ 大螢幕按鍵小抄</summary><p class="gtip">大螢幕筆電鍵盤：1 愛情MV・2 開場・3 一進音樂・4 成長感恩・5 跳舞，都要<b>連按兩下</b>・空白鍵 暫停・<b>0</b> 停（回到原本畫面）・<b>M</b>（或左下角「MV」）一鍵回婚紗MV輪播；<b>畫面跑錯</b>：大螢幕鍵盤（或簡報筆）都連按兩下：→ ↓／下一頁＝照順序走下一格（走到影片就播；要跳過影片請點左下角小點）、← ↑／上一頁＝退回上一個畫面；整場進度也跟著改，投影看不到按鈕；或滑鼠動一下，左下角出現 1～5 和停，按鈕前後的小點照時間順序各代表一個靜止畫面（迎賓・開席・準備好・新人進場・敬酒・二次進場・問答・送客・謝謝），點兩下換過去，整場進度也跟著改</p></details>');
+      (k === "" || k === "end" ? "" : '<details class="gtipd"><summary>▸ 大螢幕按鍵小抄</summary><p class="gtip">大螢幕筆電鍵盤：1 愛情MV・2 開場・3 一進音樂・4 成長感恩・5 跳舞，都要<b>連按兩下</b>・空白鍵 暫停・<b>0</b> 停（回到原本畫面）・<b>M</b>（或左下角「MV」）一鍵回婚紗MV輪播；<b>畫面跑錯</b>：大螢幕鍵盤（或簡報筆）都連按兩下：→ ↓／下一頁＝照順序走下一格（走到影片就播；要跳過影片請點左下角小點）、← ↑／上一頁＝退回上一個畫面；整場進度也跟著改，投影看不到按鈕；或滑鼠動一下，左下角出現 1～5 和停，按鈕前後的小點照時間順序各代表一個靜止畫面（迎賓・開席・準備好・新人進場・敬酒・二次進場・問答・送客・謝謝），點兩下換過去，整場進度也跟著改；<b>筆電當機</b>：備用筆電打開「🎞️ 婚禮當天大螢幕」→ 選同一個「婚禮大螢幕」資料夾（事先複製一份在備用筆電桌面）→ 按開始，會自動接上目前進度</p></details>');
   }
   function msg(t, cls) { $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
 
@@ -178,7 +187,7 @@
     APP.call({ action: "checkPw", pw: pw }, 3).then(function (j) {
       if (j && j.ok) {
         try { localStorage.setItem("appAdminPw", pw); } catch (e) {}
-        step = j.step || 0; $("login").hidden = true; $("panel").hidden = false; render();
+        step = j.step || 0; $("login").hidden = true; $("panel").hidden = false; render(); pcAuto();
       } else { $("loginMsg").textContent = j && j.err === "pw" ? "密碼不對，請再試一次" : "連不上，請稍後再試"; $("loginMsg").className = "msg err"; }
     }).catch(function () { $("loginMsg").textContent = "網路不穩，請再試一次"; $("loginMsg").className = "msg err"; });
   }
@@ -385,6 +394,46 @@
   $("qBoard").onclick = function () { qCall({ op: "board" }); };
   // 手機上 confirm() 跳不出來（新人 12-15），改成按兩下確認
   $("qWait").onclick = function () { twice($("qWait"), "再按一次：大螢幕回到等待畫面", function () { qCall({ op: "wait" }); }); };
+  // ---------- 婚禮前檢查（新人 12-16）：3/12 晚上、3/13 早上各按一次 ----------
+  var APP_GS_VER = "7.7";   // 這版網頁要配的 app.gs 版本
+  function pcRow(ok, t, sub) { return '<p class="pcr ' + (ok === true ? "ok" : ok === false ? "bad" : "info") + '"><b>' + (ok === true ? "✓" : ok === false ? "⚠️" : "•") + "</b> " + t + (sub ? "<small>" + sub + "</small>" : "") + "</p>"; }
+  function tstr(t) { var d = new Date(t + 8 * 3600e3); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2); }
+  function escH(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  $("pcBtn").onclick = function () {
+    var r = $("pcRes"); r.innerHTML = '<p class="pcr info">檢查中…</p>';
+    APP.call({ action: "precheck", pw: pw }, 3).then(function (j) {
+      if (!j || !j.ok) { r.innerHTML = pcRow(false, "Apps Script 沒有回應這項檢查", "可能還沒部署第 " + APP_GS_VER + " 版"); return; }
+      var h = "", openAt = Date.parse(APP.GATE_OPEN);
+      h += pcRow(j.version === APP_GS_VER, "Apps Script 版本：" + j.version, j.version === APP_GS_VER ? "" : "要部署第 " + APP_GS_VER + " 版");
+      if (j.beforeDay) h += pcRow(true, "當天進度：" + (j.step ? "測試按到第 " + j.step + " 步" : "還沒開始"), j.step ? "沒關係，3/13 當天會自動當成「還沒開始」" : "");
+      else h += pcRow(j.step === 0 || j.stepIgnored ? true : null, "當天進度：" + (j.step && !j.stepIgnored ? "第 " + j.step + " 步（" + tstr(j.stepAt) + " 按的）" : "還沒開始"));
+      h += pcRow(j.beforeDay || j.qzAutoResetDone ? true : null, "皓柔知多少：" + j.qzPlayers + " 人在名單上", j.beforeDay ? "3/13 當天第一個人打開就會自動清空" : j.qzAutoResetDone ? "今天的測試資料已自動清掉" : "");
+      var sp = (j.photosShownSample || []).map(function (x) { return escH(x.by || "?") + "（" + tstr(x.t) + "）"; }).join("、");
+      h += pcRow(j.photosShown === 0 || Date.now() >= openAt ? true : false, "照片牆：" + j.photosShown + " 張會上牆", j.photosShown && Date.now() < openAt ? "婚禮前傳的多半是測試照片，到「照片」分頁按隱藏：" + sp : "");
+      var sw = (j.wishesSample || []).map(function (x) { return escH(x.n) + "：" + escH(x.m); }).join("<br>");
+      h += pcRow(null, "祝福牆：" + j.wishes + " 則", j.wishes ? "最新幾則（確認沒有測試的）：<br>" + sw : "");
+      h += pcRow(j.capsuleTrigger, "時光膠囊：" + j.capsules + " 封", j.capsuleTrigger ? "2028/3/13 自動寄到 " + escH(j.mailTo) : "自動寄信還沒設定：在 Apps Script 編輯器執行 appSetupCapsuleReminder()");
+      r.innerHTML = h;
+    }).catch(function () { r.innerHTML = pcRow(false, "連不上，等一下再按一次"); });
+  };
+  // 3/6～3/13 打開管理頁自動檢查一次：全部正常不打擾，有要處理的才在最上面跳紅色提示（新人 12-16）
+  function pcAuto() {
+    var d = APP.todayTW(); if (d < "2027-03-06" || d > APP.WEDDING_DAY) return;
+    APP.call({ action: "precheck", pw: pw }, 2).then(function (j) {
+      var w = (j && j.ok && j.warn) || []; if (j && j.ok && j.version !== APP_GS_VER) w.unshift("Apps Script 不是最新版（現在 " + j.version + "，要 " + APP_GS_VER + "）");
+      if (!j || !j.ok) w = ["婚禮前檢查沒有回應：可能 Apps Script 還沒部署第 " + APP_GS_VER + " 版"];
+      var b = $("pcWarn"); b.hidden = !w.length; if (!w.length) return;
+      b.innerHTML = "<b>⚠️ 婚禮前檢查：有 " + w.length + " 件要處理</b>" + w.map(function (x) { return "<p>・" + escH(x) + "</p>"; }).join("") + '<button type="button" id="pcWarnGo">看詳細 ▸</button>';
+      $("pcWarnGo").onclick = function () { $("pcBox").open = true; $("pcBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("pcBtn").click(); };
+    }).catch(function () {});
+  }
+  if (/[?&]pcauto=1/.test(location.search)) APP.todayTW = function () { return "2027-03-12"; };   // 預覽用
+  $("capTest").onclick = function () {
+    var m = $("capMsg"); m.textContent = "寄送中…";
+    APP.call({ action: "capsuleTest", pw: pw }, 2).then(function (j) {
+      m.textContent = j && j.ok ? "✓ 已寄到 " + j.to + "，去信箱看看有沒有收到" : "⚠️ 沒寄出去" + (j && j.err ? "（" + j.err + "）" : "（可能還沒部署第 " + APP_GS_VER + " 版）");
+    }).catch(function () { m.textContent = "⚠️ 連不上，等一下再按一次"; });
+  };
   $("qReset").onclick = function () { twice($("qReset"), "再按一次：清空分數和名單，從第 1 題重來", function () { qCall({ op: "reset", all: "1" }); }); };   // 名單也清（壓力測試的假玩家）；開著小站的手機會自動重新加入
   var qGetting = false;
   function qLoad() {
