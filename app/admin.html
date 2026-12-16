@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=48">
 </head>
 <body>
 <div class="wrap adm">
@@ -51,10 +51,10 @@
     <p class="sect" style="margin-top:18px">按「下一步」後約 5 秒內，賓客的手機和大螢幕都會換</p>
 
     <!-- 婚禮前檢查（新人 12-16）：3/12 晚上、3/13 早上各按一次 -->
-    <details class="qmore" id="pcBox"><summary>▸ 婚禮前檢查（3/12 晚上、3/13 早上各按一次）</summary>
-      <button class="bigbtn ghost" id="pcBtn" type="button" style="font-size:16px;min-height:46px">🔍 檢查一次</button>
+    <section class="pcbox" id="pcBox">
+      <p class="pch">🔍 婚禮前檢查 <button type="button" id="pcBtn">重新檢查</button></p>
       <div class="pcres" id="pcRes"></div>
-    </details>
+    </section>
     </div>
 
     <div id="tabWish" hidden>
@@ -135,6 +135,7 @@
   });
 
   function render() {
+    var pb = document.getElementById("pcBox"); if (pb) pb.hidden = APP.todayTW() >= APP.WEDDING_DAY && step >= 1;   // 婚禮當天開始後，幫手用不到婚禮前檢查
     bar.querySelectorAll(".st").forEach(function (el, k) {
       el.className = "st" + (k + 1 < step || step > N ? " done" : k + 1 === step ? " cur" : "");
       el.querySelector(".dot").innerHTML = (k + 1 < step || step > N) ? "<svg viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 8.5l3 3 6-7\"/></svg>" : (k + 1 === step ? "♡" : "");   // 不寫數字（跟大螢幕影片按鍵 1～4 混淆）
@@ -185,7 +186,7 @@
     APP.call({ action: "checkPw", pw: pw }, 3).then(function (j) {
       if (j && j.ok) {
         try { localStorage.setItem("appAdminPw", pw); } catch (e) {}
-        step = j.step || 0; $("login").hidden = true; $("panel").hidden = false; render(); pcAuto();
+        step = j.step || 0; $("login").hidden = true; $("panel").hidden = false; render(); pcAuto(); setTimeout(function () { $("pcBtn").click(); }, 600);   // 婚禮前檢查：一打開就自動跑，不用點開（新人 12-16）
       } else { $("loginMsg").textContent = j && j.err === "pw" ? "密碼不對，請再試一次" : "連不上，請稍後再試"; $("loginMsg").className = "msg err"; }
     }).catch(function () { $("loginMsg").textContent = "網路不穩，請再試一次"; $("loginMsg").className = "msg err"; });
   }
@@ -422,7 +423,7 @@
       if (!j || !j.ok) w = ["婚禮前檢查沒有回應：可能 Apps Script 還沒部署第 " + APP_GS_VER + " 版"];
       var b = $("pcWarn"); b.hidden = !w.length; if (!w.length) return;
       b.innerHTML = "<b>⚠️ 婚禮前檢查：有 " + w.length + " 件要處理</b>" + w.map(function (x) { return "<p>・" + escH(x) + "</p>"; }).join("") + '<button type="button" id="pcWarnGo">看詳細 ▸</button>';
-      $("pcWarnGo").onclick = function () { $("pcBox").open = true; $("pcBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("pcBtn").click(); };
+      $("pcWarnGo").onclick = function () { $("pcBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("pcBtn").click(); };
     }).catch(function () {});
   }
   if (/[?&]pcauto=1/.test(location.search)) APP.todayTW = function () { return "2027-03-12"; };   // 預覽用
