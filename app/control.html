@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>控制台｜大螢幕</title>
+<meta name="robots" content="noindex">
+<style>
+/* 大螢幕的控制台：大螢幕放到外接螢幕全螢幕時，筆電自己的螢幕開這個（新人 12-16：「電腦上不是應該有可以控制投影畫面的地方嗎」）
+   跟大螢幕（show.html）用 postMessage 溝通；筆電鍵盤、簡報筆在這個視窗按也有效 */
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;background:#faf5ee;color:#4a3426;padding:22px 26px;min-height:100vh}
+h1{font-size:20px;color:#a9484e;display:flex;align-items:center;gap:10px}
+h1 small{font-size:14px;color:#9a8270;font-weight:400}
+#lost{display:none;background:#a9484e;color:#fff;border-radius:12px;padding:14px 18px;font-size:18px;margin-top:14px}
+.now{margin-top:14px;background:#fff;border:2px solid #e2c9a6;border-radius:16px;padding:16px 20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.now .l{font-size:14px;color:#9a8270}
+.now .v{font-size:28px;font-weight:700;color:#4a3426;margin-top:2px}
+.now .v.red{color:#a9484e}
+.bar{height:8px;background:#f0e4d4;border-radius:4px;margin-top:8px;overflow:hidden;width:260px}
+.bar i{display:block;height:100%;background:#a9484e;width:0}
+#hint{min-height:30px;margin-top:12px;font-size:20px;color:#a9484e;font-weight:600}
+h2{font-size:15px;color:#9a8270;font-weight:500;margin:18px 0 8px}
+.seq{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+button{font:inherit;cursor:pointer;border:2px solid #e2c9a6;background:#fff;color:#4a3426;border-radius:14px;padding:12px 10px;font-size:17px;line-height:1.3;text-align:left}
+button:hover{border-color:#c9a57a}
+button.med{background:#fbf3e6}
+button.med b{display:inline-block;background:#7a5a3e;color:#fff;border-radius:8px;padding:0 8px;margin-right:6px}
+button.cur{background:#a9484e;border-color:#a9484e;color:#fff}
+button.cur b{background:#fff;color:#a9484e}
+button.arm{border-color:#a9484e;box-shadow:0 0 0 3px rgba(169,72,78,.25);animation:bl .6s ease infinite alternate}
+@keyframes bl{to{background:#f7e1e2}}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{min-width:150px;text-align:center;font-size:19px;font-weight:600}
+.stop{border-color:#a9484e;color:#a9484e}
+.go{background:#a9484e;border-color:#a9484e;color:#fff}
+.keys{margin-top:20px;font-size:14px;color:#9a8270;line-height:1.8}
+.keys kbd{background:#fff;border:1px solid #e2c9a6;border-radius:5px;padding:0 6px;font-family:inherit}
+</style>
+</head>
+<body>
+<h1>🎛️ 大螢幕控制台 <small>這個視窗只在筆電上，賓客看不到</small></h1>
+<div id="lost">⚠️ 跟大螢幕斷線了：大螢幕那個分頁被關掉或重新整理了。請回到大螢幕那頁按 F，會重新打開控制台。</div>
+<div class="now">
+  <div><div class="l">大螢幕現在</div><div class="v" id="nowV">—</div></div>
+  <div id="playBox" style="display:none"><div class="l">正在播</div><div class="v red" id="playV"></div><div class="bar"><i id="playBar"></i></div></div>
+  <div><div class="l">背景音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
+</div>
+<div id="hint"></div>
+<div id="qBox" style="display:none">
+  <h2>皓柔知多少</h2>
+  <div class="row"><button class="go" data-k="fwd">問答下一步 ▶</button></div>
+</div>
+<h2>照時間順序（點兩下才換；影片／音樂點兩下就開始播）</h2>
+<div class="seq" id="seq"></div>
+<h2>補救</h2>
+<div class="row">
+  <button class="stop" data-k="escape">■ 停（影片／音樂）</button>
+  <button data-k=" ">⏯ 暫停／繼續</button>
+  <button data-k="m">回婚紗MV輪播</button>
+</div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd>～<kbd>5</kbd> 播影片音樂（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var S = null, last = 0, built = "";
+  function send(m) { try { if (window.opener && !window.opener.closed) window.opener.postMessage(Object.assign({ wctl: 1 }, m), "*"); } catch (e) {} }
+  function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }
+  function build(scr) {
+    var key = JSON.stringify(scr); if (key === built) return; built = key;
+    $("seq").innerHTML = scr.map(function (x, i) {
+      return x.k ? '<button class="med" data-k="' + x.k + '"><b>' + x.k + "</b>" + x.l + "</button>"
+        : '<button data-c="' + i + '">' + x.l + "</button>";
+    }).join("");
+  }
+  function draw() {
+    if (!S) return;
+    build(S.scr);
+    [].forEach.call($("seq").children, function (b) {
+      var c = b.getAttribute("data-c"), k = b.getAttribute("data-k");
+      b.classList.toggle("cur", c != null ? +c === S.cur && !S.play : k === S.playK);
+      b.classList.toggle("arm", c != null ? +c === S.sArm : k === S.armed);
+    });
+    $("nowV").textContent = S.nowL || "—";
+    $("playBox").style.display = S.play ? "" : "none";
+    if (S.play) { $("playV").textContent = S.play + (S.paused ? "（暫停中）" : "") + "　" + fmt(S.t) + " / " + fmt(S.d); $("playBar").style.width = (S.d ? Math.min(100, S.t / S.d * 100) : 0) + "%"; }
+    $("bgV").textContent = S.bg;
+    $("hint").textContent = S.hint || "";
+    $("qBox").style.display = S.quiz ? "" : "none";
+  }
+  addEventListener("message", function (e) { var d = e.data; if (!d || !d.wshow) return; S = d.s; last = Date.now(); $("lost").style.display = "none"; draw(); });
+  setInterval(function () { if (!window.opener || window.opener.closed || (last && Date.now() - last > 4000)) $("lost").style.display = "block"; }, 1000);
+  document.body.addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-c")) send({ c: +b.getAttribute("data-c") }); else send({ k: b.getAttribute("data-k") });
+    b.blur();
+  });
+  // 鍵盤、簡報筆：照大螢幕同一套規則轉過去（用實體按鍵位置，注音輸入法開著也行）
+  addEventListener("keydown", function (e) {
+    var c = e.code || "", k = "", m = c.match(/^(?:Digit|Numpad)([0-9])$/);
+    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m";
+    else if (c === "Backspace" || c === "Delete") k = "escape";
+    else if (c === "PageDown" || c === "ArrowRight" || c === "ArrowDown") k = "fwd"; else if (c === "PageUp" || c === "ArrowLeft" || c === "ArrowUp") k = "prev";
+    if (!k) return;
+    e.preventDefault(); send({ k: k });
+  }, true);
+  send({ hello: 1 });
+})();
+</script>
+</body>
+</html>

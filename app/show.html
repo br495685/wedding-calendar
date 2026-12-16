@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
   <div class="row" data-r="4"><span class="k">5</span><span class="t">二進跳舞音樂<small>新人站好準備跳舞時按 5 兩下；畫面維持「新人二次進場」</small></span><label>改選<input type="file" accept="audio/*" data-f="4"></label></div>
   <div class="row" data-r="bgm"><span class="k">♪</span><span class="t">背景歌單（可一次選很多首）<small>照檔名順序循環；播影片、新人進場時自動淡出</small></span><label>改選<input type="file" accept="audio/*" multiple data-f="bgm"></label></div>
   <button id="go" type="button">開始（全螢幕）</button>
-  <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕；第一次會問「要允許管理視窗嗎」，請按允許。</div>
+  <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕，筆電螢幕會開「控制台」；第一次會問「要允許管理視窗嗎」「要允許彈出式視窗嗎」，都按允許。</div>
   <div class="tip">鍵盤：1 愛情MV・2 開場影片・3 一進音樂・4 成長感恩MV・5 跳舞音樂，都要連按兩下・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
 </div></div>
 
@@ -587,13 +587,40 @@ body.idle,body.idle *{cursor:none!important}
       var ext = d.screens.filter(function (x) { return x !== d.currentScreen; });
       var pick = ext.filter(function (x) { return x.isInternal === false; })[0] || ext[0];
       if (!pick) return plain();
-      return el.requestFullscreen({ screen: pick }).catch(function () {
+      var p = el.requestFullscreen({ screen: pick });
+      openCtl(d.currentScreen && d.currentScreen !== pick ? d.currentScreen : d.screens.filter(function (x) { return x !== pick; })[0]);   // 筆電自己的螢幕開控制台（同一次點擊，Chrome 允許全螢幕＋開一個視窗）
+      return p.catch(function () {
         hint("請再按一次畫面任一處，放到外接螢幕"); 
         var once = function () { removeEventListener("click", once, true); el.requestFullscreen({ screen: pick }).catch(plain); };
         addEventListener("click", once, true);
       });
     }).catch(plain);
   }
+  // ===== 筆電螢幕上的控制台（control.html；新人 12-16：外接螢幕全螢幕後，筆電上要有地方控制） =====
+  var ctl = null;
+  function openCtl(sc) {
+    if (ctl && !ctl.closed) return;
+    var f = sc ? "popup,left=" + sc.availLeft + ",top=" + sc.availTop + ",width=" + sc.availWidth + ",height=" + sc.availHeight : "popup,width=1100,height=760";
+    try { ctl = window.open("control.html", "wctl", f); } catch (e) { ctl = null; }
+    if (!ctl) setTimeout(function () { hint("控制台被擋住了：網址列右邊按「允許彈出式視窗」，再按 F"); }, 800);
+  }
+  function ctlState() {
+    var cs = SCR[curScreen()], P = filmNo ? FULLN[UK(filmNo)] : (!dz.paused || (dz.currentTime > 0 && !dz.ended)) && dzK ? FULLN[UK(dzK)] : "";
+    var el = filmNo ? film : dz, h = $("hint");
+    return {
+      scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
+      cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : dzK && P ? UK(dzK) : "",
+      nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
+      bg: userPause ? "⏸ 暫停中" : (want === 1 && !au.paused ? "▶ 播放中" : "🔇 沒在放"), hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz"
+    };
+  }
+  function ctlPush() { if (!ctl || ctl.closed) return; try { ctl.postMessage({ wshow: 1, s: ctlState() }, "*"); } catch (e) {} }
+  setInterval(ctlPush, 400);
+  addEventListener("message", function (e) {
+    var d = e.data; if (!d || !d.wctl || !ctl || e.source !== ctl) return;
+    if (d.c != null) { if (started) pickScreen(d.c); } else if (d.k) handleKey(d.k);
+    ctlPush();
+  });
   $("go").onclick = function () {
     started = true; $("setup").style.display = "none";
     goFull();
@@ -602,6 +629,7 @@ body.idle,body.idle *{cursor:none!important}
     music(true); apply(); padT = setTimeout(hidePad, 1200);
   };
   poll();
+  APP._ctl = function () { openCtl(null); };
   APP._show = function () { return { view: view, sub: sub, step: step, film: filmNo, vol: +vol.toFixed(2), want: want, mvMuted: mv.muted, filmMuted: film.muted, song: bi, dz: !dz.paused, dzK: dzK, dzv: +dz.volume.toFixed(2) }; };
 })();
 </script>
