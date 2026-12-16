@@ -114,6 +114,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .db p{margin:0 0 6px;white-space:nowrap;line-height:1}.db b{font:600 56px/1 'Cormorant Garamond',serif;color:#5a4038}.db small{font-size:24px;color:#8a6a5a}
 .db i{display:block;width:100%;height:0;border-radius:14px 14px 0 0;background:var(--c);opacity:.55;transition:height .9s cubic-bezier(.2,.8,.2,1) var(--d)}
 .dbars.go .db i{height:var(--h)}
+.dbars.pre .db i{opacity:.32!important;transition:height 1.1s ease-out;animation:dbp 1s ease-in-out infinite}.dbars.pre .db p{visibility:hidden}#pstat{position:absolute;left:0;right:0;top:400px;text-align:center;font-size:52px;color:#a9484e;animation:dbp 1s ease-in-out infinite}.dbars.pre .db span{opacity:.62}@keyframes dbp{50%{opacity:.5}}
 .db span{width:100%;text-align:center;background:var(--c);color:#fff;font-size:20px;padding:3px 0 4px;border-radius:0 0 10px 10px;opacity:.75;flex:none}.db i{flex:none}
 .db.ok i,.db.ok span{opacity:1}.db.ok i{box-shadow:0 8px 20px rgba(0,0,0,.12)}.db:not(.ok) i{opacity:.42}.db:not(.ok) span{opacity:.62}.db.ok b{color:#a9484e;font-size:68px}
 .rev.hasbars .o .cnt,.rev.hasbars .o .bar{display:none!important}
@@ -174,6 +175,33 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       return '<div class="db' + (ok ? " ok" : "") + '" style="--c:' + OPT[k].c + ";--h:" + Math.max(10, Math.round(n / mx * 330)) + 'px;--d:' + (k * 120) + 'ms">' +
         '<p><b data-n="' + n + '">0</b><small> 人</small></p><i></i><span' + (qd.o[k][0].length > 5 ? ' class="lg"' : "") + '><em>' + OPT[k].s + "</em> " + esc(qd.o[k][0]) + (ok ? " ✓" : "") + "</span></div>";
     }).join("") + "</div>";
+  }
+  // 時間到就先換到統計畫面（新人 12-16：「第一秒可以還在收，長條圖慢慢往上跑」）：文字題柱子一起慢慢長一點、寫「統計中…」；
+  // 伺服器多收 1 秒答案後公布，同一個畫面柱子直接長到真正的人數、數字往上跳，不重畫
+  var preSeq = -1;
+  function preRev(qd) {
+    preSeq = st.seq;
+    var fake = { dist: [0, 0, 0, 0], ans: -1 }, keep = { dist: st.dist, ans: st.ans };
+    st.dist = fake.dist; st.ans = fake.ans;
+    var bars = distBars(qd).replace('class="dbars"', 'class="dbars pre"').replace(/--h:\d+px/g, "--h:70px");
+    st.dist = keep.dist; st.ans = keep.ans;
+    stage.innerHTML = top(st.q) + "<h1>" + esc(qd.zh) + "</h1>" + bars + opts(qd, "rev hasbars") +
+      '<p id="pstat">⏰ 時間到！統計中…</p><div class="bot"><span></span><span></span></div>';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { var d = stage.querySelector(".dbars"); if (d) d.classList.add("go"); }); });
+  }
+  function upRev(qd) {   // 統計中的畫面 → 公布：只改數字和高度
+    var d = stage.querySelector(".dbars.pre"); if (!d || !st.dist) return false;
+    var mx = Math.max.apply(null, [1].concat(st.dist.map(function (n) { return n || 0; })));
+    [].forEach.call(d.querySelectorAll(".db"), function (el, k) {
+      var n = st.dist[k] || 0, ok = st.ans === k;
+      el.style.setProperty("--h", Math.max(10, Math.round(n / mx * 330)) + "px");
+      el.classList.toggle("ok", ok);
+      el.querySelector("b").setAttribute("data-n", n);
+      if (ok) el.querySelector("span").insertAdjacentText("beforeend", " ✓");
+    });
+    d.classList.remove("pre");
+    var ps = document.getElementById("pstat"); if (ps) ps.remove();
+    return true;
   }
   function growBars() {
     var bs = stage.querySelectorAll(".dbars b"); if (!bs.length) return;
@@ -249,14 +277,19 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
         document.getElementById("ring").setAttribute("stroke-dashoffset", 326.7 * (1 - ms / st.lim));
         document.getElementById("tm").classList.toggle("hurry", s <= 5);
         if (!ms) document.getElementById("tmN").textContent = "⏰";
+        if (!ms && !OFF && !qd.img && preSeq !== st.seq) { clearInterval(tick); preRev(qd); }
       };
       upd(); tick = setInterval(upd, 200); allDone();
       return;
     }
     if (st.ph === "rev") {
-      var nOk = st.dist ? st.dist[st.ans] || 0 : 0;
+      var nOk = st.dist ? st.dist[st.ans] || 0 : 0, botT = OFF ? "" : "答對 " + nOk + " 人" + (st.top && st.top[0] ? "　目前第一名：" + esc(st.top[0][0]) : "");
+      if (!qd.img && !OFF && upRev(qd)) {   // 從「統計中」接著長
+        var bs = stage.querySelector(".bot span"); if (bs) bs.innerHTML = botT;
+        stage.insertAdjacentHTML("beforeend", revealCard(qd));
+      } else
       stage.innerHTML = top(q) + "<h1>" + esc(qd.zh) + "</h1>" + (qd.img ? "" : distBars(qd)) + opts(qd, "rev" + (qd.img ? "" : " hasbars")) +
-        '<div class="bot"><span>' + (OFF ? "" : "答對 " + nOk + " 人" + (st.top && st.top[0] ? "　目前第一名：" + esc(st.top[0][0]) : "")) + "</span><span></span></div>" + revealCard(qd);
+        '<div class="bot"><span>' + botT + "</span><span></span></div>" + revealCard(qd);
       var rv = document.getElementById("rv");
       if (rv) revT = setTimeout(function () { rv.classList.add("on"); }, qd.img ? 1800 : 3800);   // 文字題先讓大家看 3.8 秒答題分佈，再跳揭曉卡
       growBars();
@@ -283,13 +316,13 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       if (prv) { var o = prv[x[0]]; if (o == null) mv = '<i class="mv up">▲</i>'; else if (o > x[2]) mv = '<i class="mv up">▲' + (o - x[2]) + "</i>"; else if (o < x[2]) mv = '<i class="mv dn">▼' + (x[2] - o) + "</i>"; }
       return '<li class="r' + x[2] + '" style="animation-delay:' + (0.15 * (4 - i)) + 's"><b>' + x[2] + "</b><span>" + esc(x[0]) + "</span>" + mv + "<em>" + fmt(x[1]) + "</em></li>";
     }).join("") + "</ol>" + (Q[q + 1] ? '<p class="np" id="nxt" style="font-size:30px">下一題：第 ' + (q + 2) + " 題</p>" : "") + "</div>";
-    // 自動進行時：「第 N 題，X 秒後開始」（跟手機一樣，算到選項出現；新人 12-16）
+    // 自動進行時：「第 N 題，X 秒後出題」（跟手機一樣，算到題目出現；新人 12-16）
     var nx = document.getElementById("nxt");
     if (nx && st.auto && st.pt) {
       var upN = function () {
         if (st.hold) { nx.textContent = "⏸ 暫停中・下一題：第 " + (q + 2) + " 題"; return; }
-        var sec = Math.ceil((st.pt + 6000 + 5000 - now()) / 1000);
-        nx.textContent = sec > 0 ? "第 " + (q + 2) + " 題，" + sec + " 秒後開始" : "下一題：第 " + (q + 2) + " 題";
+        var sec = Math.ceil((st.pt + 6000 - now()) / 1000);   // 新人 12-16：倒數到下一題出現（之後題目畫面自己再倒數 5 秒），不會沒數完就跳
+        nx.textContent = "第 " + (q + 2) + " 題，" + Math.max(1, sec) + " 秒後出題";   // 數到 1 就停在 1，題目一出來就換畫面（新人 12-16：不要多一句「馬上來」）
       };
       upN(); tick = setInterval(upN, 250);
     }
@@ -320,12 +353,23 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     return;   // 新人 12-16：不顯示「全員作答完畢！」，時間到 1 秒就自動公布
     if (done && !b) { b = document.createElement("div"); b.id = "done"; b.className = "done"; b.textContent = "全員作答完畢！"; stage.appendChild(b); }
   }
-  function load() {
+  // 卡準時間點（新人 12-16：時間到→統計畫面再快一點）：時間到＋1 秒、排行榜／公布該結束的那一刻，多送一次詢問（不等上一個回來），伺服器一收到就換下一段
+  var kickAt = "", kickT;
+  function kick() {
+    if (!st || OFF) return;
+    var at = st.ph === "q" && st.t0 ? st.t0 + (st.lim || 10000) + 1000 : st.auto && !st.hold && st.pt ? (st.ph === "board" ? st.pt + 6000 : st.ph === "rev" && !st.live ? st.pt + 8000 : 0) : 0;
+    var key = st.seq + "|" + at;
+    if (!at || key === kickAt) return;
+    kickAt = key; clearTimeout(kickT);
+    kickT = setTimeout(function () { load(true); }, Math.max(0, at + 60 - now()));
+  }
+  function load(once) {
     if (OFF) return;
     var t1 = Date.now();
     APP.call({ action: "qstate" }, 1).then(function (j) {
       if (!j || !j.ok) return;
       if (OFF) return;
+      if (st && j.seq < st.seq) return;   // 比較慢回來的舊答案，不要蓋掉新的
       fails = 0; lastOk = Date.now(); syncOff(t1, Date.now(), j.now); hint(false);
       var key = [j.seq, j.ph, j.q].join("|");
       st = j;
@@ -333,10 +377,12 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       if (key !== shown) { shown = key; render(); }
       else if (j.ph === "q") { var c = document.getElementById("cnt"); if (c) c.textContent = "已作答 " + (j.cnt || 0) + " / " + (j.np || 0) + " 人"; allDone(); }
       else if (j.ph === "wait") { var n = stage.querySelector(".np b"); if (n) n.textContent = j.np || 0; }
+      kick();
     }).catch(function () { fails++; }).then(function () {
+      if (once) return;
       if (Date.now() - lastOk > 10000) hint(true);   // 10 秒連不上：提示可以切離線
       // 時間快到（剩 1.5 秒內）到公布前：每 0.4 秒問一次，時間到伺服器一公布，大螢幕馬上跟上（新人 12-16）
-      var near = st && st.ph === "q" && st.t0 && now() > st.t0 + (st.lim || 10000) - 1500;
+      var near = st && ((st.ph === "q" && st.t0 && now() > st.t0 + (st.lim || 10000) - 1500) || (st.ph === "board" && st.auto && !st.hold && st.pt && now() > st.pt + 6000 - 1500));   // 排行榜快結束也問快一點
       setTimeout(load, fails > 3 ? 3000 : near ? 400 : 1000);
     });
   }

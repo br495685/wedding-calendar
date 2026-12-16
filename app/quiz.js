@@ -195,7 +195,7 @@
       '<ol class="qtop">' + top + "</ol>" +
       (nextLine || '<p class="qsub">' + (st.ph === "end" ? T("謝謝大家一起玩 ♡") : T("下一題馬上來")) + "</p>") + "</div>";
     if ($("qNextIn")) {
-      var upd = function () { var el = $("qNextIn"); if (!el) { clearInterval(tick); return; } var sec = Math.max(0, Math.ceil((st.pt + 6000 + APP_QUIZ_LEAD_C - srvNow()) / 1000)); el.textContent = sec > 0 ? (my() ? "နောက်မေးခွန်း " + N(sec) + " စက္ကန့်" : "第 " + (q + 2) + " 題，" + sec + " 秒後開始") : T("下一題馬上來"); };
+      var upd = function () { var el = $("qNextIn"); if (!el) { clearInterval(tick); return; } var sec = Math.max(0, Math.ceil((st.pt + 6000 - srvNow()) / 1000)); el.textContent = sec > 0 ? (my() ? "နောက်မေးခွန်း " + N(sec) + " စက္ကန့်" : "第 " + (q + 2) + " 題，" + sec + " 秒後出題") : T("下一題馬上來"); };   // 算到題目出現（新人 12-16：排行榜沒數完就跳）
       upd(); tick = setInterval(upd, 250);
     }
   }
