@@ -262,7 +262,7 @@
     var tag = Date.now(); mine[q] = { c: c, ms: ms, tag: tag, t0: st && st.t0 }; saveMine(); render();
     if (DEMO) { mine[q].ok = 1; saveMine(); return render(); }
     // 作答要快：每次最多等 5 秒，失敗 0.8 秒後馬上重送，一直送到截止（伺服器會擋重複）
-    var t0 = st && st.t0, end = (t0 || srvNow()) + (st && st.lim || 20000) + 4000;
+    var t0 = st && st.t0, end = (t0 || srvNow()) + (st && st.lim || 20000) + 1000;   // 伺服器時間到後多收 1 秒（APP_QUIZ_GRACE）
     var url = APP.API + "?action=qans&pid=" + encodeURIComponent(pid) + "&q=" + q + "&k=" + c + "&ms=" + Math.round(ms);
     function fin() { saveMine(); render(); }
     (function go() {

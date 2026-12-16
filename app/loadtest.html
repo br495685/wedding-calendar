@@ -89,6 +89,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
       log("⑤ 核對每個人的總分和名次…");
       return Promise.all(ids.map(function (id) { return wait(Math.random() * 3000).then(function () { return hit("看結果", { action: "qstate", pid: id }).then(function (j) { if (j && j.me) got[id] = j.me; }); }); })).then(verify);
     }).then(function () {
+      if ($("nq").value === "auto") { log("⑥ 頒獎台留 20 秒給大家看，之後清空測試資料…"); return wait(20000).then(function () { return ctl("reset", { all: "1" }); }); }
       log("⑥ 測完，清空測試資料");
       return ctl("reset", { all: "1" });
     }).then(function () { show(N); }).catch(function (e) {
