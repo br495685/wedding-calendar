@@ -88,4 +88,4 @@ APP.hasMy = function (s) { return /[\u1000-\u109F\uAA60-\uAA7F\uA9E0-\uA9FF]/.te
 APP.WIFI = { name: "", pw: "" };
 // ---------- 婚宴菜單：決定 A 或 B 案後填 "A" 或 "B"（menu.js 有兩案內容；沒填之前菜單頁顯示「確定後放這裡」） ----------
 APP.MENU = "";
-APP.VIDEO_URL = "";   // 婚後「我們的影片」頁做好後填網址（例："#/videos" 或 "videos.html"）→ 紀念卡多一顆「婚禮影片」
+APP.VIDEO_URL = "videos.html";   // 婚後「我們的影片」頁做好後填網址（例："#/videos" 或 "videos.html"）→ 紀念卡多一顆「婚禮影片」

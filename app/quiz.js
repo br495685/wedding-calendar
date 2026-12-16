@@ -21,6 +21,8 @@
     "已送出 ✓": "ပို့ပြီးပါပြီ ✓",
     "等主持人公布答案…": "အဖြေ ကြေညာရန် စောင့်နေသည်…",
     "時間到！": "အချိန်ပြည့်ပါပြီ!",
+    "🎤 柔柔現場表演中！": "🎤 တိုက်ရိုက်ဖျော်ဖြေနေပါပြီ!",
+    "⏸ 主持人暫停中，等一下喔": "⏸ ခဏစောင့်ပါ",
     "下一題開始就能作答 ♡": "နောက်မေးခွန်းကစပြီး ဖြေလို့ရပါပြီ ♡",
     "這題來不及了，請看大螢幕，準備下一題": "ဒီမေးခွန်း မမီတော့ပါ၊ နောက်မေးခွန်းအတွက် အဆင်သင့်နေပါ",
     "沒作答": "မဖြေခဲ့",
@@ -162,7 +164,16 @@
     }
     // 公布答案／排行榜／結束：自己的成績
     var me = st.me || [0, 0, 0, -1];
-    var rankLine = me[1] ? '<p class="qrank">' + (my() ? T("目前第") + " " + N(me[1]) : "目前第 <b>" + me[1] + "</b> 名") + '<small>' + T("總分") + " " + fmt(me[0]) + "</small></p>" : "";
+    // 名次變化（新人 12-16 精修）：跟上一題比，前進顯示 ↑N、退後 ↓N
+    var prevR = 0; try { var pr = JSON.parse(localStorage.getItem("quizRank") || "null"); if (pr && pr.q === q - 1) prevR = pr.r; } catch (e) {}
+    var mv = me[1] && prevR ? prevR - me[1] : 0, mvTxt = mv > 0 ? ' <span class="qup">↑' + N(mv) + "</span>" : mv < 0 ? ' <span class="qdn">↓' + N(-mv) + "</span>" : "";
+    if (me[1] && (st.ph === "board" || st.ph === "end")) try { localStorage.setItem("quizRank", JSON.stringify({ q: q, r: me[1] })); } catch (e) {}
+    var rankLine = me[1] ? '<p class="qrank">' + (my() ? T("目前第") + " " + N(me[1]) : "目前第 <b>" + me[1] + "</b> 名") + mvTxt + '<small>' + T("總分") + " " + fmt(me[0]) + "</small></p>" : "";
+    // 自動進行時告訴大家接下來多久：表演中／暫停中／幾秒後下一題
+    var live = qd && qd.rev && qd.rev.live;
+    var nextLine = st.ph === "rev" && live && st.auto ? '<p class="qnext">' + T("🎤 柔柔現場表演中！") + "</p>" :
+      st.hold ? '<p class="qnext">' + T("⏸ 主持人暫停中，等一下喔") + "</p>" :
+      st.auto && st.ph === "board" && q < Q.length - 1 ? '<p class="qnext" id="qNextIn"></p>' : "";
     if (st.ph === "rev" && !a && lateJoin()) { box.innerHTML = lateCard(q); return; }
     if (st.ph === "rev") {
       var ok = me[3] === 1, late = a && !a.ok && me[3] === -1, none = me[3] === -1 || !a;
@@ -173,7 +184,7 @@
         (ok ? '<p class="qpts">+' + fmt(me[2]) + " " + T("分") + "</p>" : "") +
         revCard(qd) +
         '<p class="qsub">' + T("答案是") + "</p><div class=\"qpick" + (qd.img ? " sm" : "") + "\">" + optBtn(qd, st.ans, " on") + "</div>" + rankLine +
-        (revCard(qd) ? "" : '<p class="qsub">' + T("請看大螢幕 👀") + "</p>") + "</div>";
+        (revCard(qd) ? "" : '<p class="qsub">' + T("請看大螢幕 👀") + "</p>") + nextLine + "</div>";
       return;
     }
     var top = (st.top || []).slice(0, 5).map(function (t) {
@@ -181,13 +192,20 @@
     }).join("");
     box.innerHTML = '<div class="qcard qboard"><p class="qbig">' + (st.ph === "end" ? T("最終排名") : T("排行榜")) + "</p>" + rankLine +
       '<ol class="qtop">' + top + "</ol>" +
-      '<p class="qsub">' + (st.ph === "end" ? T("謝謝大家一起玩 ♡") : T("下一題馬上來")) + "</p></div>";
+      (nextLine || '<p class="qsub">' + (st.ph === "end" ? T("謝謝大家一起玩 ♡") : T("下一題馬上來")) + "</p>") + "</div>";
+    if ($("qNextIn")) {
+      var upd = function () { var el = $("qNextIn"); if (!el) { clearInterval(tick); return; } var sec = Math.max(0, Math.ceil((st.pt + 6000 + APP_QUIZ_LEAD_C - srvNow()) / 1000)); el.textContent = sec > 0 ? (my() ? "နောက်မေးခွန်း " + N(sec) + " စက္ကန့်" : "第 " + (q + 2) + " 題，" + sec + " 秒後開始") : T("下一題馬上來"); };
+      upd(); tick = setInterval(upd, 250);
+    }
   }
+  var APP_QUIZ_LEAD_C = 5000;   // 下一題出題後還有 5 秒倒數才出選項
 
   // 公布答案時，手機也放大螢幕的揭曉照片＋那句話（坐後面看不到大螢幕的人也看得到）
   function revCard(qd, review) {
     var r = qd.rev || {}, txt = my() ? (review ? r.rmy || r.my : r.my) : (review ? r.rzh || r.zh : r.zh);
-    if (!r.img && !txt) return "";
+    if (!r.img && !r.trio && !txt) return "";
+    if (r.trio) return '<div class="qrvrev"><div class="qtrio">' + r.trio.map(function (x) { return '<figure><img src="' + x[0] + '" alt="" onerror="this.parentNode.remove()"><figcaption>' + esc(my() ? x[2] : x[1]) + "</figcaption></figure>"; }).join("") + "</div>" +
+      (txt ? "<p>" + esc(txt).replace(/ (😂)/g, "&nbsp;$1") + "</p>" : "") + "</div>";
     return '<div class="qrvrev">' + (r.img ? '<img src="' + r.img + '" alt="" onerror="this.remove()">' : "") +
       (txt ? "<p>" + esc(txt).replace(/\n/g, "<br>").replace(/，/g, "，<br>").replace(/ (♡|😂|🥣|💍|🚄|🎵)/g, "&nbsp;$1") + "</p>" : "") + "</div>";
   }

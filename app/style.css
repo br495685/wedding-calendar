@@ -963,3 +963,10 @@ html.my .gdbox .bigbtn span{font-size:20px}
 .qdr i{display:block;height:12px;border-radius:6px;min-width:3px}.qdr b{font-weight:600}.qdr.ok span{font-weight:700;color:#a9484e}.qdr.ok span::after{content:" ✓"}
 .gtipd{margin-top:8px}.gtipd>summary{cursor:pointer;color:#a9484e;font-size:14px;list-style:none}
 .qo{color:#3f2c27}   /* 莫蘭迪色選項改深咖啡字，比白字清楚（12-16） */
+.qup{color:#5a8a4a;font-size:.8em;margin-left:4px}.qdn{color:#b0645a;font-size:.8em;margin-left:4px}
+.qnext{margin-top:12px;font-size:16px;color:#a9484e;font-weight:600}
+
+.qtrio{display:flex;gap:6px;justify-content:center}
+.qtrio figure{margin:0;flex:1;max-width:33%;text-align:center}
+.qtrio img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
+.qtrio figcaption{margin-top:4px;font-size:14px;color:var(--soft)}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我們的影片｜俊皓 &amp; 良柔</title>
+<meta name="description" content="俊皓 &amp; 良柔 2027.3.13 婚禮影片">
+<meta name="theme-color" content="#FBEEEB">
+<meta property="og:title" content="我們的影片｜俊皓 &amp; 良柔">
+<meta property="og:description" content="開場影片・婚紗MV・愛情MV・成長感恩MV">
+<meta property="og:image" content="https://br495685.github.io/wedding-calendar/app/img/icon-512.png">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=41">
+<script src="config.js?v=38"></script>
+<script>
+// 語言：跟小站一樣（網址 #my / ?l=my，或上次選的）
+(function(){var l="zh";try{l=localStorage.getItem("appLang")||"zh"}catch(e){}
+if(/^#my/.test(location.hash)||/[?&]l=my/.test(location.search))l="my";
+if(/[?&]l=zh/.test(location.search))l="zh";
+window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
+</script>
+<style>
+.vw{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
+.vw .back{text-decoration:none}
+.vh{text-align:center;margin:18px 0 22px}
+.vh .script{font-size:40px}
+.vh h1{margin:2px 0 6px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:26px;letter-spacing:.2em;color:var(--accent)}
+.vh p{margin:0;font-size:15px;color:var(--soft);letter-spacing:.06em}
+.film{margin:0 0 18px;padding:14px 14px 16px}
+.film h2{margin:12px 4px 4px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:21px;letter-spacing:.1em;color:var(--accent)}
+.film p{margin:0 4px;font-size:15px;line-height:1.6;color:var(--soft)}
+.vbox{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#F3E3DF}
+.vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vbox button{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:#2b1a17 center/cover no-repeat;cursor:pointer}
+.vbox button::after{content:"";position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(255,255,255,.9) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6.5v11l9-5.5z' fill='%23A9484E'/%3E%3C/svg%3E") center/34px no-repeat;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.vbox.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--soft);font-size:16px;letter-spacing:.12em}
+.vbox.soon svg{width:40px;height:40px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.film.lock p{text-align:center;margin-top:12px}
+.vfoot{text-align:center;margin-top:26px;font-family:'Great Vibes',cursive;font-size:28px;color:var(--accent)}
+html.my .vh h1,html.my .film h2{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-size:20px;line-height:1.7}
+html.my .film p,html.my .vh p,html.my .vbox.soon{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;line-height:1.8}
+</style>
+</head>
+<body>
+<main class="vw">
+  <a class="back" id="back" href="./"><span>‹</span><span id="backT">回小站</span></a>
+  <header class="vh">
+    <div class="script">Our Films</div>
+    <h1 id="ttl">我們的影片</h1>
+    <p id="sub">2027.3.13 謝謝您一起見證</p>
+  </header>
+  <div id="list"></div>
+  <p class="vfoot">Thank you for being<br>part of our story</p>
+</main>
+<script>
+// 影片清單：上傳到 YouTube（不公開、允許嵌入）後，把影片 ID 填進 yt（網址 youtu.be/【這段】）
+// yt 留空 → 顯示「影片整理中」
+var FILMS = [
+  { yt: "", zh: "開場影片", zhD: "午宴開場時播放的影片。", my: "အဖွင့်ဗီဒီယို", myD: "နေ့လယ်စာ အစတွင် ပြသခဲ့သော ဗီဒီယို" },
+  { yt: "", zh: "婚紗 MV", zhD: "婚紗照和拍攝的那些日子。", my: "မင်္ဂလာဓာတ်ပုံ MV", myD: "မင်္ဂလာဓာတ်ပုံ ရိုက်ကူးခဲ့သော နေ့ရက်များ" },
+  { yt: "", zh: "愛情 MV", zhD: "我們從認識到現在的故事。", my: "ချစ်ခြင်း MV", myD: "ကျွန်ုပ်တို့ စတင်တွေ့ဆုံချိန်မှ ယနေ့အထိ ဇာတ်လမ်း" },
+  { yt: "", zh: "成長感恩 MV", zhD: "謝謝一路把我們養大、陪我們長大的家人。", my: "ကျေးဇူးတင်ခြင်း MV", myD: "ကျွန်ုပ်တို့ကို ပြုစုပျိုးထောင်ခဲ့သော မိသားစုအား ကျေးဇူးတင်ပါသည်" },
+  { yt: "", zh: "婚禮紀錄", zhD: "攝影師拍下的婚禮當天。", my: "မင်္ဂလာပွဲ မှတ်တမ်း", myD: "မင်္ဂလာနေ့ မှတ်တမ်းဗီဒီယို" }
+];
+(function () {
+  var my = window.LANG === "my";
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  if (my) {
+    document.documentElement.lang = "my";
+    document.getElementById("ttl").textContent = "ကျွန်ုပ်တို့၏ ဗီဒီယိုများ";
+    document.getElementById("sub").textContent = "အတူ သက်သေခံပေးသည့်အတွက် ကျေးဇူးတင်ပါသည်";
+    document.getElementById("backT").textContent = "ပြန်သွားရန်";
+    document.getElementById("back").href = "./#my";
+  }
+  // 婚禮前上鎖（新人 12-16）：3/13 18:00 前一律「婚禮後開放」；新人測試手機（登入過管理頁或 ?test=0313）例外
+  var locked = false;
+  try { locked = APP.now() < Date.parse(APP.REVIEW_AT) && !APP.tester(); } catch (e) {}
+  if (locked) {
+    document.getElementById("list").innerHTML = '<section class="card film lock"><div class="vbox soon"><svg viewBox="0 0 40 40"><rect x="9" y="18" width="22" height="16" rx="3"/><path d="M14 18v-5a6 6 0 0 1 12 0v5"/></svg>' +
+      (my ? "မင်္ဂလာပွဲပြီးမှ ဖွင့်ပါမည်" : "婚禮後開放") + "</div><p>" + (my ? "၂၀၂၇.၃.၁၃ ညနေ ၆ နာရီမှ စတင်ကြည့်ရှုနိုင်ပါသည် ♡" : "3/13 晚上 6 點後，就能在這裡看我們的影片 ♡") + "</p></section>";
+    return;
+  }
+  var SOON = '<div class="vbox soon"><svg viewBox="0 0 40 40"><rect x="6" y="10" width="28" height="20" rx="4"/><path d="M17.5 15.5v9l7.5-4.5z"/></svg>' + (my ? "ပြင်ဆင်နေဆဲ" : "影片整理中") + "</div>";
+  document.getElementById("list").innerHTML = FILMS.map(function (f, i) {
+    var id = (f.yt || "").replace(/[^\w-]/g, "");
+    var box = id ? '<div class="vbox"><button data-i="' + i + '" aria-label="' + esc(my ? f.my : f.zh) + '" style="background-image:url(https://i.ytimg.com/vi/' + id + '/hqdefault.jpg)"></button></div>' : SOON;
+    return '<section class="card film">' + box + "<h2>" + esc(my ? f.my : f.zh) + "</h2><p>" + esc(my ? f.myD : f.zhD) + "</p></section>";
+  }).join("");
+  // 點了才載入 YouTube（省流量、頁面開得快）
+  document.getElementById("list").onclick = function (e) {
+    var b = e.target.closest("button[data-i]"); if (!b) return;
+    var id = FILMS[+b.getAttribute("data-i")].yt.replace(/[^\w-]/g, "");
+    var fr = document.createElement("iframe");
+    fr.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1";
+    fr.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; fr.allowFullscreen = true;
+    b.parentNode.replaceChild(fr, b);
+  };
+})();
+</script>
+</body>
+</html>

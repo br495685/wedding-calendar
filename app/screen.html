@@ -52,21 +52,42 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .board li b{width:62px;height:62px;border-radius:50%;background:#F6E7E1;color:var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:36px;flex:none}
 .board li.r1 b{background:var(--gold);color:#fff}
 .board li span{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.board li .mv{font-style:normal;font-size:30px;font-weight:600;flex:none;animation:rise .6s 1s both}
+.board li .mv.up{color:#5f9a6b}
+.board li .mv.dn{color:#b9a59f}
 .board li em{font-style:normal;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:46px;color:var(--soft)}
 @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
 .podium{display:flex;align-items:flex-end;gap:40px;margin-top:40px}
-.pd{width:300px;text-align:center;animation:rise .8s both}
+.pd{width:320px;text-align:center;animation:rise .9s both}
+.pd .md{font-size:64px;line-height:1;margin-bottom:6px}.pd.p1 .md{font-size:84px;animation:crown 1.6s ease-in-out 4.8s infinite}
+@keyframes crown{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.pd.none{opacity:.35!important}.pd.none .md{filter:grayscale(1)}
+.pd.p1 .nm{font-size:56px;color:var(--rose,#a9484e)}
+.prest{list-style:none;padding:0;margin:26px auto 0;display:flex;gap:60px;justify-content:center;font-size:30px;color:#6b4a3e;animation:rise .8s 5.6s both}
+.prest li{display:flex;gap:14px;align-items:baseline}.prest b{font-family:'Cormorant Garamond',serif;font-size:40px;color:var(--soft)}.prest em{font-style:normal;font-family:'Cormorant Garamond',serif;color:var(--soft)}
+.petals{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.petals i{position:absolute;top:-40px;width:18px;height:14px;border-radius:70% 0 70% 0;background:#f2c4c4;opacity:0;animation:fall linear infinite}
+.petals i:nth-child(3n){background:#e8b4b8;width:14px;height:11px}.petals i:nth-child(4n){background:#f6d6c8}
+@keyframes fall{0%{opacity:0;transform:translateY(0) rotate(0)}10%{opacity:.9}100%{opacity:0;transform:translate(60px,960px) rotate(540deg)}}
 .pd .nm{font-size:42px;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pd .sc{font-family:'Cormorant Garamond',serif;font-size:36px;color:var(--soft);margin-bottom:10px}
 .pd .blk{border-radius:22px 22px 0 0;background:#EBD9CF;color:#fff;font-family:'Cormorant Garamond',serif;font-size:90px;display:flex;align-items:flex-start;justify-content:center;padding-top:14px}
-.pd.p1 .blk{background:var(--gold);height:300px}.pd.p2 .blk{background:#B9A9A0;height:220px}.pd.p3 .blk{background:#C9967A;height:170px}
-.pd.p1{animation-delay:1.2s}.pd.p2{animation-delay:.6s}
+.pd.p1 .blk{background:linear-gradient(#e3c27a,#c9a04f);height:260px;box-shadow:0 10px 30px rgba(201,160,79,.35)}.pd.p2 .blk{background:linear-gradient(#cfc6c0,#b2a59d);height:190px}.pd.p3 .blk{background:linear-gradient(#ddb39a,#c4906f);height:140px}
+.pd.p3{animation-delay:.6s}.pd.p2{animation-delay:2.2s}.pd.p1{animation-delay:4s}
 /* 揭曉卡 */
 .reveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(251,246,239,.88);opacity:0;pointer-events:none;transition:opacity .6s}
 .reveal.on{opacity:1}
 .rcard{display:flex;gap:56px;align-items:center;background:#fff;border-radius:40px;padding:40px 56px;box-shadow:0 20px 60px rgba(0,0,0,.2);max-width:1300px;transform:scale(.92);transition:transform .6s}
 .reveal.on .rcard{transform:none}
 .rph{position:relative;flex:none}
+.rcard.trio{flex-direction:column;gap:18px;padding:34px 48px 30px}
+.trow{display:flex;align-items:center;gap:22px}
+.tri{margin:0;text-align:center}
+.tri img{display:block;width:300px;height:400px;object-fit:cover;border-radius:22px}
+.tri figcaption{margin-top:10px;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:34px;color:var(--soft);letter-spacing:.1em}
+.tar{font-size:56px;color:var(--rose);margin-top:-48px}
+.rcard.trio .rtx{text-align:center}
+.rcard.trio .rtx h3{margin-top:4px;font-size:64px}
 .rph img{display:block;max-width:560px;max-height:600px;border-radius:26px}
 .rtx h2{margin:0;font-size:40px;color:var(--soft);font-weight:400}
 .rtx h3{margin:14px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:84px;line-height:1.3;color:var(--accent)}
@@ -112,7 +133,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 <body>
 <div id="stage"></div>
 <script src="config.js?v=21"></script>
-<script src="quiz-data.js?v=26"></script>
+<script src="quiz-data.js?v=40"></script>
 <script>
 // 大螢幕：每 1 秒讀一次狀態，跟著主持人換畫面（不用按任何東西）
 // 預覽：screen.html?demo=wait|q|rev|board|end&qn=題號(1–13)
@@ -175,6 +196,10 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
   function revealCard(qd) {
     var r = qd.rev; if (!r) return "";
     var ans = qd.o[st.ans] ? qd.o[st.ans][0] : "";
+    if (r.trio) {   // 第 1 題：小時候 → 現在 → 老了（新人 12-16）；照片載不到就整格拿掉
+      var tr = r.trio.map(function (x, i) { return '<figure class="tri"><img src="' + x[0] + '" alt="" onerror="var f=this.parentNode;var a=f.previousElementSibling;if(a&&a.className==\'tar\')a.remove();else{var n=f.nextElementSibling;if(n&&n.className==\'tar\')n.remove();}f.remove()"><figcaption>' + esc(x[1]) + "</figcaption></figure>"; }).join('<span class="tar">→</span>');
+      return '<div class="reveal" id="rv"><div class="rcard trio"><div class="trow">' + tr + '</div><div class="rtx"><h2>答案是「' + esc(ans) + '」！</h2><h3>' + esc(r.zh).replace(/ (😂)/g, "&nbsp;$1") + "</h3></div></div></div>";
+    }
     var ph = r.img ? '<div class="rph"><img src="' + r.img + '" alt="" onerror="this.parentNode.style.display=\'none\'">' +
       (r.arrow ? '<span class="tag" style="left:20px;top:-104px">最得寵 ♡</span>' +
         '<svg class="arrow" style="left:86px;top:-54px" width="60" height="70" viewBox="0 0 60 70"><path d="M20 2 L30 52" stroke="#B5484E" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M14 36 L30 56 L44 34" stroke="#B5484E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>' : "") +
@@ -235,15 +260,33 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       return;
     }
     if (st.ph === "end") {
-      var p = function (i, c) { var x = t[i]; return x ? '<div class="pd ' + c + '"><div class="nm">' + esc(x[0]) + '</div><div class="sc">' + fmt(x[1]) + '</div><div class="blk">' + x[2] + "</div></div>" : ""; };
-      stage.innerHTML = '<div class="center"><p class="scr2">Final Ranking</p><p class="big" style="font-size:72px">最終排名</p><div class="podium">' + p(1, "p2") + p(0, "p1") + p(2, "p3") + "</div></div>";
+      // 頒獎台（新人 12-16 精修）：第 3 名 → 第 2 名 → 第 1 名依序揭曉，第 1 名最後、有花瓣；不到 3 人時空位也留著，版面不空
+      var MED = ["🥇", "🥈", "🥉"];
+      var p = function (i, c) { var x = t[i]; return '<div class="pd ' + c + (x ? "" : " none") + '"><div class="md">' + MED[i] + '</div><div class="nm">' + (x ? esc(x[0]) : "—") + '</div><div class="sc">' + (x ? fmt(x[1]) + " 分" : "&nbsp;") + '</div><div class="blk">' + (i + 1) + "</div></div>"; };
+      var rest = t.slice(3, 5).map(function (x) { return "<li><b>" + x[2] + "</b><span>" + esc(x[0]) + "</span><em>" + fmt(x[1]) + "</em></li>"; }).join("");
+      var petals = ""; for (var pi = 0; pi < 28; pi++) petals += '<i style="left:' + (Math.random() * 100).toFixed(1) + "%;animation-delay:" + (4.2 + Math.random() * 3).toFixed(2) + "s;animation-duration:" + (5 + Math.random() * 4).toFixed(2) + 's"></i>';
+      stage.innerHTML = '<div class="center"><p class="scr2">Final Ranking</p><p class="big" style="font-size:64px">最終排名</p><div class="podium">' + p(1, "p2") + p(0, "p1") + p(2, "p3") + "</div>" +
+        (rest ? '<ol class="prest">' + rest + "</ol>" : "") + '</div><div class="petals">' + petals + "</div>";
       return;
     }
+    var prv = rankPrev(q, t);
     stage.innerHTML = '<div class="center"><p class="big" style="font-size:72px">排行榜</p><ol class="board">' + t.slice(0, 5).map(function (x, i) {
-      return '<li class="r' + x[2] + '" style="animation-delay:' + (0.15 * (4 - i)) + 's"><b>' + x[2] + "</b><span>" + esc(x[0]) + "</span><em>" + fmt(x[1]) + "</em></li>";
+      var mv = "";
+      if (prv) { var o = prv[x[0]]; if (o == null) mv = '<i class="mv up">▲</i>'; else if (o > x[2]) mv = '<i class="mv up">▲' + (o - x[2]) + "</i>"; else if (o < x[2]) mv = '<i class="mv dn">▼' + (x[2] - o) + "</i>"; }
+      return '<li class="r' + x[2] + '" style="animation-delay:' + (0.15 * (4 - i)) + 's"><b>' + x[2] + "</b><span>" + esc(x[0]) + "</span>" + mv + "<em>" + fmt(x[1]) + "</em></li>";
     }).join("") + "</ol>" + (Q[q + 1] ? '<p class="np" style="font-size:30px">下一題：第 ' + (q + 2) + " 題</p>" : "") + "</div>";
   }
 
+  // 排行榜名次變化（新人 12-16）：記住上一題排行榜的名次（前 10 名），這題跟它比，顯示 ▲N / ▼N；上一題不在前 10 名的顯示 ▲
+  function rankPrev(q, t) {
+    var cur = {}; t.forEach(function (x) { cur[x[0]] = x[2]; });
+    var sv = null; try { sv = JSON.parse(localStorage.getItem("scrRank") || "null"); } catch (e) {}
+    var prev = null;
+    if (sv && sv.q === q) prev = sv.p;
+    else if (sv && sv.q === q - 1) prev = sv.r;
+    if (!sv || sv.q !== q) { try { localStorage.setItem("scrRank", JSON.stringify({ q: q, r: cur, p: prev })); } catch (e) {} }
+    return q > 0 ? prev : null;
+  }
   // 全部的人都答完：大螢幕顯示「全員作答完畢！」，提醒主持人可以公布
   function allDone() {
     var done = st.ph === "q" && st.np > 0 && st.cnt >= st.np, b = document.getElementById("done");

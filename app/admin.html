@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=41">
 </head>
 <body>
 <div class="wrap adm">
@@ -99,7 +99,7 @@
 </div>
 
 <script src="config.js?v=34"></script>
-<script src="quiz-data.js?v=34"></script>
+<script src="quiz-data.js?v=40"></script>
 <script>
 (function () {
   var S = APP.STEPS, N = S.length;
@@ -229,7 +229,7 @@
   $("wAdm").onclick = function (e) {
     var b = e.target.closest("button[data-id]"); if (!b) return;
     var id = b.getAttribute("data-id"), h = b.getAttribute("data-h");
-    if (h === "1" && !confirm("要隱藏這則祝福嗎？（之後可以恢復）")) return;
+    var go = function () {
     b.disabled = true; b.textContent = "處理中…";
     if (demo != null) { wishes.forEach(function (w) { if (w.id === id) w.h = h === "1" ? 1 : 0; }); drawWishes(); return; }
     APP.call({ action: "hideWish", id: id, hide: h, pw: pw }, 4).then(function (j) {
@@ -237,6 +237,8 @@
       else alert("沒有成功，請再按一次");
       drawWishes();
     }).catch(function () { alert("網路不穩，沒有成功，請再按一次"); drawWishes(); });
+    };
+    if (h === "1") twice(b, "再按一次：隱藏", go); else go();   // 手機上 confirm() 跳不出來 → 按兩下（12-16）
   };
 
   // ---------- 照片管理 ----------
@@ -270,7 +272,7 @@
   $("pAdm").onclick = function (e) {
     var b = e.target.closest("button[data-id]"); if (!b) return;
     var id = b.getAttribute("data-id"), h = b.getAttribute("data-h");
-    if (h === "1" && !confirm("要把這張照片從照片牆拿掉嗎？（之後可以恢復）")) return;
+    var go = function () {
     b.disabled = true; b.textContent = "處理中…";
     if (demo != null) { photos.forEach(function (p) { if (p.id === id) p.h = h === "1" ? 1 : 0; }); drawPhotos(); return; }
     APP.call({ action: "hidePhoto", id: id, h: h, pw: pw }, 4).then(function (j) {
@@ -278,6 +280,8 @@
       else alert("沒有成功，請再按一次");
       drawPhotos();
     }).catch(function () { alert("網路不穩，沒有成功，請再按一次"); drawPhotos(); });
+    };
+    if (h === "1") twice(b, "再按一次：拿掉", go); else go();
   };
 
   // 預覽：admin.html?demo=3（加 &tab=wish 看祝福管理、&tab=photo 看照片管理）
@@ -339,7 +343,8 @@
   $("qPl").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var h = b.getAttribute("data-h"), n = b.parentNode.querySelector("span").textContent;
-    qCall({ op: "hide", pid: b.getAttribute("data-pid"), h: h }, h === "1" ? "要把「" + n + "」從大螢幕和排行榜隱藏嗎？" : null);
+    var go = function () { qCall({ op: "hide", pid: b.getAttribute("data-pid"), h: h }); };
+    if (h === "1") twice(b, "再按一次：隱藏「" + n + "」", go); else go();
   };
   var qOff = 0;
   function qCall(params, confirmText) {
@@ -375,7 +380,7 @@
   $("qJump").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var k = +b.getAttribute("data-q");
-    qCall({ op: "open", q: k }, "要直接出第 " + (k + 1) + " 題嗎？（這題如果答過，會清掉重答）");
+    twice(b, "再按", function () { qCall({ op: "open", q: k }); });
   };
   $("qBoard").onclick = function () { qCall({ op: "board" }); };
   // 手機上 confirm() 跳不出來（新人 12-15），改成按兩下確認
