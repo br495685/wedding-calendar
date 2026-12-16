@@ -54,8 +54,6 @@
     <details class="qmore" id="pcBox"><summary>▸ 婚禮前檢查（3/12 晚上、3/13 早上各按一次）</summary>
       <button class="bigbtn ghost" id="pcBtn" type="button" style="font-size:16px;min-height:46px">🔍 檢查一次</button>
       <div class="pcres" id="pcRes"></div>
-      <button class="bigbtn ghost" id="capTest" type="button" style="font-size:15px;min-height:44px;margin-top:12px">💌 時光膠囊：寄一封測試信給自己</button>
-      <p class="msg" id="capMsg"></p>
     </details>
     </div>
 
@@ -428,12 +426,6 @@
     }).catch(function () {});
   }
   if (/[?&]pcauto=1/.test(location.search)) APP.todayTW = function () { return "2027-03-12"; };   // 預覽用
-  $("capTest").onclick = function () {
-    var m = $("capMsg"); m.textContent = "寄送中…";
-    APP.call({ action: "capsuleTest", pw: pw }, 2).then(function (j) {
-      m.textContent = j && j.ok ? "✓ 已寄到 " + j.to + "，去信箱看看有沒有收到" : "⚠️ 沒寄出去" + (j && j.err ? "（" + j.err + "）" : "（可能還沒部署第 " + APP_GS_VER + " 版）");
-    }).catch(function () { m.textContent = "⚠️ 連不上，等一下再按一次"; });
-  };
   $("qReset").onclick = function () { twice($("qReset"), "再按一次：清空分數和名單，從第 1 題重來", function () { qCall({ op: "reset", all: "1" }); }); };   // 名單也清（壓力測試的假玩家）；開著小站的手機會自動重新加入
   var qGetting = false;
   function qLoad() {
