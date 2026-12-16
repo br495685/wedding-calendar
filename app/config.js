@@ -89,3 +89,10 @@ APP.WIFI = { name: "", pw: "" };
 // ---------- 婚宴菜單：決定 A 或 B 案後填 "A" 或 "B"（menu.js 有兩案內容；沒填之前菜單頁顯示「確定後放這裡」） ----------
 APP.MENU = "";
 APP.VIDEO_URL = "videos.html";   // 婚後「我們的影片」頁做好後填網址（例："#/videos" 或 "videos.html"）→ 紀念卡多一顆「婚禮影片」
+
+// 照片牆「我拍的」：這支手機從小站上傳的照片 id 記在手機裡（新人 12-16）
+APP.addMyPhoto = function (id) {
+  if (!id) return;
+  try { var m = JSON.parse(localStorage.getItem("myPhotos") || "{}"); m[id] = 1; localStorage.setItem("myPhotos", JSON.stringify(m)); } catch (e) {}
+};
+APP.myPhotos = function () { try { return JSON.parse(localStorage.getItem("myPhotos") || "{}"); } catch (e) { return {}; } };

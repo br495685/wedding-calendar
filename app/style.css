@@ -972,3 +972,17 @@ html.my .gdbox .bigbtn span{font-size:20px}
 .qtrio figure{margin:0;flex:1;max-width:33%;text-align:center}
 .qtrio img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px}
 .qtrio figcaption{margin-top:4px;font-size:14px;color:var(--soft)}
+
+.rnote{margin:10px 0 0;font-size:min(14px,3.6vw);line-height:1.5;color:var(--soft);letter-spacing:0}
+html:not(.my) .rnote{white-space:nowrap}
+.ptabs{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.ptabs button{font:inherit;font-size:15px;padding:7px 18px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer}
+.ptabs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* 字放大（新人 12-16） */
+.bigt{position:absolute;right:12px;top:12px;z-index:5;display:flex;align-items:center;gap:4px;font:inherit;font-size:13px;color:var(--accent);background:rgba(255,255,255,.88);border:1px solid var(--rose);border-radius:999px;padding:6px 12px 6px 10px;min-height:36px;cursor:pointer;box-shadow:0 2px 8px rgba(169,72,78,.1)}
+.bigt b{font-size:18px;font-weight:700;line-height:1}
+html.bigtxt .bigt{background:var(--accent);color:#fff;border-color:var(--accent)}
+html.bigtxt main#home,html.bigtxt .sub:not(#frameView):not(#gachaView){zoom:1.18}
+html.bigtxt .bigt{zoom:1}
+.rnote small{display:block;margin-top:3px;font-size:min(12px,3.1vw);opacity:.75}

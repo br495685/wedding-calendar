@@ -264,7 +264,7 @@
     var name = ""; try { name = localStorage.getItem("wishName") || (JSON.parse(localStorage.getItem("mySeat") || "{}").name) || ""; } catch (e) {}
     var data = c.toDataURL("image/jpeg", 0.82).split(",")[1];
     var url = APP.API + "?action=upPhoto&d=1&n=" + encodeURIComponent(name) + "&_=" + Date.now();
-    return fetch(url, { method: "POST", body: data, headers: { "Content-Type": "text/plain;charset=utf-8" } }).then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(t); });
+    return fetch(url, { method: "POST", body: data, headers: { "Content-Type": "text/plain;charset=utf-8" } }).then(function (r) { return r.text(); }).then(function (t) { var j = JSON.parse(t); if (j && j.ok) APP.addMyPhoto(j.id); return j; });
   }
   // 上傳照片牆：明顯的狀態框；失敗先自動重試一次，再失敗顯示「再傳一次」（新人 2026-12-15：失敗要明顯）
   var upEl = null;

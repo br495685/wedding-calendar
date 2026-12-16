@@ -15,6 +15,7 @@
     "回到聊天室後，按左下角＋選照片（畫質最好）": "chat ထဲ ပြန်ရောက်လျှင် ဘယ်ဘက်အောက်ထောင့်ရှိ ＋ ကိုနှိပ်ပြီး ဓာတ်ပုံရွေးပါ (အရည်အသွေး အကောင်းဆုံး)",
     "照片會自動出現在照片牆和大螢幕 ♡": "ဓာတ်ပုံများသည် ဓာတ်ပုံနံရံနှင့် ဖန်သားပြင်ကြီးပေါ်တွင် အလိုအလျောက် ပေါ်ပါမည် ♡",
     "用 LINE 傳": "LINE ဖြင့် ပို့ရန်",
+    "全部": "အားလုံး", "我拍的": "ကျွန်ုပ်ရိုက်သည်",
     "照片讀取中…": "ဓာတ်ပုံ ဖွင့်နေသည်…", "連不上，等一下會自動再試": "ချိတ်ဆက်မရပါ၊ ခဏနေ ပြန်ကြိုးစားပါမည်"
   };
   Object.keys(add).forEach(function (k) { MY[k] = add[k]; });
@@ -65,18 +66,34 @@
     if (io) io.observe(d); else fill(d);
     return d;
   }
+  // 「我拍的」：這支手機從小站上傳的，或上傳者名字跟小站填的名字一樣（LINE 名字一樣的也算）（新人 12-16）
+  var mineOnly = false;
+  function myName() { try { return (localStorage.getItem("wishName") || (JSON.parse(localStorage.getItem("mySeat") || "{}").name) || "").trim(); } catch (e) { return ""; } }
+  function isMine(p, ids, nm) { return !!ids[p.id] || (nm.length >= 2 && p.by && String(p.by).indexOf(nm) === 0); }
   function draw() {
-    var g = $("pGrid");
+    var g = $("pGrid"), ids = APP.myPhotos(), nm = myName();
+    var mine = list.filter(function (p) { return isMine(p, ids, nm); });
+    if (!mine.length) mineOnly = false;
+    var ls = mineOnly ? mine : list;
+    var tb = $("pTabs");
+    tb.hidden = !mine.length;
+    if (mine.length) {
+      tb.innerHTML = '<button type="button" data-m="0" class="' + (mineOnly ? "" : "on") + '">' + T("全部") + " " + APP.MYNUM(list.length) + '</button><button type="button" data-m="1" class="' + (mineOnly ? "on" : "") + '">' + T("我拍的") + " " + APP.MYNUM(mine.length) + "</button>";
+    }
     $("pEmpty").hidden = list.length > 0 || !loadedOnce;
-    $("pCount").textContent = list.length ? T("共") + " " + APP.MYNUM(list.length) + " " + T("張") : "";
+    $("pCount").textContent = mine.length ? "" : list.length ? T("共") + " " + APP.MYNUM(list.length) + " " + T("張") : "";
     var have = {}; g.querySelectorAll(".ph").forEach(function (el) { have[el.getAttribute("data-id")] = el; });
-    var keep = {}; list.forEach(function (p) { keep[p.id] = 1; });
-    Object.keys(have).forEach(function (id) { if (!keep[id]) have[id].remove(); });   // 被隱藏的拿掉
+    var keep = {}; ls.forEach(function (p) { keep[p.id] = 1; });
+    Object.keys(have).forEach(function (id) { if (!keep[id]) have[id].remove(); });   // 被隱藏的（或切到「我拍的」時別人的）拿掉
     // 照時間順序重排：新照片插在最前面
     var frag = document.createDocumentFragment();
-    list.forEach(function (p) { frag.appendChild(have[p.id] || card(p)); });
+    ls.forEach(function (p) { frag.appendChild(have[p.id] || card(p)); });
     g.appendChild(frag);
   }
+  $("pTabs").onclick = function (e) {
+    var b = e.target.closest("button[data-m]"); if (!b) return;
+    mineOnly = b.getAttribute("data-m") === "1"; draw();
+  };
   function load() {
     if (busy) return; busy = true;
     // 新人自己（登入過管理頁或 ?test=0313）：看資料夾裡全部照片（含 3/10 以前的），方便現在試玩；其他人照舊只看 3/10 以後
@@ -135,7 +152,7 @@
     if (DEMO) return new Promise(function (ok) { setTimeout(function () { ok({ ok: true }); }, 500); });
     var name = ""; try { name = localStorage.getItem("wishName") || (JSON.parse(localStorage.getItem("mySeat") || "{}").name) || ""; } catch (e) {}
     return fetch(APP.API + "?action=upPhoto&d=1&n=" + encodeURIComponent(name) + "&_=" + Date.now(), { method: "POST", body: b64, headers: { "Content-Type": "text/plain;charset=utf-8" } })
-      .then(function (r) { return r.text(); }).then(function (t) { return JSON.parse(t); });
+      .then(function (r) { return r.text(); }).then(function (t) { var j = JSON.parse(t); if (j && j.ok) APP.addMyPhoto(j.id); return j; });
   }
   var failed = [];
   function tryOne(f) {   // 失敗自動再試一次

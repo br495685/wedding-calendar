@@ -136,7 +136,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 <body>
 <div id="stage"></div>
 <script src="config.js?v=21"></script>
-<script src="quiz-data.js?v=41"></script>
+<script src="quiz-data.js?v=43"></script>
 <script>
 // 大螢幕：每 1 秒讀一次狀態，跟著主持人換畫面（不用按任何東西）
 // 預覽：screen.html?demo=wait|q|rev|board|end&qn=題號(1–13)
@@ -335,7 +335,9 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       else if (j.ph === "wait") { var n = stage.querySelector(".np b"); if (n) n.textContent = j.np || 0; }
     }).catch(function () { fails++; }).then(function () {
       if (Date.now() - lastOk > 10000) hint(true);   // 10 秒連不上：提示可以切離線
-      setTimeout(load, fails > 3 ? 3000 : 1000);
+      // 時間快到（剩 1.5 秒內）到公布前：每 0.4 秒問一次，時間到伺服器一公布，大螢幕馬上跟上（新人 12-16）
+      var near = st && st.ph === "q" && st.t0 && now() > st.t0 + (st.lim || 10000) - 1500;
+      setTimeout(load, fails > 3 ? 3000 : near ? 400 : 1000);
     });
   }
 
