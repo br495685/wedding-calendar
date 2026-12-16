@@ -27,15 +27,15 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
   <h1>皓柔知多少｜壓力測試</h1>
   <p class="warn">模擬很多位賓客同時加入、看題目、作答，測 Apps Script 撐不撐得住。<br>
   ⚠️ 測試會<b>清空問答的分數和名單</b>，測完也會再清一次。<b>婚禮當天遊戲進行中不要按。</b><br>
-  1 題約 1 分鐘、整場 13 題約 7 分鐘，這段時間請不要關掉這頁、不要鎖螢幕。</p>
+  1 題約 1 分鐘、整場約 7 分鐘（婚禮前請用「自動進行」跑一次），這段時間請不要關掉這頁、不要鎖螢幕。</p>
   <label for="pw">管理密碼</label><input id="pw" type="password">
   <label for="n">模擬幾位賓客</label><input id="n" type="number" value="90" min="5" max="150">
-  <label for="nq">跑幾題</label><select id="nq"><option value="1">1 題（約 1 分鐘）</option><option value="13">整場 13 題（約 7 分鐘，會核對分數和排名）</option></select>
+  <label for="nq">跑幾題</label><select id="nq"><option value="1">1 題（約 1 分鐘）</option><option value="13">整場 13 題（約 7 分鐘，會核對分數和排名）</option><option value="auto" selected>整場・自動進行（跟婚禮當天一樣，約 7 分鐘）</option></select>
   <button id="go" type="button">開始測試</button>
   <div id="res"></div>
   <div id="log">按「開始測試」後，進度會出現在這裡</div>
 </div>
-<script src="config.js?v=12"></script>
+<script src="config.js?v=38"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -69,7 +69,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     stats = {}; delivered = 0; mism = []; $("res").innerHTML = ""; logEl.textContent = "開始（" + N + " 位假賓客）"; try { localStorage.setItem("ltLog", logEl.textContent); } catch (e) {} this.disabled = true;
     var btn = this; ids = [];
     for (var i = 0; i < N; i++) ids.push("lt" + Date.now().toString(36) + "_" + i);
-    var NQ = +$("nq").value || 1; ansKey = []; picks = []; got = {};
+    var AUTO = $("nq").value === "auto", NQ = AUTO ? 13 : (+$("nq").value || 1); ansKey = []; picks = []; got = {};
     ctl("reset", { all: "1" }).then(function (j) {
       if (!j || !j.ok) throw new Error(j && j.err === "pw" ? "密碼不對" : "連不上 Apps Script（新版 app.gs 部署了嗎？）");
       log("① 已清空，" + N + " 人在 20 秒內陸續加入…");
@@ -80,6 +80,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
         return wait(Math.random() * 20000).then(go);
       }));
     }).then(function () {
+      if (AUTO) return playAuto();
       var chain = Promise.resolve();
       for (var qi = 0; qi < NQ; qi++) chain = chain.then(playOne.bind(null, qi));
       return chain;
@@ -144,6 +145,79 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     }).then(function () { return ctl(last ? "end" : "board"); })
       .then(function () { return last ? null : hotRead(5000); });   // 排行榜約 5 秒，再出下一題
   }
+  // 自動進行（新人 12-16）：只按一次「開始」，之後全靠伺服器自己公布、換排行榜、出下一題（跟婚禮當天一樣）
+  // 假賓客像真手機一樣輪詢、看到題目就在作答時間內作答；第 8 題（現場表演）停住時，這頁代替主持人按「繼續」
+  function playAuto() {
+    var sent = {}, srv = {}, seen = {}, done = false, lastKey = "", lastChange = Date.now(), stalls = 0, t00 = Date.now();
+    log("② 按「開始」，之後全部自動…");
+    return ctl("start").then(function (j) {
+      if (!j || !j.ok) throw new Error("「開始」沒反應（app.gs 第七版之五部署了嗎？）");
+      // 主持人：每 2 秒看一次，記錄每一步花多久；表演題停住就按繼續；卡住超過 30 秒記下來
+      function host() {
+        if (done) return Promise.resolve();
+        if (Date.now() - t00 > 15 * 60000) { log("✗ 超過 15 分鐘還沒結束"); mism.push("整場超過 15 分鐘沒跑完"); done = true; return Promise.resolve(); }
+        return hit("主持人看狀態", { action: "qstate" }).then(function (s) {
+          if (s && s.ok) {
+            var key = s.q + "|" + s.ph;
+            if (key !== lastKey) {
+              var dt = ((Date.now() - lastChange) / 1000).toFixed(1);
+              if (lastKey) log("　" + lastKey.replace(/^(\d+)\|/, function (m, q) { return "第 " + (+q + 1) + " 題 "; }) + " → " + key.replace(/^(\d+)\|/, function (m, q) { return "第 " + (+q + 1) + " 題 "; }) + "（" + dt + " 秒）");
+              lastKey = key; lastChange = Date.now();
+              if (s.ph === "rev") { ansKey[s.q] = s.ans; srv[s.q] = (s.dist || []).reduce(function (a, b) { return a + b; }, 0); }
+              if (s.ph === "end") { done = true; return; }
+            } else if (s.ph === "rev" && s.live && Date.now() - lastChange > 4000 && !seen["live" + s.q]) {
+              seen["live" + s.q] = 1; log("　🎤 第 " + (s.q + 1) + " 題現場表演，代替主持人按「繼續」");
+              return ctl("next").then(function () { return wait(2000).then(host); });
+            } else if (Date.now() - lastChange > 30000 && !s.hold) {
+              stalls++; lastChange = Date.now(); log("　⚠️ 停在「" + key + "」超過 30 秒沒自動往下"); mism.push("自動進行卡住：" + key);
+            }
+          }
+          return wait(2000).then(host);
+        });
+      }
+      // 每位假賓客：跟真手機一樣輪詢，看到新題目就在時間內作答
+      function guest(id) {
+        var mine = {};
+        function loop() {
+          if (done) return Promise.resolve();
+          var t1 = Date.now();
+          return hit("讀狀態", { action: "qstate", pid: id }).then(function (s) {
+            var gap = 3000 + Math.random() * 1000;
+            if (s && s.ok && s.ph === "q" && s.q >= 0 && !mine[s.q]) {
+              mine[s.q] = 1;
+              var off = s.now - (t1 + Date.now()) / 2, lim = s.lim || (s.q < 2 ? 15000 : 10000);
+              var at = s.t0 + 300 + Math.random() * (lim - 1800) - off, q = s.q, c = picks[q] || (picks[q] = {});
+              c[id] = Math.floor(Math.random() * 4);
+              var first = true;
+              wait(Math.max(0, at - Date.now())).then(function go() {
+                var kd = first ? "作答（第一次）" : "作答（重送）"; first = false;
+                return hit(kd, { action: "qans", pid: id, q: q, k: c[id], ms: 0 }).then(function (j) {
+                  if (j && j.ok) { delivered++; sent[q] = (sent[q] || 0) + 1; return; }
+                  if (j && (j.err === "closed" || j.err === "late")) { delete c[id]; return; }
+                  if (j && j.err === "early") return wait(600).then(go);
+                  if (Date.now() < s.t0 - off + lim + 3000) return wait(800).then(go);
+                  delete c[id];
+                });
+              });
+            }
+            if (s && s.ph === "q" && s.t0 && s.now > s.t0 + (s.lim || 10000) - 2500) gap = 1800 + Math.random() * 600;
+            return wait(gap);
+          }).then(loop);
+        }
+        return wait(Math.random() * 3000).then(loop);
+      }
+      return Promise.all([host()].concat(ids.map(guest)));
+    }).then(function () {
+      log("③ 每題伺服器收到的答案：");
+      for (var q = 0; q < 13; q++) {
+        var a = sent[q] || 0, b = srv[q] || 0;
+        log("　第 " + (q + 1) + " 題：手機送到 " + a + "，伺服器算到 " + b + (a === b && a >= N * 0.95 ? " ✓" : " ✗"));
+        if (a !== b) mism.push("第 " + (q + 1) + " 題送到 " + a + " 但伺服器算到 " + b);
+        else if (a < N * 0.95) mism.push("第 " + (q + 1) + " 題只有 " + a + " / " + N + " 人送出");
+      }
+      log("　整場用了 " + Math.round((Date.now() - t00) / 1000) + " 秒" + (stalls ? "，卡住 " + stalls + " 次" : "，沒有卡住"));
+    });
+  }
   // 公布答案、排行榜時：跟真的手機一樣每 2.2–3 秒讀一次
   function hotRead(ms) {
     var until = Date.now() + ms;
@@ -157,7 +231,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
   }
   // 核對：每答對一題 500–1000 分（最後一題加倍），沒答對 0 分；名次照總分排
   function verify() {
-    var NQ = +$("nq").value, bad = 0, ids2 = Object.keys(got);
+    var NQ = $("nq").value === "auto" ? 13 : +$("nq").value, bad = 0, ids2 = Object.keys(got);
     ids2.forEach(function (id) {
       var lo = 0, hi = 0;
       for (var q = 0; q < NQ; q++) if (picks[q] && picks[q][id] != null && picks[q][id] === ansKey[q]) { var m = q === NQ - 1 ? 2 : 1; lo += 500 * m; hi += 1000 * m; }
@@ -185,7 +259,7 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     });
     var rate = tot ? fail / tot : 1, p95 = pct([].concat.apply([], Object.keys(stats).map(function (k) { return stats[k].ms; })), .95) / 1000;
     var rawFail = 0; Object.keys(stats).forEach(function (k) { if (k !== "作答（第一次）" && k !== "作答（重送）" && k !== "加入") rawFail += stats[k].fail; });
-    var NQ = +$("nq").value || 1, need = N * NQ;
+    var NQ = $("nq").value === "auto" ? 13 : (+$("nq").value || 1), need = N * NQ;
     var good = delivered >= need && rawFail === 0 && !mism.length && p95 < 6;
     $("res").innerHTML = '<div class="res ' + (good ? "ok" : "bad") + '">' +
       (good ? "✓ 通過：" + N + " 人 × " + NQ + " 題，答案全部送到（含自動重送）" + (NQ > 1 ? "，總分和名次都對" : "") : "⚠️ 有點吃力：答案送到 " + delivered + " / " + need + (mism.length ? "（" + mism.join("；") + "）" : "") + "，失敗 " + (rate * 100).toFixed(1) + "%，最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +

@@ -177,6 +177,7 @@
     if (st.ph === "rev" && !a && lateJoin()) { box.innerHTML = lateCard(q); return; }
     if (st.ph === "rev") {
       var ok = me[3] === 1, late = a && !a.ok && me[3] === -1, none = me[3] === -1 || !a;
+      if (ok && okBuzz !== st.t0) { okBuzz = st.t0; try { navigator.vibrate && navigator.vibrate([50, 50, 120]); } catch (e) {} }   // 答對輕震一下（Android；新人 12-16）
       box.innerHTML = head(q) + '<div class="qcard qres ' + (ok ? "good" : "bad") + '">' +
         '<p class="qmark">' + (ok ? "⭕" : none ? "⏰" : "❌") + "</p>" +
         '<p class="qbig">' + (ok ? T("答對了！") : late ? T("答案太晚送到 😢") : none ? T("這題沒有作答") : T("可惜～答錯了")) + "</p>" +
@@ -200,6 +201,7 @@
   }
   var APP_QUIZ_LEAD_C = 5000;   // 下一題出題後還有 5 秒倒數才出選項
 
+  var okBuzz = 0;
   // 公布答案時，手機也放大螢幕的揭曉照片＋那句話（坐後面看不到大螢幕的人也看得到）
   function revCard(qd, review) {
     var r = qd.rev || {}, txt = my() ? (review ? r.rmy || r.my : r.my) : (review ? r.rzh || r.zh : r.zh);

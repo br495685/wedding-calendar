@@ -39,6 +39,8 @@ window.LANG=l;if(l==="my")document.documentElement.classList.add("my");})();
 .vbox.soon{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--soft);font-size:16px;letter-spacing:.12em}
 .vbox.soon svg{width:40px;height:40px;stroke:var(--rose);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .film.lock p{text-align:center;margin-top:12px}
+.ytl{display:inline-block;margin:8px 4px 0;font-size:14px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
+html.my .ytl{font-family:'Noto Sans Myanmar',sans-serif}
 .vfoot{text-align:center;margin-top:26px;font-family:'Great Vibes',cursive;font-size:28px;color:var(--accent)}
 html.my .vh h1,html.my .film h2{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-size:20px;line-height:1.7}
 html.my .film p,html.my .vh p,html.my .vbox.soon{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;line-height:1.8}
@@ -87,7 +89,8 @@ var FILMS = [
   document.getElementById("list").innerHTML = FILMS.map(function (f, i) {
     var id = (f.yt || "").replace(/[^\w-]/g, "");
     var box = id ? '<div class="vbox"><button data-i="' + i + '" aria-label="' + esc(my ? f.my : f.zh) + '" style="background-image:url(https://i.ytimg.com/vi/' + id + '/hqdefault.jpg)"></button></div>' : SOON;
-    return '<section class="card film">' + box + "<h2>" + esc(my ? f.my : f.zh) + "</h2><p>" + esc(my ? f.myD : f.zhD) + "</p></section>";
+    var yt = id ? '<a class="ytl" href="https://youtu.be/' + id + '" target="_blank" rel="noopener">' + (my ? "YouTube တွင် ကြည့်ရန် ↗" : "播不出來？到 YouTube 看 ↗") + "</a>" : "";
+    return '<section class="card film">' + box + "<h2>" + esc(my ? f.my : f.zh) + "</h2><p>" + esc(my ? f.myD : f.zhD) + "</p>" + yt + "</section>";
   }).join("");
   // 點了才載入 YouTube（省流量、頁面開得快）
   document.getElementById("list").onclick = function (e) {

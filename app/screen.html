@@ -90,6 +90,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .rcard.trio .rtx h3{margin-top:4px;font-size:64px}
 .rph img{display:block;max-width:560px;max-height:600px;border-radius:26px}
 .rtx h2{margin:0;font-size:40px;color:var(--soft);font-weight:400}
+.ansp{display:inline-block;padding:2px 22px 4px;border-radius:16px;color:#3f2c27;font-weight:600;vertical-align:2px}
 .rtx h3{margin:14px 0 0;font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-size:84px;line-height:1.3;color:var(--accent)}
 .rtx small{display:block;margin-top:12px;font-family:'Noto Sans Myanmar',sans-serif;font-size:28px;color:var(--soft)}
 .tag{position:absolute;background:var(--accent);color:#fff;font-size:34px;padding:6px 22px;border-radius:24px;transform:rotate(-4deg);opacity:0;transition:opacity .4s .8s;white-space:nowrap}
@@ -193,18 +194,23 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
         (st.dist ? '<span class="cnt">' + (st.dist[k] || 0) + '<small> 人</small></span><b class="bar" style="width:' + Math.round((st.dist[k] || 0) / Math.max(1, st.dist.reduce(function (a, b) { return a + (b || 0); }, 0)) * 100) + '%"></b>' : "") + "</div>";
     }).join("") + "</div>";
   }
+  // 揭曉卡的答案：用選項的符號＋顏色（跟選項卡一樣；新人 12-16）
+  function ansTag() {
+    var qd = Q[st.q], o = OPT[st.ans] || {}, t = qd && qd.o[st.ans] ? qd.o[st.ans][0] : "";
+    return '<span class="ansp" style="background:' + (o.c || "#eee") + '">' + (o.s || "") + " " + esc(t) + "</span>";
+  }
   function revealCard(qd) {
     var r = qd.rev; if (!r) return "";
     var ans = qd.o[st.ans] ? qd.o[st.ans][0] : "";
     if (r.trio) {   // 第 1 題：小時候 → 現在 → 老了（新人 12-16）；照片載不到就整格拿掉
       var tr = r.trio.map(function (x, i) { return '<figure class="tri"><img src="' + x[0] + '" alt="" onerror="var f=this.parentNode;var a=f.previousElementSibling;if(a&&a.className==\'tar\')a.remove();else{var n=f.nextElementSibling;if(n&&n.className==\'tar\')n.remove();}f.remove()"><figcaption>' + esc(x[1]) + "</figcaption></figure>"; }).join('<span class="tar">→</span>');
-      return '<div class="reveal" id="rv"><div class="rcard trio"><div class="trow">' + tr + '</div><div class="rtx"><h2>答案是「' + esc(ans) + '」！</h2><h3>' + esc(r.zh).replace(/ (😂)/g, "&nbsp;$1") + "</h3></div></div></div>";
+      return '<div class="reveal" id="rv"><div class="rcard trio"><div class="trow">' + tr + '</div><div class="rtx"><h2>答案是 ' + ansTag() + '！</h2><h3>' + esc(r.zh).replace(/ (😂)/g, "&nbsp;$1") + "</h3></div></div></div>";
     }
     var ph = r.img ? '<div class="rph"><img src="' + r.img + '" alt="" onerror="this.parentNode.style.display=\'none\'">' +
       (r.arrow ? '<span class="tag" style="left:20px;top:-104px">最得寵 ♡</span>' +
         '<svg class="arrow" style="left:86px;top:-54px" width="60" height="70" viewBox="0 0 60 70"><path d="M20 2 L30 52" stroke="#B5484E" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M14 36 L30 56 L44 34" stroke="#B5484E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>' : "") +
       "</div>" : "";
-    return '<div class="reveal' + (r.live ? " live" : "") + '" id="rv"><div class="rcard">' + ph + '<div class="rtx"><h2>答案是「' + esc(ans) + "」！</h2>" +
+    return '<div class="reveal' + (r.live ? " live" : "") + '" id="rv"><div class="rcard">' + ph + '<div class="rtx"><h2>答案是 ' + ansTag() + "！</h2>" +
       (r.zh ? "<h3>" + esc(r.zh).replace(/，/g, "，<br>").replace(/\n/g, "<br>").replace(/ (♡|😂|🥣|💍|🚄)/g, "&nbsp;$1") + "</h3>" : "") + "" + "</div></div></div>";
   }
 
@@ -274,7 +280,17 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       var mv = "";
       if (prv) { var o = prv[x[0]]; if (o == null) mv = '<i class="mv up">▲</i>'; else if (o > x[2]) mv = '<i class="mv up">▲' + (o - x[2]) + "</i>"; else if (o < x[2]) mv = '<i class="mv dn">▼' + (x[2] - o) + "</i>"; }
       return '<li class="r' + x[2] + '" style="animation-delay:' + (0.15 * (4 - i)) + 's"><b>' + x[2] + "</b><span>" + esc(x[0]) + "</span>" + mv + "<em>" + fmt(x[1]) + "</em></li>";
-    }).join("") + "</ol>" + (Q[q + 1] ? '<p class="np" style="font-size:30px">下一題：第 ' + (q + 2) + " 題</p>" : "") + "</div>";
+    }).join("") + "</ol>" + (Q[q + 1] ? '<p class="np" id="nxt" style="font-size:30px">下一題：第 ' + (q + 2) + " 題</p>" : "") + "</div>";
+    // 自動進行時：「第 N 題，X 秒後開始」（跟手機一樣，算到選項出現；新人 12-16）
+    var nx = document.getElementById("nxt");
+    if (nx && st.auto && st.pt) {
+      var upN = function () {
+        if (st.hold) { nx.textContent = "⏸ 暫停中・下一題：第 " + (q + 2) + " 題"; return; }
+        var sec = Math.ceil((st.pt + 6000 + 5000 - now()) / 1000);
+        nx.textContent = sec > 0 ? "第 " + (q + 2) + " 題，" + sec + " 秒後開始" : "下一題：第 " + (q + 2) + " 題";
+      };
+      upN(); tick = setInterval(upN, 250);
+    }
   }
 
   // 排行榜名次變化（新人 12-16）：記住上一題排行榜的名次（前 10 名），這題跟它比，顯示 ▲N / ▼N；上一題不在前 10 名的顯示 ▲
@@ -400,6 +416,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     var qn = Math.min(Math.max(DQN, 0), Q.length - 1), ans = KEY[qn];
     var tp = [["林小美", 9850, 1], ["陳良誠", 9620, 2], ["Kayla", 9410, 3], ["駱叔叔", 8100, 4], ["王小明", 7990, 5]];
     st = { q: DEMO === "wait" ? -1 : qn, ph: DEMO, t0: Date.now() - 7300, lim: 20000, np: 86, cnt: /[?&]all=1/.test(qs) ? 86 : 63, dbl: qn === 12 ? 1 : 0, top: tp };
+    if (/[?&]auto=1/.test(qs)) { st.auto = 1; st.pt = Date.now() - 3000; }
     if (DEMO === "rev") { st.ans = ans; st.dist = [12, 9, 7, 5]; st.dist[ans] = 41; }
     render();
     if (DEMO === "rev" && /[?&]now=1/.test(qs)) { clearTimeout(revT); var rv = document.getElementById("rv"); if (rv) { rv.style.transition = "none"; rv.classList.add("on"); } }
