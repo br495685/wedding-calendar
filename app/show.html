@@ -88,6 +88,9 @@ body.idle,body.idle *{cursor:none!important}
 /* 開始前的設定 */
 #setup{position:fixed;inset:0;z-index:30;background:#f6efe3;display:flex;align-items:flex-start;justify-content:center;font-size:19px;overflow:auto}
 #setup .box{background:#fff;border-radius:22px;padding:28px 38px;max-width:720px;width:92%;box-shadow:0 10px 30px rgba(92,60,42,.15);line-height:1.6;margin:24px 0}
+#bgKeep{display:flex;align-items:center;gap:14px;background:#fbf3e6;border:1px solid #e2c9a6;border-radius:14px;padding:10px 16px;margin-bottom:14px;color:#7a5a3e}
+#bgKeep[hidden]{display:none}
+#bgKeep button{margin-left:auto;font:inherit;font-size:16px;border:1px solid #c9a57a;background:#fff;color:#7a4a3a;border-radius:10px;padding:6px 14px;cursor:pointer}
 #setup h1{font-size:28px;color:#7a4a3a;margin-bottom:8px}
 .row{display:flex;align-items:center;gap:12px;border-top:1px dashed #eadbd8;padding:10px 0}
 .row .k{width:44px;height:44px;border-radius:50%;background:#f8e9e6;color:#a9484e;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
@@ -128,6 +131,7 @@ body.idle,body.idle *{cursor:none!important}
 <div id="hud"></div>
 
 <div id="setup"><div class="box">
+  <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
   <h1>婚禮當天大螢幕</h1>
   <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -611,18 +615,42 @@ body.idle,body.idle *{cursor:none!important}
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : dzK && P ? UK(dzK) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
-      bg: userPause ? "⏸ 暫停中" : (want === 1 && !au.paused ? "▶ 播放中" : "🔇 沒在放"), hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz"
+      bg: userPause ? "⏸ 暫停中" : (want === 1 && !au.paused ? "▶ 播放中" : "🔇 沒在放"), hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null
     };
   }
+  function qState() { try { var QC = $("quiz").contentWindow.QCTL; return QC && QC.state ? QC.state() : { ph: "" }; } catch (e) { return { ph: "" }; } }
   function ctlPush() { if (!ctl || ctl.closed) return; try { ctl.postMessage({ wshow: 1, s: ctlState() }, "*"); } catch (e) {} }
   setInterval(ctlPush, 400);
   addEventListener("message", function (e) {
     var d = e.data; if (!d || !d.wctl || !ctl || e.source !== ctl) return;
-    if (d.c != null) { if (started) pickScreen(d.c); } else if (d.k) handleKey(d.k);
+    if (d.quit) { quitShow(); return; }
+    if (d.qa) { var QC = null; try { QC = $("quiz").contentWindow.QCTL; } catch (x) {} if (QC && QC.state) { if (d.qa === "next") QC.next(); else if (d.qa === "auto") QC.auto(); else if (d.qa === "reset") QC.reset(); else if (d.qa === "off") QC.offline(); else if (d.qa === "offN") QC.offStep(1); else if (d.qa === "offP") QC.offStep(-1); } }
+    else if (d.c != null) { if (started) pickScreen(d.c); } else if (d.k) handleKey(d.k);
     ctlPush();
   });
+  // 結束投影（控制台按兩下；新人 12-16）：全部停、退出全螢幕、關控制台，回到選檔案的設定頁；檔案還在，按開始就能再投
+  function quitShow() {
+    started = false;
+    clearTimeout(filmT); filmNo = ""; prevHold = null; on("film", false); on("black", false);
+    try { film.pause(); mv.pause(); } catch (e) {}
+    clearInterval(dzFade); try { dz.pause(); dz.currentTime = 0; } catch (e) {} dzK = "";
+    // 背景歌單不停（新人 12-16：結束投影時背景音樂可以繼續放），設定頁上面可以停／再播
+    var keep = bgm.length > 0;
+    if (keep) { userPause = false; hush = false; music(true); } else { want = 0; }
+    $("bgKeep").hidden = !keep; bgKeepDraw();
+    $("go").textContent = "繼續投影（全螢幕，接著現在的進度）";   // 新人 12-16：再投影時保留進度（進度在伺服器上，不會被清）
+    userPause = false; hold = null; force = null; manualQ = null; view = "";
+    pad.classList.remove("on"); pad2.classList.remove("on"); document.body.classList.remove("padon", "idle");
+    try { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) {}
+    try { if (ctl && !ctl.closed) ctl.close(); } catch (e) {} ctl = null;
+    $("setup").style.display = ""; $("setup").scrollTop = 0; hint("");
+    try { window.focus(); } catch (e) {}
+  }
+  function bgKeepDraw() { var on = want === 1; $("bgKeepT").textContent = on ? "🎵 背景音樂還在播" : "🔇 背景音樂已停止"; $("bgKeepB").textContent = on ? "⏸ 停止背景音樂" : "▶ 再播背景音樂"; }
+  $("bgKeepB").onclick = function () { if (want === 1) want = 0; else music(true); bgKeepDraw(); this.blur(); };
+  APP._quit = quitShow;
   $("go").onclick = function () {
-    started = true; $("setup").style.display = "none";
+    started = true; $("setup").style.display = "none"; $("bgKeep").hidden = true;
     goFull();
     try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}
     document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
