@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <div class="wrap adm">
@@ -42,19 +42,21 @@
 
     <section class="guide" id="guide"><p class="gk">📋 現在該做什麼</p><div id="guideBody"></div></section>
 
-    <details class="qmore"><summary>▸ 按錯了？（上一步、直接跳到某一段）</summary>
+    <section class="oops">
+      <p class="oopsh">按錯了？（按兩下才會換）</p>
       <button class="bigbtn ghost" id="prevBtn" type="button" style="font-size:16px;min-height:46px">◀ 上一步</button>
       <p class="sect">— 直接點要去的那一段 —</p>
       <div class="jump" id="jump"></div>
-    </details>
+    </section>
 
     <p class="sect" style="margin-top:18px">按「下一步」後約 5 秒內，賓客的手機和大螢幕都會換</p>
 
     <!-- 婚禮前檢查（新人 12-16）：3/12 晚上、3/13 早上各按一次 -->
-    <section class="pcbox" id="pcBox">
-      <p class="pch">🔍 婚禮前檢查 <button type="button" id="pcBtn">重新檢查</button></p>
+    <details class="pcbox" id="pcBox">
+      <summary class="pch"><span>🔍 婚禮前檢查</span><span class="pcsum" id="pcSum">檢查中…</span></summary>
       <div class="pcres" id="pcRes"></div>
-    </section>
+      <button type="button" id="pcBtn" class="pcre">重新檢查</button>
+    </details>
     </div>
 
     <div id="tabWish" hidden>
@@ -399,9 +401,9 @@
   function tstr(t) { var d = new Date(t + 8 * 3600e3); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2); }
   function escH(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   $("pcBtn").onclick = function () {
-    var r = $("pcRes"); r.innerHTML = '<p class="pcr info">檢查中…</p>';
+    var r = $("pcRes"); r.innerHTML = '<p class="pcr info">檢查中…</p>'; $("pcSum").textContent = "檢查中…"; $("pcSum").className = "pcsum";
     APP.call({ action: "precheck", pw: pw }, 3).then(function (j) {
-      if (!j || !j.ok) { r.innerHTML = pcRow(false, "Apps Script 沒有回應這項檢查", "可能還沒部署第 " + APP_GS_VER + " 版"); return; }
+      if (!j || !j.ok) { r.innerHTML = pcRow(false, "Apps Script 沒有回應這項檢查", "可能還沒部署第 " + APP_GS_VER + " 版"); $("pcSum").textContent = "⚠️ 沒有回應"; $("pcSum").className = "pcsum bad"; return; }
       var h = "", openAt = Date.parse(APP.GATE_OPEN);
       h += pcRow(j.version === APP_GS_VER, "Apps Script 版本：" + j.version, j.version === APP_GS_VER ? "" : "要部署第 " + APP_GS_VER + " 版");
       if (j.beforeDay) h += pcRow(true, "當天進度：" + (j.step ? "測試按到第 " + j.step + " 步" : "還沒開始"), j.step ? "沒關係，3/13 當天會自動當成「還沒開始」" : "");
@@ -413,7 +415,9 @@
       h += pcRow(null, "祝福牆：" + j.wishes + " 則", j.wishes ? "最新幾則（確認沒有測試的）：<br>" + sw : "");
       h += pcRow(j.capsuleTrigger, "時光膠囊：" + j.capsules + " 封", j.capsuleTrigger ? "2028/3/13 自動寄到 " + escH(j.mailTo) : "自動寄信還沒設定：在 Apps Script 編輯器執行 appSetupCapsuleReminder()");
       r.innerHTML = h;
-    }).catch(function () { r.innerHTML = pcRow(false, "連不上，等一下再按一次"); });
+      var nb = r.querySelectorAll(".pcr.bad").length, sm = $("pcSum");   // 收起來時只看一行：全部正常／有幾件要處理（新人 12-16）
+      sm.textContent = nb ? "⚠️ 有 " + nb + " 件要處理" : "✓ 全部正常"; sm.className = "pcsum " + (nb ? "bad" : "ok");
+    }).catch(function () { r.innerHTML = pcRow(false, "連不上，等一下再按一次"); $("pcSum").textContent = "⚠️ 連不上"; $("pcSum").className = "pcsum bad"; });
   };
   // 3/6～3/13 打開管理頁自動檢查一次：全部正常不打擾，有要處理的才在最上面跳紅色提示（新人 12-16）
   function pcAuto() {
@@ -423,7 +427,7 @@
       if (!j || !j.ok) w = ["婚禮前檢查沒有回應：可能 Apps Script 還沒部署第 " + APP_GS_VER + " 版"];
       var b = $("pcWarn"); b.hidden = !w.length; if (!w.length) return;
       b.innerHTML = "<b>⚠️ 婚禮前檢查：有 " + w.length + " 件要處理</b>" + w.map(function (x) { return "<p>・" + escH(x) + "</p>"; }).join("") + '<button type="button" id="pcWarnGo">看詳細 ▸</button>';
-      $("pcWarnGo").onclick = function () { $("pcBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("pcBtn").click(); };
+      $("pcWarnGo").onclick = function () { $("pcBox").open = true; $("pcBox").scrollIntoView({ block: "start", behavior: "smooth" }); $("pcBtn").click(); };
     }).catch(function () {});
   }
   if (/[?&]pcauto=1/.test(location.search)) APP.todayTW = function () { return "2027-03-12"; };   // 預覽用
