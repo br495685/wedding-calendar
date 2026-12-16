@@ -56,7 +56,7 @@
     "新人二次進場囉！請抬頭看 ♡": "ဒုတိယအကြိမ် ဝင်လာပါပြီ! ကြည့်ပေးပါ ♡",
     "找座位 3/10 開放，到時候輸入名字就能找到您的桌號 ♡": "၃/၁၀ မှစ၍ အမည်ရိုက်ထည့်ပြီး စားပွဲနံပါတ် ရှာနိုင်ပါမည် ♡",
     "現在推薦": "ယခု လုပ်ရန်",
-    "換階段了": "အစီအစဉ် ပြောင်းသွားပါပြီ", "婚禮影片": "မင်္ဂလာ ဗီဒီယို", "謝謝您的光臨 ♡": "ကြွရောက်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည် ♡", "知道了": "သိပါပြီ",
+    "換階段了": "အစီအစဉ် ပြောင်းသွားပါပြီ", "婚禮影片": "မင်္ဂလာ ဗီဒီယို", "皓柔已成功綁定 ♡": "Hao နဲ့ Jou ချိတ်ဆက်မှု အောင်မြင်ပါပြီ ♡", "知道了": "သိပါပြီ",
     "還可以玩 ♡": "အခြား ကစားစရာများ ♡", "時光膠囊": "Time Capsule", "寫一封信給一年後的皓柔": "တစ်နှစ်ကြာမှ ဖတ်မည့် စာ ရေးပါ", "寫祝福": "ဆုတောင်းစာ", "抽扭蛋": "Gacha", "卡通合照": "ကာတွန်းဓာတ်ပုံ",
     "找您的座位 🎬": "သင့်စားပွဲ ရှာပါ 🎬",
     "輸入名字，馬上知道坐哪一桌": "အမည်ရိုက်ထည့်ပါက စားပွဲနံပါတ် ချက်ချင်း သိရပါမည်",
@@ -324,7 +324,7 @@
       now.innerHTML = '<small>' + (my ? "ယခု" : "現在") + '</small>' + (my ? cur.myLong : cur.zhLong) + (my ? "" : " ♡");
       next.innerHTML = nx ? (my ? "နောက်တစ်ခု：<b>" + nx.myLong + "</b>" : "下一段：<b>" + nx.zhLong + "</b>" + (nx.t ? "（約 " + nx.t + "）" : "")) : "";
     } else if (step > N) {
-      now.innerHTML = my ? "ကြွရောက်ပေးသည့်အတွက် ကျေးဇူးတင်ပါသည် ♡" : "謝謝您的光臨 ♡";
+      now.innerHTML = my ? "Hao နဲ့ Jou ချိတ်ဆက်မှု အောင်မြင်ပါပြီ ♡" : "皓柔已成功綁定 ♡";
       // 3/13 當晚：回家路上小心；3/14 起：我們結婚第 N 天（3/13 算第 1 天）
       var wd = Math.floor((APP.now() - Date.parse("2027-03-13T00:00:00+08:00")) / 86400000) + 1;
       if (wd <= 1) next.textContent = my ? "အိမ်ပြန်ခရီး ဘေးကင်းပါစေ" : "回家路上小心，平安到家";
@@ -445,7 +445,7 @@
     if (!el) { el = document.createElement("div"); el.id = "stageBar"; el.className = "stagebar"; document.body.appendChild(el); }
     clearTimeout(sbT);
     if (step == null) { el.classList.remove("on"); return; }
-    var name = step >= 1 && step <= N ? (LANG === "my" ? S[step - 1].myLong : S[step - 1].zhLong) : (step > N ? T("謝謝您的光臨 ♡") : "");
+    var name = step >= 1 && step <= N ? (LANG === "my" ? S[step - 1].myLong : S[step - 1].zhLong) : (step > N ? T("皓柔已成功綁定 ♡") : "");
     if (!name) return;
     var r = recFor(step), go = r && r.go && r.go !== APP.view ? r.go : "";
     el.innerHTML = '<p class="sbk">🔔 ' + esc(T("換階段了")) + '</p><p class="sbn">' + esc(name) + "</p>" +
