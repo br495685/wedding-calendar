@@ -320,7 +320,7 @@
     $("qNow").innerHTML = qs.q < 0 ? "等待畫面" : "第 " + (qs.q + 1) + " 題・" + (PH[qs.ph] || qs.ph);
     var left = qs.ph === "q" ? Math.max(0, Math.ceil((qs.t0 + qs.lim - (Date.now() - qOff)) / 1000)) : null;
     $("qStat").innerHTML = "已加入 <b>" + (qs.np || 0) + "</b> 人" + (qs.ph === "q" ? "・已作答 <b>" + (qs.cnt || 0) + "</b> 人・" + (left ? "剩 <b>" + left + "</b> 秒" : "<b>時間到</b>") + (qs.np > 0 && qs.cnt >= qs.np ? '<br><span class="qall">✓ 全員作答完畢，可以公布答案</span>' : "") : "");
-    $("qCur").innerHTML = qd ? "<p>" + esc(qd.zh) + "</p><small>答案：" + OPTS[QA[qs.q]].s + " " + esc(qd.o[QA[qs.q]][0]) + (qd.rev && qd.rev.live ? "　🎤 揭曉後請柔柔現場吹口哨" : "") + "</small>" : "<p>大螢幕正在等大家加入</p>";
+    $("qCur").innerHTML = qd ? "<p>" + esc(qd.zh) + "</p><small>答案：" + OPTS[QA[qs.q]].s + " " + esc(qd.o[QA[qs.q]][0]) + (qd.rev && qd.rev.live ? "　🎤 揭曉後請柔柔現場吹口哨（吹不出來：大螢幕控制台按「播備用錄音」，或大螢幕連按兩下 W）" : "") + "</small>" : "<p>大螢幕正在等大家加入</p>";
     $("qMain").textContent = nx ? "⏭ 下一步：" + nx.t.replace(" ▶", "") : "遊戲結束 ♡";
     $("qMain").disabled = !nx || qBusy;
     // 自動進行的大按鈕＋倒數

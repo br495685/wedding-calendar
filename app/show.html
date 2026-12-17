@@ -217,13 +217,18 @@ body.idle,body.idle *{cursor:none!important}
   au.addEventListener("error", function () { setTimeout(nextSong, 500); });
   function nextSong() { if (!bgm.length) return; bi = (bi + 1) % bgm.length; au.src = bgm[bi]; if (want && !userPause) au.play().catch(function () {}); }
   var userPause = false, hush = false;   // hush：問答現場表演那題公布時，背景音樂收小聲（不關掉）
+  // 柔柔吹口哨（第 8 題）備用錄音：現場吹不出來時播（新人 12-17 給錄音，audio/whistle.m4a）；播的時候背景音樂收掉
+  var wsl = new Audio("audio/whistle.m4a"); wsl.preload = "auto";
+  function wsOn() { return !wsl.paused && !wsl.ended; }
+  function playWhistle() { try { wsl.currentTime = 0; wsl.volume = 1; wsl.play().catch(function () { hint("備用錄音播不出來（網路？）"); }); } catch (e) {} }
+  function stopWhistle() { try { wsl.pause(); wsl.currentTime = 0; } catch (e) {} hint(""); }
   APP.quizHush = function (on) { if (hush === on) return; hush = on; apply(); };   // 空白鍵暫停中（背景歌單、婚紗MV、照片都停）
   function music(onv) {
     want = onv ? 1 : 0;
     if (want && bgm.length && !userPause) { if (!au.src) au.src = bgm[bi]; au.play().catch(function () {}); }
   }
   setInterval(function () {   // 約 2 秒淡入淡出
-    var t = want ? (hush && view === "quiz" ? 0.15 : BGV) : 0;   // 現場表演那題：留一點小聲的背景音樂（新人 12-15）
+    var t = want && !wsOn() ? (hush && view === "quiz" ? 0.15 : BGV) : 0;   // 現場表演那題：留一點小聲的背景音樂（新人 12-15）
     if (Math.abs(vol - t) < 0.02) vol = t; else vol += (t > vol ? 1 : -1) * 0.05;
     vol = Math.max(0, Math.min(1, vol)); au.volume = vol;
     if (!want && vol === 0 && !au.paused) au.pause();
@@ -459,7 +464,7 @@ body.idle,body.idle *{cursor:none!important}
   function onKey(e) {
     if (e.code === "Space" && document.activeElement && document.activeElement.tagName === "BUTTON") document.activeElement.blur();
     var c = e.code || "", k = (e.key || "").toLowerCase(), m = c.match(/^(?:Digit|Numpad)([0-9])$/);
-    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "KeyF") k = "f"; else if (c === "PageDown" || c === "PageUp") k = c === "PageDown" ? "fwd" : "prev"; else if (/^Arrow(Right|Left|Up|Down)$/.test(c)) { k = { ArrowRight: "fwd", ArrowLeft: "prev", ArrowUp: "prev", ArrowDown: "fwd" }[c]; }
+    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "KeyF") k = "f"; else if (c === "KeyW") k = "w"; else if (c === "PageDown" || c === "PageUp") k = c === "PageDown" ? "fwd" : "prev"; else if (/^Arrow(Right|Left|Up|Down)$/.test(c)) { k = { ArrowRight: "fwd", ArrowLeft: "prev", ArrowUp: "prev", ArrowDown: "fwd" }[c]; }
     if (e.isComposing && !m && c !== "Escape" && c !== "Space") return;
     handleKey(k, e);
   }
@@ -495,6 +500,13 @@ body.idle,body.idle *{cursor:none!important}
       return;
     }
     if (k === "0" || k === "backspace" || k === "delete" || k === "s") k = "escape";
+    if (k === "escape" && wsOn()) { stopWhistle(); return; }
+    if (k === "w") {   // 柔柔吹口哨備用錄音（W 連按兩下；控制台也有按鈕）
+      if (wsOn()) { stopWhistle(); return; }
+      if (armed === "w") { armed = ""; clearTimeout(armT); hint(""); playWhistle(); }
+      else { armed = "w"; hint("再按一次 W：播柔柔吹口哨備用錄音"); clearTimeout(armT); armT = setTimeout(function () { armed = ""; }, 3000); }
+      return;
+    }
     // 按鍵照當天順序（新人 12-15）：1 愛情MV、2 開場、3 一進音樂、4 成長感恩MV、5 跳舞音樂；程式內部仍用 1/2/3=影片、4=跳舞、5=一進
     if (k === "3" || k === "4" || k === "5") k = { "3": "i5", "4": "i3", "5": "i4" }[k];
     if (k === "i3") k = "3"; else if (k === "i4") k = "4"; else if (k === "i5") k = "5";   // Esc 在全螢幕會被瀏覽器拿去退出全螢幕 → 0／Backspace／Delete 也能停
@@ -615,7 +627,7 @@ body.idle,body.idle *{cursor:none!important}
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : dzK && P ? UK(dzK) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
-      bg: userPause ? "⏸ 暫停中" : (want === 1 && !au.paused ? "▶ 播放中" : "🔇 沒在放"), hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null
+      bg: userPause ? "⏸ 暫停中" : (want === 1 && !au.paused ? "▶ 播放中" : "🔇 沒在放"), hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
     };
   }
   function qState() { try { var QC = $("quiz").contentWindow.QCTL; return QC && QC.state ? QC.state() : { ph: "" }; } catch (e) { return { ph: "" }; } }
@@ -624,6 +636,7 @@ body.idle,body.idle *{cursor:none!important}
   addEventListener("message", function (e) {
     var d = e.data; if (!d || !d.wctl || !ctl || e.source !== ctl) return;
     if (d.quit) { quitShow(); return; }
+    if (d.ws) { if (d.ws === "play") playWhistle(); else stopWhistle(); ctlPush(); return; }
     if (d.qa) { var QC = null; try { QC = $("quiz").contentWindow.QCTL; } catch (x) {} if (QC && QC.state) { if (d.qa === "next") QC.next(); else if (d.qa === "auto") QC.auto(); else if (d.qa === "reset") QC.reset(); else if (d.qa === "off") QC.offline(); else if (d.qa === "offN") QC.offStep(1); else if (d.qa === "offP") QC.offStep(-1); } }
     else if (d.c != null) { if (started) pickScreen(d.c); } else if (d.k) handleKey(d.k);
     ctlPush();
@@ -633,7 +646,7 @@ body.idle,body.idle *{cursor:none!important}
     started = false;
     clearTimeout(filmT); filmNo = ""; prevHold = null; on("film", false); on("black", false);
     try { film.pause(); mv.pause(); } catch (e) {}
-    clearInterval(dzFade); try { dz.pause(); dz.currentTime = 0; } catch (e) {} dzK = "";
+    clearInterval(dzFade); try { dz.pause(); dz.currentTime = 0; } catch (e) {} dzK = ""; stopWhistle();
     // 背景歌單不停（新人 12-16：結束投影時背景音樂可以繼續放），設定頁上面可以停／再播
     var keep = bgm.length > 0;
     if (keep) { userPause = false; hush = false; music(true); } else { want = 0; }

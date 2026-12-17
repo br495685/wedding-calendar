@@ -50,6 +50,7 @@ button:disabled{opacity:.45;cursor:default}
 .qoff{align-self:center;font-size:16px;color:#9a8270}
 h1 .quit{margin-left:auto;font-size:15px;font-weight:500;padding:8px 16px;color:#9a8270}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
+button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
 .keys{margin-top:20px;font-size:14px;color:#9a8270;line-height:1.8}
 .keys kbd{background:#fff;border:1px solid #e2c9a6;border-radius:5px;padding:0 6px;font-family:inherit}
 </style>
@@ -73,6 +74,7 @@ h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
       <button class="go big" data-qa="auto" id="qA"></button>
       <button class="big" data-qa="next" id="qN"></button>
     </div>
+    <div class="row" id="qWRow" style="display:none;margin-top:10px"><button class="big ws" id="qW" type="button"></button><span class="qoff" id="qWT"></span></div>
     <div class="row" id="qOffRow" style="display:none">
       <button class="big" data-qa="offP">◀ 上一步</button>
       <button class="go big" data-qa="offN">下一步 ▶</button>
@@ -93,7 +95,7 @@ h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd>～<kbd>5</kbd> 播影片音樂（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd>～<kbd>5</kbd> 播影片音樂（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -139,18 +141,28 @@ h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
     var n = $("qN"); n.textContent = Z.busy ? "處理中…" : !Z.nx ? "問答結束" : Z.arm ? "再按一次：" + Z.nx : "⏭ " + Z.nx + "（按兩下）"; n.disabled = !Z.nx || Z.busy; n.classList.toggle("arm", Z.arm);
     var r = $("qR"); r.textContent = Z.rArm ? "再按一次：從第 1 題重來（分數名單全清）" : "↺ 從頭來過"; r.classList.toggle("arm", Z.rArm); r.style.display = Z.off ? "none" : "";
     $("qO").style.display = Z.off ? "none" : ""; $("qO").textContent = oArm ? "再按一次：切離線模式（不計分）" : "📴 網路斷了：切離線模式"; $("qO").classList.toggle("arm", oArm);
+    $("qWRow").style.display = Z.live || S.ws ? "" : "none";
+    var w = $("qW"); w.classList.toggle("on", !!S.ws); w.classList.toggle("arm", wArm && !S.ws);
+    w.textContent = S.ws ? "■ 停止錄音" : wArm ? "再按一次：播吹口哨錄音" : "🎵 吹不出來？播備用錄音（按兩下）";
+    $("qWT").textContent = S.ws ? "播放中（約 11 秒），背景音樂暫時收掉" : "柔柔吹完了就按「表演完了，繼續」";
     $("qTop").innerHTML = !Z.off && Z.top && Z.top.length && Z.ph !== "wait" ? "目前前 " + Z.top.length + " 名：" + Z.top.map(function (x, i) { return (i + 1) + ". <b>" + String(x[0]).replace(/[<>&]/g, "") + "</b> " + x[1]; }).join("　") : "";
   }
   addEventListener("message", function (e) { var d = e.data; if (!d || !d.wshow) return; S = d.s; last = Date.now(); $("lost").style.display = "none"; draw(); });
   setInterval(function () { if (!window.opener || window.opener.closed || (last && Date.now() - last > 4000)) $("lost").style.display = "block"; }, 1000);
-  var qArm = false, qT;
+  var qArm = false, qT, wArm = false, wT;
+  $("qW").onclick = function () {
+    this.blur();
+    if (S && S.ws) { send({ ws: "stop" }); return; }
+    if (!wArm) { wArm = true; clearTimeout(wT); wT = setTimeout(function () { wArm = false; draw(); }, 3000); draw(); return; }
+    wArm = false; send({ ws: "play" });
+  };
   $("quit").onclick = function () {   // 按兩下：停掉所有影片音樂、大螢幕退出全螢幕，回到選檔案的設定頁（這個控制台會關掉）
     var b = this; b.blur();
     if (!qArm) { qArm = true; b.classList.add("arm"); b.textContent = "再按一次：結束投影（影片音樂全停）"; clearTimeout(qT); qT = setTimeout(function () { qArm = false; b.classList.remove("arm"); b.textContent = "⏏ 結束投影"; }, 3000); return; }
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit") return;
+    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "qW") return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }
@@ -160,7 +172,7 @@ h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
   // 鍵盤、簡報筆：照大螢幕同一套規則轉過去（用實體按鍵位置，注音輸入法開著也行）
   addEventListener("keydown", function (e) {
     var c = e.code || "", k = "", m = c.match(/^(?:Digit|Numpad)([0-9])$/);
-    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m";
+    if (m) k = m[1]; else if (c === "Escape") k = "escape"; else if (c === "Space") k = " "; else if (c === "KeyQ") k = "q"; else if (c === "KeyM") k = "m"; else if (c === "KeyW") k = "w";
     else if (c === "Backspace" || c === "Delete") k = "escape";
     else if (c === "PageDown" || c === "ArrowRight" || c === "ArrowDown") k = "fwd"; else if (c === "PageUp" || c === "ArrowLeft" || c === "ArrowUp") k = "prev";
     if (!k) return;
