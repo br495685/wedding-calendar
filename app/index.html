@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="皓柔婚禮">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Noto+Sans+Myanmar:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=49">
+<link rel="stylesheet" href="style.css?v=50">
 <script>
 // 語言：網址 #my 或 ?l=my、或手機語言是緬文 → 緬文；否則沿用上次選的
 // 切換鍵跟喜帖一樣，藏在頁尾右下角的櫻花上
@@ -117,6 +117,8 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
   <button class="booth mbooth" type="button" data-go="menu" hidden><span class="cam">🍽️</span><span><b data-i="婚宴菜單">婚宴菜單</b><small data-i="今天吃什麼">今天吃什麼</small></span><span class="arr">›</span></button>
   <button class="booth cbooth" type="button" data-go="capsule"><span class="cam">💌</span><span><b data-i="時光膠囊">時光膠囊</b><small data-i="寫一封信給一年後的皓柔">寫一封信給一年後的皓柔</small></span><span class="arr">›</span></button>
   <button class="booth gbooth" type="button" data-go="gacha"><span class="cam">🎰</span><span><b data-i="皓柔扭蛋">皓柔扭蛋</b><small data-i="轉一下抽一張小卡">轉一下抽一張小卡</small></span><span class="arr">›</span></button>
+  <!-- 直接用網址／QR 進小站的人（不是從 LINE 進來）：請他加婚禮 LINE，婚後收得到影片（新人 12-17）；在 LINE 裡打開就不顯示 -->
+  <a class="booth lbooth" id="lineAdd" href="https://line.me/R/ti/p/@144mwyvr" hidden><span class="cam">💬</span><span><b data-i="加入婚禮 LINE">加入婚禮 LINE</b><small data-i="婚後第一時間收到婚禮影片 ♡">婚後第一時間收到婚禮影片 ♡</small></span><span class="ladd" data-i="加好友">加好友</span></a>
 
   <div class="foot"><a id="inviteLink" href="../#invite"><span data-i="看喜帖・交通">看喜帖・交通</span><span class="arr">›</span></a></div>
   </main>
@@ -323,12 +325,12 @@ window.LANG=l;var d=document.documentElement;if(l==="my")d.classList.add("my");i
 <div class="egg" id="egg" hidden><div class="eggbox"><img id="eggImg" alt=""><p id="eggTxt"></p><small data-i="點一下關閉">點一下關閉</small></div></div>
 
 <script src="config.js?v=39"></script>
-<script src="app.js?v=48"></script>
+<script src="app.js?v=49"></script>
 <script src="wish.js?v=38"></script>
 <script src="seat.js?v=37"></script>
 <script src="frame.js?v=39"></script>
 <script src="gacha.js?v=39"></script>
-<script src="photo.js?v=38"></script>
+<script src="photo.js?v=39"></script>
 <script src="quiz-data.js?v=43"></script>
 <script src="quiz.js?v=42"></script>
 <script src="menu.js?v=37"></script>

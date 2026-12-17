@@ -289,6 +289,10 @@ html.my .eggbox p{font-family:'Noto Sans Myanmar',sans-serif;font-size:18px;line
 html.my .booth b{font-family:'Noto Sans Myanmar',sans-serif;font-size:16px;letter-spacing:0}
 html.my .booth small{font-size:12px;line-height:1.6}
 .booth:active{transform:scale(.98)}
+a.booth{text-decoration:none}
+.lbooth{background:linear-gradient(100deg,#F1FAF2,#FFFFFF 62%,#F6FBF3);border-color:#cfe7d2}
+.lbooth .ladd{margin-left:auto;flex:none;background:#06C755;color:#fff;font-size:15px;font-weight:700;border-radius:999px;padding:8px 14px;white-space:nowrap}
+html.my .lbooth .ladd{font-family:'Noto Sans Myanmar',sans-serif;font-size:13px;font-weight:600}
 
 /* ===== 貼圖排行榜 ===== */
 .rank{display:flex;justify-content:center;align-items:flex-end;gap:14px;margin:0 0 18px}

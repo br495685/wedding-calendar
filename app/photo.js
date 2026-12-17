@@ -186,6 +186,8 @@
   });
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "photo") { clearTimeout(timer); load(); } });
   $("pLine").href = LINE_URL;
+  // Safari／Chrome 打開（?openExternalBrowser=1）：同一頁點連結才會直接跳 LINE App（開新分頁 iPhone 有時只會開網頁）；在 LINE 裡維持原本
+  if (!/\bLine\//i.test(navigator.userAgent)) $("pLine").removeAttribute("target");
 
   // 大圖：左右滑、長按存
   var cur = 0;
