@@ -14,17 +14,21 @@ h1{font-size:20px;color:#a9484e;display:flex;align-items:center;gap:10px}
 h1 small{font-size:14px;color:#9a8270;font-weight:400}
 #lost{display:none;background:#a9484e;color:#fff;border-radius:12px;padding:14px 18px;font-size:18px;margin-top:14px}
 .now{margin-top:14px;background:#fff;border:2px solid #e2c9a6;border-radius:16px;padding:14px 20px}
-.nrow{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #f0e4d4}
+.nrow{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #f0e4d4}
 .now .l{font-size:14px;color:#9a8270}
 .now .v{font-size:22px;font-weight:700;color:#4a3426;margin-top:2px}
 .now .v.red{color:#a9484e}
 .bar{height:8px;background:#f0e4d4;border-radius:4px;margin-top:8px;overflow:hidden;width:260px}
-#seekBar{height:16px;border-radius:8px;width:420px;cursor:pointer;margin-top:0}
+#seekBar{height:16px;border-radius:8px;width:260px;cursor:pointer;margin-top:0}
 .seekrow{display:flex;gap:8px;align-items:center;margin-top:8px}.seekrow button{font-size:14px;padding:5px 10px;border-radius:10px}.seekrow small{font-size:13px;color:#9a8270}
 .bar i{display:block;height:100%;background:#a9484e;width:0}
 #hint{min-height:30px;margin-top:12px;font-size:20px;color:#a9484e;font-weight:600}
 h2{font-size:15px;color:#9a8270;font-weight:500;margin:18px 0 8px}
-.seq{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.seq{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));grid-auto-rows:52px;gap:8px}
+/* 新人 12-20：每格一樣高、縮到最小（最多兩行） */
+.seq button,.seq button.cue{display:flex;align-items:center;flex-wrap:wrap;align-content:center;height:52px;padding:4px 10px;font-size:14.5px;line-height:1.25;overflow:visible;position:relative}
+.seq button b{font-size:13px;padding:0 6px;margin-right:5px}
+.seq button.autoscr small{display:inline;margin:0 0 0 4px;font-size:11px}
 button{font:inherit;cursor:pointer;border:2px solid #e2c9a6;background:#fff;color:#4a3426;border-radius:14px;padding:12px 10px;font-size:17px;line-height:1.3;text-align:left}
 button:hover{border-color:#c9a57a}
 button.med{background:#fbf3e6}
@@ -55,8 +59,8 @@ h1 .quit{margin-left:auto;font-size:15px;font-weight:500;padding:8px 16px;color:
 h1 .quit.mv+.quit{margin-left:8px}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
 button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
-.seq button.cue{font-size:15px;padding:9px 10px;background:#f6f1fa;border-color:#d8c8e4;color:#4a3a5a}
-.mctl{align-items:center;margin-bottom:10px}.mctl span{font-size:16px;color:#7a5a3e}.mctl button{min-width:0;font-size:16px;font-weight:500;padding:8px 14px}
+.seq button.cue{background:#f6f1fa;border-color:#d8c8e4;color:#4a3a5a}
+.mctl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 0 auto;max-width:470px}.mctl>span{display:none}.mctl span{font-size:16px;color:#7a5a3e}.mctl button{min-width:0;font-size:16px;font-weight:500;padding:8px 14px}
 .seq button.cue.hot{border-color:#c9a57a;background:#fffaf1;box-shadow:0 0 0 2px rgba(201,165,122,.35)}
 .seq button.cue.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 .seq button.cue.miss{opacity:.4}
@@ -84,9 +88,14 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .pnote{position:absolute;right:0;top:-12px;background:#fff;padding:0 8px;font-size:14px;color:#9a8270}
 .seq button.past,.seq button.cue.past,.seq button.cue.past.hot,.seq button.med.past{background:#efebe6;border-color:#e2dcd4;color:#a39888;box-shadow:none}
 .seq button.past b{background:#b9aea0}
-.seq button.past::after{content:" ✓";color:#a39888}
+.seq button.past::after{content:none}
 .seq button.autoscr{border-style:dashed}
-.seq button.autoscr small{display:block;font-size:12px;color:#a39888;margin-top:2px}
+.seq button.autoscr small{display:inline;font-size:11px;color:#a39888;margin-left:4px}
+.mvol{display:flex;align-items:center;gap:6px;font-size:15px;color:#7a5a3e;margin-left:6px}.mvol input{width:140px;accent-color:#a9484e}.mvol b{min-width:42px;font-weight:600}
+#cDuck.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
+.seq button.cur.both{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
+button.qnext{align-self:center;font-size:15px;padding:9px 14px;min-width:0;color:#7a5a3e}
+button.qnext.arm{border-color:#a9484e;color:#a9484e}
 </style>
 </head>
 <body>
@@ -98,6 +107,15 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     <div><div class="l">大螢幕畫面</div><div class="v" id="nowV">—</div></div>
     <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="seekrow"><div class="bar" id="seekBar" title="點進度條可以跳到那裡"><i id="playBar"></i></div><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button></div></div>
     <div id="bgBox"><div class="l">背景音樂</div><div class="v" id="bgV">—</div></div>
+
+    <div class="row mctl" id="mctl">
+  <span>🎵 音樂：</span>
+  <button id="cDuck" type="button">🔉 小聲（主持人講話）</button>
+  <label class="mvol">🔊 音量 <input type="range" id="mVol" min="0" max="100" step="5" value="100"><b id="mVolV">100%</b></label>
+  <button id="cFade" type="button">🔈 慢慢淡出</button>
+  <button class="stop" id="cStop" type="button">■ 停音樂</button>
+  <button id="cSkip" type="button">⏭ 歌單下一首</button>
+</div>
   </div>
 </div>
 <div id="hint"></div>
@@ -111,7 +129,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     <div class="qn"><span id="qNp"></span><span id="qCnt"></span></div>
     <div class="row" id="qOn">
       <button class="go big" data-qa="auto" id="qA"></button>
-      <button class="big" data-qa="next" id="qN"></button>
+      <button class="qnext" data-qa="next" id="qN"></button>
     </div>
     <div class="row" id="qWRow" style="display:none;margin-top:10px"><button class="big ws" id="qW" type="button"></button><span class="qoff" id="qWT"></span></div>
     <div class="row" id="qOffRow" style="display:none">
@@ -126,13 +144,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     </div>
   </div>
 </div>
-<h2>整場流程（照時間順序；畫面、影片、🎵 流程音樂都在這裡，點兩下才動）</h2>
-<div class="row mctl">
-  <span>🎵 音樂：</span>
-  <button id="cFade" type="button">🔉 慢慢淡出</button>
-  <button class="stop" id="cStop" type="button">■ 停音樂</button>
-  <button id="cSkip" type="button">⏭ 歌單下一首</button>
-</div>
+<h2>整場流程（照時間順序；畫面、影片、🎵 流程音樂都在這裡，點兩下才動；音樂音量在最上面）</h2>
 <div class="seq" id="seq"></div>
 <h2>補救</h2>
 <div class="row">
@@ -157,7 +169,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
         : /^新人(二次)?進場/.test(x.l) ? '<button class="autoscr" data-c="' + i + '">' + x.l + "<small>影片播完自動出現</small></button>"
         : '<button data-c="' + i + '">' + x.l + "</button>";
       if (!x.k) AFTER.forEach(function (a) {
-        if (a[0].test(x.l)) a[1].forEach(function (k) { var c = cm[k]; if (c) h += '<button class="cue" data-cue="' + k + '">' + c.l + "</button>"; });
+        if (a[0].test(x.l)) a[1].forEach(function (k) { var c = cm[k]; if (c) h += '<button class="cue" data-cue="' + k + '">' + String(c.l).replace("・", "<br>") + "</button>"; });
       });
       return h;
     }).join("");
@@ -168,7 +180,9 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     build(S.scr, S.cues);
     [].forEach.call($("seq").querySelectorAll("[data-c],[data-k]"), function (b) {
       var c = b.getAttribute("data-c"), k = b.getAttribute("data-k");
-      b.classList.toggle("cur", c != null ? +c === S.cur && !S.play : k === S.playK);
+      // 新人 12-20：流程音樂在放時，大螢幕畫面也還在 → 兩格一起深咖啡色（放影片時畫面被影片蓋掉，才不亮）
+      b.classList.toggle("cur", c != null ? +c === S.cur && !S.playK : k === S.playK);
+      b.classList.toggle("both", c != null && +c === S.cur && !S.playK && !!S.cueOn);
       b.classList.toggle("arm", c != null ? +c === S.sArm : k === S.armed);
     });
     drawProg();
@@ -178,6 +192,8 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     $("bgV").textContent = S.bg; $("bgBox").style.display = S.play ? "none" : "";   // 正在放流程音樂／影片時，背景音樂那格不重複顯示
     $("hint").textContent = S.hint || "";
     drawCues(); markNext();
+    if (!mvDrag && S.mvol != null) { var mv = Math.round(S.mvol * 100); $("mVol").value = mv; $("mVolV").textContent = mv + "%"; }
+    $("cDuck").textContent = S.duck ? "🔊 恢復音量" : "🔉 小聲（主持人講話）"; $("cDuck").classList.toggle("on", !!S.duck);
     $("qBox").style.display = S.quiz ? "" : "none";
     if (S.quiz) drawQ(S.quiz);
   }
@@ -193,8 +209,9 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     $("qCnt").innerHTML = !Z.off && Z.ph === "q" ? "已作答 <b>" + Z.cnt + "</b> / " + Z.np : "";
     $("qOn").style.display = Z.off ? "none" : ""; $("qOffRow").style.display = Z.off ? "" : "none";
     $("qOffAt").textContent = Z.off ? Z.offAt + " / " + Z.offN : "";
-    var a = $("qA"); a.style.display = Z.a ? "" : "none"; a.textContent = Z.busy ? "處理中…" : Z.a; a.disabled = Z.busy;
-    var n = $("qN"); n.textContent = Z.busy ? "處理中…" : !Z.nx ? "問答結束" : Z.arm ? "再按一次：" + Z.nx : "⏭ " + Z.nx + "（按兩下）"; n.disabled = !Z.nx || Z.busy; n.classList.toggle("arm", Z.arm);
+    // 新人 12-20：主按鈕寫清楚「按一下就自動播放」；下一步縮小、註明要快轉才按
+    var a = $("qA"); a.style.display = Z.a ? "" : "none"; a.textContent = Z.busy ? "處理中…" : /開始/.test(Z.a || "") ? "▶ 開始（按一下，之後自動播放）" : Z.a; a.disabled = Z.busy;
+    var n = $("qN"); n.textContent = Z.busy ? "處理中…" : !Z.nx ? "問答結束" : Z.arm ? "再按一次：" + Z.nx : "⏭ " + Z.nx + "（要快轉時才按，按兩下）"; n.disabled = !Z.nx || Z.busy; n.classList.toggle("arm", Z.arm);
     var r = $("qR"); r.textContent = Z.rArm ? "再按一次：從第 1 題重來（分數名單全清）" : "↺ 從頭來過"; r.classList.toggle("arm", Z.rArm); r.style.display = Z.off ? "none" : "";
     $("qO").style.display = Z.off ? "none" : ""; $("qO").textContent = oArm ? "再按一次：切離線模式（不計分）" : "📴 網路斷了：切離線模式"; $("qO").classList.toggle("arm", oArm);
     $("qWRow").style.display = Z.live || S.ws ? "" : "none";
@@ -233,7 +250,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss") && !bs[i].classList.contains("autoscr")) { nb = bs[i]; break; } }
     bs.forEach(function (b, i) { b.classList.toggle("nxt", b === nb); b.classList.toggle("past", i < lastPos && !b.classList.contains("cur") && !b.classList.contains("on")); });   // 已經走過的變灰（新人 12-20）
     $("nextBar").hidden = !nb || S.step === 0;
-    if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ");
+    if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ").replace(/(流程音樂\d)(?=[^\s・（])/, "$1・");
   }
   function drawCues() {
     if (!S || !S.cues) return;
@@ -241,7 +258,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
       var k = b.getAttribute("data-cue"), c = S.cues.filter(function (x) { return x.k === k; })[0];
       b.classList.toggle("hot", S.hot.indexOf(k) >= 0); b.classList.toggle("on", S.cueOn === k); b.classList.toggle("miss", !c.has);
       b.classList.toggle("arm", cArm === k && S.cueOn !== k);
-      b.textContent = (S.cueOn === k ? "♪ " : cArm === k ? "再按一次：" : "🎵 ") + c.l + (c.has ? "" : "（沒有檔案）");
+      b.innerHTML = (S.cueOn === k ? "♪ " : cArm === k ? "再按一次：" : "🎵 ") + String(c.l).replace(/[<>&]/g, "").replace("・", "<br>") + (c.has ? "" : "（沒有檔案）");   // 新人 12-20：「流程音樂N」後面換行
     });
   }
   $("seq").addEventListener("click", function (e) {
@@ -251,6 +268,10 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (cArm !== k) { cArm = k; clearTimeout(cArmT); cArmT = setTimeout(function () { cArm = ""; drawCues(); }, 3000); drawCues(); return; }
     cArm = ""; send({ cue: k });
   });
+  var mvDrag = false;
+  $("mVol").addEventListener("input", function () { mvDrag = true; $("mVolV").textContent = this.value + "%"; send({ mvol: this.value / 100 }); });
+  $("mVol").addEventListener("change", function () { mvDrag = false; });
+  $("cDuck").onclick = function () { this.blur(); send({ duck: S && S.duck ? 0 : 1 }); };   // 新人 12-20：音樂小聲不停，再按一次恢復
   $("cFade").onclick = function () { this.blur(); send({ cueFade: 1 }); };
   $("cStop").onclick = function () { this.blur(); send({ cueStop: 1 }); };
   $("cSkip").onclick = function () { this.blur(); send({ skip: 1 }); };
@@ -274,7 +295,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.hasAttribute("data-sk") || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.hasAttribute("data-cue") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
+    var b = e.target.closest("button"); if (!b || b.hasAttribute("data-sk") || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.hasAttribute("data-cue") || /^c(Fade|Stop|Skip|Duck)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }

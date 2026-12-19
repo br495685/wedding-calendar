@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20f</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20k</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -292,7 +292,19 @@ body.idle,body.idle *{cursor:none!important}
   au.addEventListener("ended", function () { nextSong(); });
   au.addEventListener("error", function () { setTimeout(nextSong, 500); });
   function nextSong() { var L = LISTS[curKey] || []; if (!L.length) return; bi = (bi + 1) % L.length; au.src = L[bi].u; if (want && !userPause) au.play().catch(function () {}); }
-  var userPause = false, hush = false, bgMuted = false;   // bgMuted：控制台「慢慢淡出」把歌單收掉（換段、下一首、放流程音樂時恢復）   // hush：問答現場表演那題公布時，背景音樂收小聲（不關掉）
+  var userPause = false, hush = false, bgMuted = false, duck = false;   // duck：主持人講話時音樂調小聲（不停）
+  var DUCK = 0.25, MV = 1;   // MV：控制台的音樂音量拉桿（0～1；新人 12-20），流程音樂和背景歌單都照這個比例
+  try { MV = Math.max(0, Math.min(1, Number(localStorage.getItem("showMusicVol") || 1))); } catch (e) {}
+  function dzCap() { return (duck ? DUCK : 1) * MV; }
+  var duckT;
+  function setDuck(on) {   // 新人 12-20：音樂小聲但不停；流程音樂、背景歌單都適用（影片不受影響）
+    duck = on; clearInterval(duckT);
+    duckT = setInterval(function () {
+      if (dz.paused || cuePend) { clearInterval(duckT); return; }
+      var c = dzCap(); if (Math.abs(dz.volume - c) < 0.04) { dz.volume = c; clearInterval(duckT); return; }
+      dz.volume = Math.max(0, Math.min(1, dz.volume + (c > dz.volume ? 0.05 : -0.05)));
+    }, 100);
+  }   // bgMuted：控制台「慢慢淡出」把歌單收掉（換段、下一首、放流程音樂時恢復）   // hush：問答現場表演那題公布時，背景音樂收小聲（不關掉）
   // 柔柔吹口哨（第 8 題）備用錄音：現場吹不出來時播（新人 12-17 給錄音，audio/whistle.m4a）；播的時候背景音樂收掉
   var wsl = new Audio("audio/whistle.m4a"); wsl.preload = "auto";
   function wsOn() { return !wsl.paused && !wsl.ended; }
@@ -310,7 +322,7 @@ body.idle,body.idle *{cursor:none!important}
   }
   setInterval(function () {   // 約 2 秒淡入淡出
     var swap = want && listFor(step) !== curKey;   // 要換歌單：先淡出
-    var t = want && !wsOn() && !swap && !bgMuted ? (hush && view === "quiz" ? 0.15 : BGV) : 0;   // 現場表演那題：留一點小聲的背景音樂（新人 12-15）
+    var t = want && !wsOn() && !swap && !bgMuted ? (hush && view === "quiz" ? 0.15 : BGV) * (duck ? DUCK : 1) * MV : 0;   // 現場表演那題：留一點小聲的背景音樂（新人 12-15）
     if (swap && vol <= 0.02) { vol = 0; au.pause(); music(true); }
     if (Math.abs(vol - t) < 0.02) vol = t; else vol += (t > vol ? 1 : -1) * 0.05;
     vol = Math.max(0, Math.min(1, vol)); au.volume = vol;
@@ -331,7 +343,7 @@ body.idle,body.idle *{cursor:none!important}
     var c = CUE[k];
     if (!c) { hint("資料夾裡沒有「" + cueLabel(k) + "」的音樂檔"); return; }
     if (filmNo) { hint("影片播放中，先停影片再放音樂"); return; }
-    clearTimeout(cueWait); cuePend = false; clearInterval(dzFade); dzK = k; bgMuted = false;
+    clearTimeout(cueWait); cuePend = false; clearInterval(dzFade); clearInterval(duckT); dzK = k; bgMuted = false; duck = false;   // 放下一首流程音樂：音量恢復
     var oldCue = !dz.paused && dz.volume > 0.05, oldBg = !au.paused && vol > 0.05;
     music(false);   // 歌單交給下面的計時器慢慢淡出（不再一下子切掉）
     if (oldCue) dzFade = setInterval(function () { dz.volume = Math.max(0, dz.volume - 0.1); if (dz.volume <= 0) clearInterval(dzFade); }, 150);
@@ -342,7 +354,7 @@ body.idle,body.idle *{cursor:none!important}
       if (dzK !== k || filmNo) return;
       clearInterval(dzFade); vol = 0; au.volume = 0; au.pause();
       dz.src = c.u; dz.volume = 0; dz.currentTime = 0; dz.play().catch(function () {});
-      dzFade = setInterval(function () { if (dz.paused) { clearInterval(dzFade); return; } dz.volume = Math.min(1, dz.volume + 0.1); if (dz.volume >= 1) clearInterval(dzFade); }, 150);   // 約 1.5 秒漸強
+      dzFade = setInterval(function () { if (dz.paused) { clearInterval(dzFade); return; } dz.volume = Math.min(dzCap(), dz.volume + 0.1); if (dz.volume >= dzCap()) clearInterval(dzFade); }, 150);   // 約 1.5 秒漸強
       apply();
     }, oldCue || oldBg ? 1500 : 0);
   }
@@ -350,6 +362,7 @@ body.idle,body.idle *{cursor:none!important}
   // 往前換到這幾段時自動放（新人 12-19：開場→開場音樂；二進→流程音樂8 跳舞；捧花→流程音樂9；其他看主持人節奏，用控制台按）
   function autoEnter(prev) {
     if (prev !== step && bgMuted) { bgMuted = false; music(true); }   // 換段：淡出的背景音樂恢復
+    if (prev !== step && duck) setDuck(false);   // 換段：小聲恢復
     var k = step === ST.open ? "open" : step === ST.enter2 ? "8" : step === ST.bouquet ? "9" : "";
     // 新人 12-20：換到有歌單的段落（開席用餐、問答、敬酒、送客…）時，上一段的流程音樂還在放 → 慢慢淡出，歌單接著進來
     if (!k && prev !== step && started && !dz.paused && dzK && listFor(step)) { clearTimeout(cueWait); cuePend = false; fadeDz(); }
@@ -367,7 +380,7 @@ body.idle,body.idle *{cursor:none!important}
   mv.addEventListener("volumechange", function () { if (!mv.muted) mv.muted = true; });
   mv.addEventListener("ended", function () {
     if (view === "mvonly") { try { mv.currentTime = 0; mv.play(); } catch (e) {} }
-    else if (view === "rot" && sub === "mv") startPhotos();
+    else if (view === "rot" && sub === "mv") { mvPos = 0; clearTimeout(mvSegT); startPhotos(); }   // 整支放完：下次從片頭
   });
 
   // ===== 照片 =====
@@ -408,7 +421,7 @@ body.idle,body.idle *{cursor:none!important}
   var quizLive = false, endAt = 0, manualQ = null, started = false;
   function stepName(s) { return s >= 1 && s <= N ? S[s - 1].zhLong : ""; }
   function baseOf() {
-    if (step > N) return "card:end";
+    if (step > N) return "rot";   // 新人 12-20：結束也是「謝謝你們」⇄ 照片牆輪播
     if (step === ST.enter) return "card:enter";
     if (step === ST.enter2) return "card:enter2";
     if (step === ST.quiz) return "quiz";
@@ -460,7 +473,19 @@ body.idle,body.idle *{cursor:none!important}
     // 背景歌單：愛情MV→開場影片中間（準備好迎接新人了嗎？）也放（新人 12-15）；播影片、暗場、新人進場、二進時停（進場有自己的音樂）
     hud(w + "｜step " + step);
   }
+  // 新人 12-20：送客只放賓客照片牆（不放婚紗MV）；還沒有照片時才先放婚紗MV，1 分鐘後再試
+  var phOnlyFb = false, phOnlyT;
+  function phOnly() { return view === "rot" && (step === idx("送客") || step > N) && !phOnlyFb; }
+  // 送客／結束：照片每輪 6 張，中間插一次「謝謝你們，來見證這一天」10 秒（新人 12-20）
+  var TY_EVERY = 6, TY_MS = 10000;
+  function showThanks() {
+    sub = "ty"; on("photos", false);
+    var c = CARD.end; $("cardPose").src = "img/pose/" + c[0] + ".webp"; $("cardEn").textContent = c[1]; $("cardZh").textContent = c[2]; $("sbar").innerHTML = bar(N + 1);
+    on("card", true);
+    clearTimeout(timer); timer = setTimeout(function () { if (view !== "rot" || sub !== "ty") return; on("card", false); startPhotos(); }, TY_MS);
+  }
   function startMv() {
+    if (phOnly()) { startPhotos(); return; }
     sub = "mv";
     if (!files.mv) {
       if (view === "rot") { startPhotos(); return; }
@@ -468,17 +493,32 @@ body.idle,body.idle *{cursor:none!important}
       return;
     }
     if (mv.src !== files.mv) mv.src = files.mv;
-    try { mv.currentTime = 0; } catch (e) {}
+    // 新人 12-20：輪播（開席、敬酒）時婚紗MV 每次只放 2 分鐘，下次從停的地方接著放 → 照片和婚紗MV 約 1:1（敬酒照片多一點）
+    var rotMv = view === "rot";
+    try { mv.currentTime = rotMv ? mvPos : 0; } catch (e) {}
     on("mv", true); mv.play().catch(function () {});
-    if (view === "rot") loadList();
+    clearTimeout(mvSegT);
+    if (rotMv) {
+      loadList();
+      mvSegT = setTimeout(function () {
+        if (view !== "rot" || sub !== "mv") return;
+        mvPos = mv.currentTime || 0; if (mv.duration && mvPos > mv.duration - 3) mvPos = 0;
+        startPhotos();
+      }, FAST ? 3000 : MV_SEG);
+    }
   }
+  var MV_SEG = 2 * 60 * 1000, mvPos = 0, mvSegT;
   function startPhotos() { sub = "ph"; shownN = 0; tick = Date.now(); loadList().then(nextPhoto); }
   function nextPhoto() {
     clearTimeout(timer);
     if (view !== "rot" || sub !== "ph") return;
     if (userPause) { tick = Date.now(); timer = setTimeout(nextPhoto, 1000); return; }   // 空白鍵暫停中：照片也停在這張
-    if (shownN >= MAXN || (shownN > 0 && shownN >= list.length && files.mv)) { startMv(); return; }
+    if (phOnly() && shownN >= Math.min(TY_EVERY, Math.max(1, list.length))) { showThanks(); return; }   // 送客／結束：幾張照片後換「謝謝你們」
+    // 新人 12-20：敬酒時大家剛傳的照片最多 → 一輪放到 40 張（約 4 分半）才插一次婚紗MV；開席照舊 20 張
+    var maxN = step === idx("敬酒") ? 40 : MAXN;
+    if (shownN >= maxN || (shownN > 0 && shownN >= list.length && files.mv)) { startMv(); return; }
     var p = pick();
+    if (!p && phOnly() && files.mv) { phOnlyFb = true; clearTimeout(phOnlyT); phOnlyT = setTimeout(function () { phOnlyFb = false; if (view === "rot" && step === idx("送客")) startPhotos(); }, 60000); startMv(); return; }
     if (!p) { if (files.mv) { startMv(); return; } timer = setTimeout(function () { loadList().then(nextPhoto); }, 15000); return; }
     seen[p.id] = Date.now();
     img(p.id).then(function (src) {
@@ -646,7 +686,7 @@ body.idle,body.idle *{cursor:none!important}
     { l: "迎賓／開場・婚紗MV", st: ST.open, lo: 0, v: "mvonly" }, "1", { l: "準備好迎接新人了嗎？", st: ST.open, hold: "ready", v: "card:ready" }, "2",
     { l: "新人進場", st: ST.enter, v: "card:enter" }, { l: "開席・婚紗MV⇄照片", st: ST.dine, v: "rot" }, "3", { l: "新人二次進場", st: ST.enter2, v: "card:enter2" },
     { l: "皓柔知多少", st: ST.quiz, v: "quiz" }, { l: "捧花傳承", st: ST.bouquet, v: "card:bouquet" }, { l: "敬酒・婚紗MV⇄照片", st: idx("敬酒"), v: "rot" },
-    { l: "送客・婚紗MV⇄照片", st: idx("送客"), v: "rot" }, { l: "謝謝你們（結束）", st: N + 1, v: "card:end" }];
+    { l: "送客・謝謝⇄照片牆", st: idx("送客"), hi: N + 1, v: "rot" }];
   var KN = { "1": "愛情", "2": "開場", "3": "成長" };
   pad.innerHTML = SCR.map(function (x, i) {
     return typeof x === "string" ? '<button type="button" class="k" data-k="' + x + '"><b>' + x + "</b><small>" + KN[x] + "</small></button>"
@@ -672,17 +712,18 @@ body.idle,body.idle *{cursor:none!important}
     armed = ""; handleKey(u); handleKey(u);
   }
   function curScreen() { var last = 0, x; for (var i = 0; i < SCR.length; i++) { x = SCR[i]; if (typeof x === "string") continue; if (isCur(x)) return i; if (x.st <= step) last = i; } return last; }
-  function isCur(x) { return view === x.v && (x.v === "mvonly" || x.v === "rot" ? (x.lo != null ? step >= x.lo && step <= x.st : x.st === step) : true); }
+  function inRange(x) { return x.st === step || (x.lo != null && step >= x.lo && step <= x.st) || (x.hi != null && step >= x.st && step <= x.hi); }   // hi：送客和結束合成一格（新人 12-20）
+  function isCur(x) { return view === x.v && (x.v === "mvonly" || x.v === "rot" ? inRange(x) : true); }
   function markView() { [].forEach.call(pad.querySelectorAll("[data-c]"), function (b) { var i = +b.getAttribute("data-c"); b.classList.toggle("cur", isCur(SCR[i])); b.classList.toggle("arm", i === sArm); }); }
   function pickScreen(i) {   // 點兩下才換，避免誤觸
     var x = SCR[i];
-    if (sArm !== i) { sArm = i; markView(); hint("再點一次：換到「" + x.l + "」" + (x.st !== step && !(x.lo != null && step >= x.lo && step <= x.st) ? "（整場進度也會改）" : "")); clearTimeout(sArmT); sArmT = setTimeout(function () { sArm = -1; markView(); }, 3000); return; }
+    if (sArm !== i) { sArm = i; markView(); hint("再點一次：換到「" + x.l + "」" + (!inRange(x) ? "（整場進度也會改）" : "")); clearTimeout(sArmT); sArmT = setTimeout(function () { sArm = -1; markView(); }, 3000); return; }
     sArm = -1; clearTimeout(sArmT); markView();
     function show() {
       if (filmNo) { clearTimeout(filmT); filmNo = ""; prevHold = null; on("black", false); try { film.pause(); } catch (e) {} }
       hold = x.hold ? { k: x.hold, step: step } : null; force = null; manualQ = null; view = ""; apply(); hint("✓ 已換到「" + x.l + "」");
     }
-    if (x.st === step || (x.lo != null && step >= x.lo && step <= x.st)) { show(); return; }
+    if (inRange(x)) { show(); return; }
     if (sBusy) return; sBusy = true; hint("更新中…");
     APP.call({ action: "setProgress", step: x.st, pw: tpw }, 5).then(function (j) {
       sBusy = false;
@@ -747,8 +788,8 @@ body.idle,body.idle *{cursor:none!important}
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
-      bg: userPause ? "⏸ 暫停中" : bgMuted && !cueOn ? "🔉 背景音樂已淡出（按「歌單下一首」再放）" : cueOn ? "♪ " + cueLabel(dzK) : (want === 1 && !au.paused && L[bi] ? "▶ " + LN[curKey] + "：" + L[bi].n : "🔇 這段沒有歌單"),
-      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
+      bg: (duck ? "🔉 小聲中・" : "") + (userPause ? "⏸ 暫停中" : bgMuted && !cueOn ? "🔉 背景音樂已淡出（按「歌單下一首」再放）" : cueOn ? "♪ " + cueLabel(dzK) : (want === 1 && !au.paused && L[bi] ? "▶ " + LN[curKey] + "：" + L[bi].n : "🔇 這段沒有歌單")),
+      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, duck: duck, mvol: MV, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
     };
   }
   function qState() { try { var QC = $("quiz").contentWindow.QCTL; return QC && QC.state ? QC.state() : { ph: "" }; } catch (e) { return { ph: "" }; } }
@@ -770,6 +811,8 @@ body.idle,body.idle *{cursor:none!important}
     // 新人 12-19：按流程音樂時，進度還沒到那一段就一起換過去（開場音樂→開場、1～7→進場、8→二進、9→捧花）
     if (d.cue) { if (started) cueGo(d.cue); ctlPush(); return; }
     // 慢慢淡出：在放流程音樂就收流程音樂；沒有的話收背景歌單（新人 12-19：歌單在放時按了沒反應）
+    if (d.mvol != null) { MV = Math.max(0, Math.min(1, +d.mvol)); try { localStorage.setItem("showMusicVol", String(MV)); } catch (x) {} setDuck(duck); ctlPush(); return; }
+    if (d.duck != null) { setDuck(!!d.duck); hint(d.duck ? "🔉 音樂調小聲中（主持人講話）" : "🔊 音量恢復"); ctlPush(); return; }
     if (d.cueFade) { if (!dz.paused) fadeDz(); else if (!au.paused) { bgMuted = true; hint("🔉 背景音樂慢慢淡出（按「歌單下一首」再放）"); } ctlPush(); return; }
     if (d.cueStop) { if (!dz.paused || dzK) stopCue(); ctlPush(); return; }
     if (d.skip) { if (started && dz.paused && want) { var wasMuted = bgMuted; bgMuted = false; if (wasMuted) music(true); else nextSong(); } ctlPush(); return; }
