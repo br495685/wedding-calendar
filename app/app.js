@@ -333,7 +333,7 @@
     }
     var now = document.getElementById("now"), next = document.getElementById("next"), upd = document.getElementById("upd");
     // 卡通跟著進度換姿勢
-    var POSE = ["hello2", "hello2", "cinema", "hand", "feast", "dance", "heart", "hello", "toast", "bye", "sleep2"];   // 0 未開始、1–9 各段（照 STEPS 順序）、10 結束
+    var POSE = ["hello2", "hello2", "cinema", "hand", "feast", "dance", "heart", "bouquet", "toast", "bye", "sleep2"];   // 0 未開始、1–9 各段（照 STEPS 順序）、10 結束
     var pk = (step < 1 && !isDay()) ? "peek" : POSE[Math.min(step, N + 1)];
     var pimg = document.getElementById("pose");
     if (pimg.getAttribute("data-k") !== pk) { pimg.setAttribute("data-k", pk); pimg.src = "img/pose/" + pk + ".webp"; pimg.className = "pose p-" + pk; void pimg.offsetWidth; pimg.classList.add("in"); }

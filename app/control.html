@@ -51,6 +51,11 @@ button:disabled{opacity:.45;cursor:default}
 h1 .quit{margin-left:auto;font-size:15px;font-weight:500;padding:8px 16px;color:#9a8270}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
 button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
+.cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.cues button{font-size:16px;padding:10px 12px}
+.cues button.hot{border-color:#c9a57a;background:#fffaf1;box-shadow:0 0 0 2px rgba(201,165,122,.35)}
+.cues button.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
+.cues button.miss{opacity:.4}
 .keys{margin-top:20px;font-size:14px;color:#9a8270;line-height:1.8}
 .keys kbd{background:#fff;border:1px solid #e2c9a6;border-radius:5px;padding:0 6px;font-family:inherit}
 </style>
@@ -87,15 +92,22 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     </div>
   </div>
 </div>
-<h2>照時間順序（點兩下才換；影片點兩下就開始播；音樂由音控放）</h2>
+<h2>🎵 流程音樂（點兩下開始播；新人走到定位按「慢慢淡出」）</h2>
+<div class="cues" id="cues"></div>
+<div class="row" style="margin-top:10px">
+  <button id="cFade" type="button">🔉 慢慢淡出</button>
+  <button class="stop" id="cStop" type="button">■ 停音樂</button>
+  <button id="cSkip" type="button">⏭ 歌單下一首</button>
+</div>
+<h2>照時間順序（點兩下才換；影片點兩下就開始播）</h2>
 <div class="seq" id="seq"></div>
 <h2>補救</h2>
 <div class="row">
-  <button class="stop" data-k="escape">■ 停（影片）</button>
+  <button class="stop" data-k="escape">■ 停（影片／音樂）</button>
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -122,6 +134,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (S.play) { $("playV").textContent = S.play + (S.paused ? "（暫停中）" : "") + "　" + fmt(S.t) + " / " + fmt(S.d); $("playBar").style.width = (S.d ? Math.min(100, S.t / S.d * 100) : 0) + "%"; }
     $("bgV").textContent = S.bg;
     $("hint").textContent = S.hint || "";
+    drawCues();
     $("qBox").style.display = S.quiz ? "" : "none";
     if (S.quiz) drawQ(S.quiz);
   }
@@ -147,6 +160,31 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     $("qWT").textContent = S.ws ? "播放中（約 11 秒），背景音樂暫時收掉" : "柔柔吹完了就按「表演完了，繼續」";
     $("qTop").innerHTML = !Z.off && Z.top && Z.top.length && Z.ph !== "wait" ? "目前前 " + Z.top.length + " 名：" + Z.top.map(function (x, i) { return (i + 1) + ". <b>" + String(x[0]).replace(/[<>&]/g, "") + "</b> " + x[1]; }).join("　") : "";
   }
+  var cArm = "", cArmT;
+  function drawCues() {
+    if (!S || !S.cues) return;
+    var key = S.cues.map(function (c) { return c.k + c.has; }).join();
+    if ($("cues").getAttribute("data-k") !== key) {
+      $("cues").setAttribute("data-k", key);
+      $("cues").innerHTML = S.cues.map(function (c) { return '<button type="button" data-cue="' + c.k + '">' + c.l + (c.has ? "" : "（沒有檔案）") + "</button>"; }).join("");
+    }
+    [].forEach.call($("cues").children, function (b) {
+      var k = b.getAttribute("data-cue"), c = S.cues.filter(function (x) { return x.k === k; })[0];
+      b.classList.toggle("hot", S.hot.indexOf(k) >= 0); b.classList.toggle("on", S.cueOn === k); b.classList.toggle("miss", !c.has);
+      b.classList.toggle("arm", cArm === k && S.cueOn !== k);
+      b.textContent = (S.cueOn === k ? "♪ " : cArm === k ? "再按一次：" : "") + c.l + (c.has ? "" : "（沒有檔案）");
+    });
+  }
+  $("cues").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b) return; b.blur();
+    var k = b.getAttribute("data-cue");
+    if (S && S.cueOn === k) return;
+    if (cArm !== k) { cArm = k; clearTimeout(cArmT); cArmT = setTimeout(function () { cArm = ""; drawCues(); }, 3000); drawCues(); return; }
+    cArm = ""; send({ cue: k });
+  });
+  $("cFade").onclick = function () { this.blur(); send({ cueFade: 1 }); };
+  $("cStop").onclick = function () { this.blur(); send({ cueStop: 1 }); };
+  $("cSkip").onclick = function () { this.blur(); send({ skip: 1 }); };
   addEventListener("message", function (e) { var d = e.data; if (!d || !d.wshow) return; S = d.s; last = Date.now(); $("lost").style.display = "none"; draw(); });
   setInterval(function () { if (!window.opener || window.opener.closed || (last && Date.now() - last > 4000)) $("lost").style.display = "block"; }, 1000);
   var qArm = false, qT, wArm = false, wT;
@@ -162,7 +200,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "qW") return;
+    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }
