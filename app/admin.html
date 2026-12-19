@@ -188,7 +188,6 @@
   }
   $("nextBtn").onclick = function () {
     if (step > N) return;
-    // 新人 12-19：按「下一步：迎賓」時，大螢幕選好檔案還沒投影 → 大螢幕視窗跳到前面，點一下就投影
     set(step + 1);
   };
   $("prevBtn").onclick = function () { if (step > 0) twice($("prevBtn"), "再按一次退回「" + NAMES[step - 1] + "」", function () { set(step - 1); }); };
@@ -202,6 +201,15 @@
       } else { $("loginMsg").textContent = j && j.err === "pw" ? "密碼不對，請再試一次" : "連不上，請稍後再試"; $("loginMsg").className = "msg err"; }
     }).catch(function () { $("loginMsg").textContent = "網路不穩，請再試一次"; $("loginMsg").className = "msg err"; });
   }
+  // 新人 12-20：大螢幕／控制台換了進度（流程音樂、影片播完自動換段），管理頁每 4 秒跟著更新
+  function syncStep() {
+    if (!pw || $("panel").hidden || busy || document.hidden) return;
+    APP.call({ action: "progress", pw: pw }, 2).then(function (j) {
+      if (j && j.ok && !busy && j.step !== step) { step = j.step; render(); }
+    }).catch(function () {});
+  }
+  setInterval(syncStep, 4000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) syncStep(); });
   function logout() { try { localStorage.removeItem("appAdminPw"); } catch (e) {} pw = ""; $("panel").hidden = true; $("login").hidden = false; }
   $("loginBtn").onclick = function () { pw = $("pw").value.trim(); if (pw) enter(); };
   $("pw").addEventListener("keydown", function (e) { if (e.key === "Enter") $("loginBtn").click(); });
