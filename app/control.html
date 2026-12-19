@@ -13,9 +13,10 @@ body{font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;backgro
 h1{font-size:20px;color:#a9484e;display:flex;align-items:center;gap:10px}
 h1 small{font-size:14px;color:#9a8270;font-weight:400}
 #lost{display:none;background:#a9484e;color:#fff;border-radius:12px;padding:14px 18px;font-size:18px;margin-top:14px}
-.now{margin-top:14px;background:#fff;border:2px solid #e2c9a6;border-radius:16px;padding:16px 20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.now{margin-top:14px;background:#fff;border:2px solid #e2c9a6;border-radius:16px;padding:14px 20px}
+.nrow{display:flex;gap:40px;align-items:flex-start;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #f0e4d4}
 .now .l{font-size:14px;color:#9a8270}
-.now .v{font-size:28px;font-weight:700;color:#4a3426;margin-top:2px}
+.now .v{font-size:22px;font-weight:700;color:#4a3426;margin-top:2px}
 .now .v.red{color:#a9484e}
 .bar{height:8px;background:#f0e4d4;border-radius:4px;margin-top:8px;overflow:hidden;width:260px}
 .bar i{display:block;height:100%;background:#a9484e;width:0}
@@ -69,15 +70,28 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .seq button.nxt{border-color:#e3b45a;box-shadow:0 0 0 3px rgba(227,180,90,.45);position:relative;animation:nx 1s ease-in-out infinite alternate}
 .seq button.nxt::before{content:"接下來";position:absolute;top:-10px;left:10px;background:#e3b45a;color:#fff;font-size:12px;padding:0 7px;border-radius:7px;line-height:18px}
 @keyframes nx{to{background:#fff3da}}
+#prog{position:relative}
+.pline{display:grid;grid-template-columns:repeat(9,1fr);position:relative}
+.pline::before{content:"";position:absolute;left:5.5%;right:5.5%;top:15px;border-top:2px dashed #e2d2bd}
+.pst{position:relative;text-align:center}
+.pst i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 auto;border-radius:50%;background:#fff;border:2px solid #e2d2bd;font-style:normal;font-size:15px;font-weight:700;color:#fff}
+.pst.done i{background:#c08a3e;border-color:#c08a3e}
+.pst.cur i{width:38px;height:38px;margin-top:-4px;background:#a9484e;border-color:#a9484e;box-shadow:0 0 0 4px rgba(169,72,78,.2);font-size:18px}
+.pst span{display:block;margin-top:5px;font-size:16px;color:#b7a48f;letter-spacing:.1em}
+.pst.done span{color:#7a5a3e}.pst.cur span{color:#a9484e;font-weight:700}
+.pnote{position:absolute;right:0;top:-12px;background:#fff;padding:0 8px;font-size:14px;color:#9a8270}
 </style>
 </head>
 <body>
 <h1>🎛️ 大螢幕控制台 <small>這個視窗只在筆電上，賓客看不到</small><button class="quit mv" id="mvLap" type="button">💻 搬到筆電螢幕</button><button class="quit" id="quit" type="button">⏏ 結束投影</button></h1>
 <div id="lost">⚠️ 跟大螢幕斷線了：大螢幕那個分頁被關掉或重新整理了。請回到大螢幕那頁按 F，會重新打開控制台。</div>
 <div class="now">
-  <div><div class="l">大螢幕現在</div><div class="v" id="nowV">—</div></div>
-  <div id="playBox" style="display:none"><div class="l">正在播</div><div class="v red" id="playV"></div><div class="bar"><i id="playBar"></i></div></div>
-  <div><div class="l">音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
+  <div id="prog"></div>
+  <div class="nrow">
+    <div><div class="l">大螢幕畫面</div><div class="v" id="nowV">—</div></div>
+    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="bar"><i id="playBar"></i></div></div>
+    <div id="bgBox"><div class="l">背景音樂</div><div class="v" id="bgV">—</div></div>
+  </div>
 </div>
 <div id="hint"></div>
 <div id="nextBar" hidden><span>接下來：</span><b id="nextV"></b><small>（點這條兩下，或按鍵盤 → ／簡報筆翻頁鍵 兩下）</small></div>
@@ -149,10 +163,11 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
       b.classList.toggle("cur", c != null ? +c === S.cur && !S.play : k === S.playK);
       b.classList.toggle("arm", c != null ? +c === S.sArm : k === S.armed);
     });
+    drawProg();
     $("nowV").textContent = S.nowL || "—";
     $("playBox").style.display = S.play ? "" : "none";
     if (S.play) { $("playV").textContent = S.play + (S.paused ? "（暫停中）" : "") + "　" + fmt(S.t) + " / " + fmt(S.d); $("playBar").style.width = (S.d ? Math.min(100, S.t / S.d * 100) : 0) + "%"; }
-    $("bgV").textContent = S.bg;
+    $("bgV").textContent = S.bg; $("bgBox").style.display = S.play ? "none" : "";   // 正在放流程音樂／影片時，背景音樂那格不重複顯示
     $("hint").textContent = S.hint || "";
     drawCues(); markNext();
     $("qBox").style.display = S.quiz ? "" : "none";
@@ -181,6 +196,18 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     $("qTop").innerHTML = !Z.off && Z.top && Z.top.length && Z.ph !== "wait" ? "目前前 " + Z.top.length + " 名：" + Z.top.map(function (x, i) { return (i + 1) + ". <b>" + String(x[0]).replace(/[<>&]/g, "") + "</b> " + x[1]; }).join("　") : "";
   }
   var cArm = "", cArmT;
+  // 當天進度軸線（新人 12-19：跟大螢幕一樣的 ✓ ♡ 軸線，一眼看到現在到哪）
+  var progKey = "";
+  function drawProg() {
+    if (!S.steps) return;
+    var k = S.step + "|" + S.steps.join(); if (k === progKey) return; progKey = k;
+    var st = S.step;
+    $("prog").innerHTML = (st <= 0 ? '<div class="pnote">還沒開始</div>' : st > S.steps.length ? '<div class="pnote">已結束 ♡</div>' : "") +
+      '<div class="pline">' + S.steps.map(function (z, i) {
+        var n = i + 1, c = n < st ? "done" : n === st ? "cur" : "";
+        return '<div class="pst ' + c + '"><i>' + (n < st ? "✓" : n === st ? "♡" : "") + "</i><span>" + z + "</span></div>";
+      }).join("") + "</div>";
+  }
   // ===== 「接下來」提示（新人 12-19：馬上要接著放的要有提醒）=====
   // 整條流程照順序；目前位置＝現在的畫面、正在放／剛放完的影片或流程音樂，取最後面的；下一顆閃
   var lastPos = -1, lastCur = null;

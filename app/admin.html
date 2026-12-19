@@ -407,7 +407,7 @@
   // 手機上 confirm() 跳不出來（新人 12-15），改成按兩下確認
   $("qWait").onclick = function () { twice($("qWait"), "再按一次：大螢幕回到等待畫面", function () { qCall({ op: "wait" }); }); };
   // ---------- 婚禮前檢查（新人 12-16）：3/12 晚上、3/13 早上各按一次 ----------
-  var APP_GS_VER = "7.9";   // 這版網頁要配的 app.gs 版本
+  var APP_GS_VER = "7.10";   // 這版網頁要配的 app.gs 版本
   function pcRow(ok, t, sub) { return '<p class="pcr ' + (ok === true ? "ok" : ok === false ? "bad" : "info") + '"><b>' + (ok === true ? "✓" : ok === false ? "⚠️" : "•") + "</b> " + t + (sub ? "<small>" + sub + "</small>" : "") + "</p>"; }
   function tstr(t) { var d = new Date(t + 8 * 3600e3); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + ("0" + d.getUTCHours()).slice(-2) + ":" + ("0" + d.getUTCMinutes()).slice(-2); }
   function escH(x) { return String(x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }

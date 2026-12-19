@@ -149,7 +149,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19q</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19r</small></h1>
   <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <button type="button" id="lastDir" hidden></button>
@@ -369,7 +369,8 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
   // 往前換到這幾段時自動放（新人 12-19：開場→開場音樂；二進→流程音樂8 跳舞；捧花→流程音樂9；其他看主持人節奏，用控制台按）
   function autoEnter(prev) {
     var k = step === ST.open ? "open" : step === ST.enter2 ? "8" : step === ST.bouquet ? "9" : "";
-    if (!k || !started || prev >= step || filmNo || !dz.paused || !CUE[k]) return;
+    // 二進／捧花：前一首流程音樂還沒放完也直接換（新人站好就要跳舞音樂）
+    if (!k || !started || prev >= step || filmNo || (k === "open" && !dz.paused) || !CUE[k] || dzK === k) return;
     playCue(k);
   }
   function fadeDz() {   // 慢慢收掉（約 3 秒）：新人走到定位、主持人要講話時
@@ -748,7 +749,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
     var L = LISTS[curKey] || [];
     var el = filmNo ? film : dz, h = $("hint");
     return {
-      step: step,
+      step: step, steps: S.map(function (x) { return x.zh; }),
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
