@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20m</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20p</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -333,7 +333,12 @@ body.idle,body.idle *{cursor:none!important}
   var dz = new Audio(); dz.volume = 1;
   var CUEN = { open: "開場音樂", "1": "男方主婚人進場", "2": "新郎進場", "3": "女方主婚人＋新娘進場", "4": "新人到舞台中央", "5": "交換誓詞・戒指", "6": "主婚人致詞", "7": "舉杯", "8": "二進跳舞進場", "9": "捧花傳承" };
   function cueLabel(k) { return k === "open" ? "開場音樂" : "流程音樂" + k + "・" + CUEN[k]; }
-  dz.addEventListener("ended", function () { hint(""); dzK = ""; apply(); });   // 放完：這一段有歌單就接回來
+  // 放完：這一段有歌單就接回來；這一段沒有歌單（開場、進場、二進、捧花）還沒換段 → 同一首從頭再放（新人 12-20）
+  dz.addEventListener("ended", function () {
+    var L = LISTS[listFor(step)] || [];
+    if (!L.length && dzK && !filmNo && started) { try { dz.currentTime = 0; dz.play().catch(function () {}); } catch (e) {} hint("🔁 " + cueLabel(dzK) + " 放完了，還沒換段 → 從頭再放"); ctlPush(); return; }
+    hint(""); dzK = ""; apply();
+  });
   function dzFade_on() { return dz.volume < 1 && !dz.paused; }
   function UK(k) { return k; }   // 新人 12-20：成長感恩MV 改成按 3（原本 4；一進音樂移到控制台後 3 空出來），4 仍可用
   var dzK = "", dzFade;
@@ -495,19 +500,29 @@ body.idle,body.idle *{cursor:none!important}
     if (mv.src !== files.mv) mv.src = files.mv;
     // 新人 12-20：輪播（開席、敬酒）時婚紗MV 每次只放 2 分鐘，下次從停的地方接著放 → 照片和婚紗MV 約 1:1（敬酒照片多一點）
     var rotMv = view === "rot";
+    var mv0 = rotMv && rotCfg().mv <= 0;
+    if (mv0 && list.length) { startPhotos(); return; }   // 婚紗MV 設 0 分：只放照片（還沒有照片就先放婚紗MV，1 分鐘後再看）
     try { mv.currentTime = rotMv ? mvPos : 0; } catch (e) {}
     on("mv", true); mv.play().catch(function () {});
     clearTimeout(mvSegT);
-    if (rotMv) {
-      loadList();
-      mvSegT = setTimeout(function () {
-        if (view !== "rot" || sub !== "mv") return;
-        mvPos = mv.currentTime || 0; if (mv.duration && mvPos > mv.duration - 3) mvPos = 0;
-        startPhotos();
-      }, FAST ? 3000 : MV_SEG);
-    }
+    if (rotMv) { loadList(); armMvSeg(mv0 ? 60000 : mvSegMs()); }
   }
-  var MV_SEG = 2 * 60 * 1000, mvPos = 0, mvSegT;
+  var mvPos = 0, mvSegT, mvSegAt = 0;
+  // 新人 12-20：婚紗MV／照片 每次放幾分鐘，控制台可以當下調（開席、敬酒分開記）；MV 0 分 = 只放照片
+  var ROT = { o: { mv: 2, ph: 2 }, t: { mv: 2, ph: 4 } };
+  try { var _r = JSON.parse(localStorage.getItem("showRot") || "null"); if (_r && _r.o && _r.t) ROT = _r; } catch (x) {}
+  function rotK() { return step === idx("敬酒") ? "t" : "o"; }
+  function rotCfg() { return ROT[rotK()]; }
+  function mvSegMs() { return FAST ? 3000 : rotCfg().mv * 60000; }
+  function phMax() { return Math.max(1, Math.round(rotCfg().ph * 60000 / PER)); }
+  function armMvSeg(ms) {
+    clearTimeout(mvSegT); mvSegAt = Date.now() - (mvSegMs() - ms);
+    mvSegT = setTimeout(function () {
+      if (view !== "rot" || sub !== "mv") return;
+      mvPos = mv.currentTime || 0; if (mv.duration && mvPos > mv.duration - 3) mvPos = 0;
+      startPhotos();
+    }, Math.max(0, ms));
+  }
   function startPhotos() { sub = "ph"; shownN = 0; tick = Date.now(); loadList().then(nextPhoto); }
   function nextPhoto() {
     clearTimeout(timer);
@@ -515,8 +530,8 @@ body.idle,body.idle *{cursor:none!important}
     if (userPause) { tick = Date.now(); timer = setTimeout(nextPhoto, 1000); return; }   // 空白鍵暫停中：照片也停在這張
     if (phOnly() && shownN >= Math.min(TY_EVERY, Math.max(1, list.length))) { showThanks(); return; }   // 送客／結束：幾張照片後換「謝謝你們」
     // 新人 12-20：敬酒時大家剛傳的照片最多 → 一輪放到 40 張（約 4 分半）才插一次婚紗MV；開席照舊 20 張
-    var maxN = step === idx("敬酒") ? 40 : MAXN;
-    if (shownN >= maxN || (shownN > 0 && shownN >= list.length && files.mv)) { startMv(); return; }
+    var maxN = phMax(), noMv = !files.mv || rotCfg().mv <= 0;
+    if (!noMv && (shownN >= maxN || (shownN > 0 && shownN >= list.length))) { startMv(); return; }
     var p = pick();
     if (!p && phOnly() && files.mv) { phOnlyFb = true; clearTimeout(phOnlyT); phOnlyT = setTimeout(function () { phOnlyFb = false; if (view === "rot" && step === idx("送客")) startPhotos(); }, 60000); startMv(); return; }
     if (!p) { if (files.mv) { startMv(); return; } timer = setTimeout(function () { loadList().then(nextPhoto); }, 15000); return; }
@@ -742,7 +757,20 @@ body.idle,body.idle *{cursor:none!important}
 
   // ===== 開始 =====
   // 全螢幕：有外接螢幕就放到外接螢幕上（Chrome／Edge 的視窗管理功能；新人 12-16：接了外接螢幕卻沒投影過去）
+  // 新人 12-20：大螢幕頁如果是一般「分頁」（書籤、貼網址打開的），投影時整個 Chrome 視窗（管理頁、其他分頁）會一起跳到外接螢幕
+  // → 分頁裡一律不投影，改開成獨立視窗（管理頁按的本來就是獨立視窗，不受影響）
+  var asTab = !navigator.webdriver && !!(window.toolbar && window.toolbar.visible);
+  function openPop() {
+    var w = null; try { w = window.open("show.html" + location.search, "wshow", "popup,width=1200,height=820"); } catch (e) {}
+    if (!w) { hint("獨立視窗被擋住了：網址列右邊按「允許彈出式視窗」，再按一次"); return; }
+    try { w.focus(); } catch (e) {}
+    want = 0; try { au.pause(); } catch (e) {}
+    $("tabNote").innerHTML = "✅ 已經用<b>獨立視窗</b>打開大螢幕了，請到那個視窗按「用上次的資料夾」→「② 開始」。<br>這個分頁可以關掉。";
+    try { window.close(); } catch (e) {}
+  }
+  if (asTab) { $("tabNote").hidden = false; $("toPop").onclick = openPop; $("go").textContent = "② ↗ 用獨立視窗打開大螢幕"; }
   function goFull() {
+    if (asTab) { openPop(); return; }
     var el = document.documentElement, plain = function () { try { el.requestFullscreen && el.requestFullscreen().catch(function () {}); } catch (e) {} };
     if (!window.getScreenDetails) return plain();
     window.getScreenDetails().then(function (d) {
@@ -791,7 +819,7 @@ body.idle,body.idle *{cursor:none!important}
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
       bg: (duck ? "🔉 小聲中・" : "") + (userPause ? "⏸ 暫停中" : bgMuted && !cueOn ? "🔉 背景音樂已淡出（按「歌單下一首」再放）" : cueOn ? "♪ " + cueLabel(dzK) : (want === 1 && !au.paused && L[bi] ? "▶ " + LN[curKey] + "：" + L[bi].n : "🔇 這段沒有歌單")),
-      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, duck: duck, mvol: MV, isMv: mvOn, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
+      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, duck: duck, mvol: MV, rot: view === "rot" && !phOnly() ? { mv: rotCfg().mv, ph: rotCfg().ph, seg: rotK() === "t" ? "敬酒" : "開席", sub: sub, hasMv: !!files.mv } : null, isMv: mvOn, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
     };
   }
   function qState() { try { var QC = $("quiz").contentWindow.QCTL; return QC && QC.state ? QC.state() : { ph: "" }; } catch (e) { return { ph: "" }; } }
@@ -814,13 +842,25 @@ body.idle,body.idle *{cursor:none!important}
     if (d.cue) { if (started) cueGo(d.cue); ctlPush(); return; }
     // 慢慢淡出：在放流程音樂就收流程音樂；沒有的話收背景歌單（新人 12-19：歌單在放時按了沒反應）
     if (d.mvol != null) { MV = Math.max(0, Math.min(1, +d.mvol)); try { localStorage.setItem("showMusicVol", String(MV)); } catch (x) {} setDuck(duck); ctlPush(); return; }
+    if (d.rot) {   // 控制台調 婚紗MV／照片 分鐘數
+      var c = rotCfg();
+      if (d.rot.mv != null) c.mv = Math.max(0, Math.min(10, +d.rot.mv));
+      if (d.rot.ph != null) c.ph = Math.max(0.5, Math.min(15, +d.rot.ph));
+      try { localStorage.setItem("showRot", JSON.stringify(ROT)); } catch (x) {}
+      if (view === "rot" && sub === "mv") { if (c.mv <= 0) { mvPos = mv.currentTime || 0; startPhotos(); } else armMvSeg(mvSegMs() - (Date.now() - mvSegAt)); }
+      ctlPush(); return;
+    }
+    if (d.rotSwap) {   // 現在就換：婚紗MV ⇄ 照片
+      if (view === "rot") { if (sub === "mv") { clearTimeout(mvSegT); mvPos = mv.currentTime || 0; startPhotos(); } else if (files.mv) { var c2 = rotCfg(); if (c2.mv <= 0) c2.mv = 2; startMv(); } }
+      ctlPush(); return;
+    }
     if (d.duck != null) { setDuck(!!d.duck); hint(d.duck ? "🔉 音樂調小聲中（主持人講話）" : "🔊 音量恢復"); ctlPush(); return; }
     if (d.cueFade) { if (!dz.paused) fadeDz(); else if (!au.paused) { bgMuted = true; hint("🔉 背景音樂慢慢淡出（按「歌單下一首」再放）"); } ctlPush(); return; }
     if (d.cueStop) { if (!dz.paused || dzK) stopCue(); ctlPush(); return; }
     if (d.skip) { if (started && dz.paused && want) { var wasMuted = bgMuted; bgMuted = false; if (wasMuted) music(true); else nextSong(); } ctlPush(); return; }
     if (d.seekTo != null || d.seekBy != null) {   // 控制台跳時間：正在播的影片，沒有就流程音樂
       var el = filmNo ? film : (!dz.paused ? dz : (view === "mvonly" || (view === "rot" && sub === "mv")) ? mv : null);
-      if (el === mv && view === "rot") clearTimeout(mvSegT), mvSegT = setTimeout(function () { if (view !== "rot" || sub !== "mv") return; mvPos = mv.currentTime || 0; startPhotos(); }, MV_SEG);   // 跳過去後從那裡再放 2 分鐘
+      if (el === mv && view === "rot") armMvSeg(mvSegMs());   // 跳過去後從那裡再放一段
       if (el && el.duration) { try { el.currentTime = Math.max(0, Math.min(el.duration - 0.5, d.seekTo != null ? d.seekTo * el.duration : el.currentTime + d.seekBy)); } catch (x) {} }
       ctlPush(); return;
     }
@@ -851,6 +891,7 @@ body.idle,body.idle *{cursor:none!important}
   $("bgKeepB").onclick = function () { if (want === 1) want = 0; else music(true); bgKeepDraw(); this.blur(); };
   APP._quit = quitShow;
   $("go").onclick = function () {
+    if (asTab) { openPop(); return; }   // 分頁：不在這裡投影
     started = true; $("setup").style.display = "none"; $("bgKeep").hidden = true;
     // 新人 12-19：開始投影＝開始迎賓（還沒開始時，進度一起換到迎賓，賓客手機同時換）
     // 先問伺服器現在真的進度（剛打開頁面時 step 可能還沒讀到；當天重開大螢幕不能把進度退回迎賓）

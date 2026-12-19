@@ -60,7 +60,7 @@ h1 .quit.mv+.quit{margin-left:8px}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
 button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
 .seq button.cue{background:#f6f1fa;border-color:#d8c8e4;color:#4a3a5a}
-.mctl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 0 auto;max-width:470px}.mctl>span{display:none}.mctl span{font-size:16px;color:#7a5a3e}.mctl button{min-width:0;font-size:16px;font-weight:500;padding:8px 14px}
+.mctl{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 0 auto;max-width:640px}.mctl>span{display:none}.mctl span{font-size:16px;color:#7a5a3e}.mctl button{min-width:0;font-size:16px;font-weight:500;padding:8px 14px}
 .seq button.cue.hot{border-color:#c9a57a;background:#fffaf1;box-shadow:0 0 0 2px rgba(201,165,122,.35)}
 .seq button.cue.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 .seq button.cue.miss{opacity:.4}
@@ -91,19 +91,24 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .seq button.past::after{content:none}
 .seq button.autoscr{border-style:dashed}
 .seq button.autoscr small{display:inline;font-size:11px;color:#a39888;margin-left:4px}
-.mvol{display:flex;align-items:center;gap:6px;font-size:15px;color:#7a5a3e;margin-left:6px}.mvol input{width:140px;accent-color:#a9484e}.mvol b{min-width:42px;font-weight:600}
+.mvol{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:15px;color:#7a5a3e;margin-right:10px}.mvol input{width:180px;accent-color:#a9484e}.mvol b{min-width:42px;font-weight:600}
 #cDuck.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 .seq button.cur.both{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 button.qnext{align-self:center;font-size:15px;padding:9px 14px;width:330px;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#7a5a3e}
 button.qnext.arm{border-color:#a9484e;color:#a9484e}
 /* 新人 12-20：歌名很長時不要把右邊音樂按鈕擠出畫面 */
 .nrow{flex-wrap:wrap;row-gap:12px}.nrow>div:first-child{flex:0 0 auto}
+.rotrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px;padding-top:12px;border-top:1px solid #efe4d6;font-size:16px;color:#5a3e2b}
+.rotrow .stp{display:inline-flex;align-items:center;gap:6px;color:#7a5a3e}
+.rotrow .stp button{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;border:1.5px solid #e2cfb4;background:#fff;font-size:20px;color:#5a3e2b;cursor:pointer;user-select:none;padding:0}
+.rotrow .stp b{min-width:62px;text-align:center;color:#a84a4f;font-size:18px}
+.rotrow .swap{margin-left:auto;padding:8px 14px;border-radius:12px;border:1.5px solid #e2cfb4;background:#fff;font-size:15px;color:#5a3e2b;cursor:pointer;user-select:none}
 #bgBox{flex:1 1 200px;min-width:200px}#bgV{white-space:nowrap;overflow:hidden}
 #bgV .mqi{display:inline-block}
 #bgV.mq .mqi{animation:mq var(--mqd,10s) ease-in-out infinite alternate}
 @keyframes mq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--mq,0))}}
 #playBox{flex:0 0 auto}
-.mctl{flex:0 0 auto;margin-left:auto}
+.mctl{flex:1 1 100%;margin:4px 0 0;padding-top:12px;border-top:1px dashed #efe4d6;justify-content:flex-start;max-width:none}   /* 新人 12-20：音樂控制整排放在下面空白處，不擠在右邊 */
 .qz{position:relative}
 .qjump{position:absolute;right:20px;top:16px;width:300px}
 .qjump p{margin:0 0 6px;font-size:13px;color:#9a8270;text-align:right}
@@ -114,64 +119,186 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
 #qJ button.arm{border-color:#a9484e;box-shadow:0 0 0 3px rgba(169,72,78,.25);animation:bl .6s ease infinite alternate}
 @media (max-width:1050px){.qjump{position:static;width:auto;margin-bottom:10px}.qjump p{text-align:left}#qJ{grid-template-columns:repeat(13,1fr)}}
 button{-webkit-user-select:none;user-select:none}
+
+/* ===== 新人 12-20：一頁看完整場（筆電 1280×700 不用往下滑） ===== */
+body{padding:10px 18px 8px;min-height:0}
+.top{display:flex;align-items:center;gap:16px}
+.top h1{flex:0 0 auto;font-size:17px;display:block;line-height:1.2}
+.top h1 small{display:block;font-size:11px;margin-top:2px}
+.top #prog{flex:1 1 auto;min-width:0}
+.top .quit{flex:0 0 auto;font-size:13px;font-weight:500;padding:6px 12px;border-radius:10px;color:#9a8270;text-align:center}
+.top .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
+.pline::before{top:9px}
+.pst i{width:20px;height:20px;font-size:10px;border-width:1.5px}
+.pst i svg{width:11px;height:11px}
+.pst.cur i{width:24px;height:24px;margin-top:-2px;font-size:12px;box-shadow:0 0 0 3px rgba(169,72,78,.2)}
+.pst span{font-size:13px;margin-top:3px;letter-spacing:.05em}
+.pnote{display:none}
+.now{margin-top:8px;padding:10px 16px;border-radius:14px}
+.nrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) auto;gap:18px;align-items:start;margin:0;padding:0;border:0}
+.ncol{min-width:0}
+.now .l{font-size:12px}
+.now .v{font-size:19px;margin-top:0;line-height:1.3}
+.now .v.sm{font-size:16px}
+#playBox{margin-top:6px}
+.seekrow{margin-top:4px;gap:6px}.seekrow button{font-size:13px;padding:3px 8px;border-radius:8px}
+#seekBar,.bar{width:auto;flex:1 1 auto;min-width:120px;height:12px}
+#bgBox{min-width:0}
+.mvol{justify-content:flex-start;margin:8px 0 0;font-size:13px}.mvol input{width:auto;flex:1 1 auto;min-width:90px}
+.mctl{display:grid;grid-template-columns:auto auto;gap:6px;margin:0;padding:0;border:0;max-width:none;align-self:center}
+.mctl button{font-size:14px;padding:7px 12px;border-radius:10px;text-align:center;white-space:nowrap}
+.rotrow{margin-top:8px;padding-top:8px;font-size:14px;gap:8px 14px}
+.rotrow .stp button{width:30px;height:30px;font-size:16px;border-radius:8px}
+.rotrow .stp b{min-width:52px;font-size:15px}
+.rotrow .swap{font-size:13px;padding:5px 10px;border-radius:9px}
+#hint{min-height:0;margin:4px 2px 0;font-size:15px;line-height:20px}
+#hint:empty{display:none}
+#welcome{margin:8px 0 0;padding:12px;font-size:24px;border-radius:14px}
+#welcome small{font-size:12px;margin-top:2px}
+#qBox{margin-top:8px}
+.qz{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:10px 16px;border-radius:14px}
+.qst{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:20px}
+.qtag{font-size:12px;font-weight:500;color:#fff;background:#a9484e;border-radius:6px;padding:1px 7px;align-self:center}
+.qst #qNum{font-size:14px}
+.qst .qn{display:inline-flex;gap:14px;margin:0;font-size:14px;font-weight:500}.qst .qn b{font-size:17px}
+.qq{font-size:15px;min-height:0;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.big{min-width:0;font-size:18px;padding:10px 16px;border-radius:12px}
+button.qnext{width:300px;font-size:13px;padding:7px 10px;border-radius:10px}
+.qz .row{gap:8px}
+#qWRow,#qOffRow{margin-top:8px}
+.qtop{margin-top:6px;font-size:13px;line-height:1.5;max-height:40px;overflow:hidden}
+.qjump{position:static;width:auto}
+.qjump p{font-size:11px;margin:0 0 4px;text-align:left}
+#qJ{grid-template-columns:repeat(7,1fr);gap:4px}
+#qJ button{padding:4px 0;font-size:14px;border-radius:8px}
+.qsm{margin-top:8px;gap:6px}.qsm button{font-size:12px;padding:5px 8px;border-radius:8px}
+.sh{display:flex;align-items:baseline;gap:12px;margin:10px 2px 6px}
+.sh h2{margin:0;font-size:14px;color:#7a5a3e;font-weight:700}
+.sh small{font-size:12px;color:#a39888}
+.seq{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:44px;gap:7px}
+.seq button,.seq button.cue{height:44px;padding:3px 9px;font-size:13.5px;line-height:1.2;border-radius:11px;border-width:1.5px}
+.seq button b{font-size:11.5px;padding:0 5px}
+.seq button.nxt::before{top:-8px;font-size:11px;line-height:15px;padding:0 6px}
+.foot{display:flex;align-items:center;gap:16px;margin-top:10px}
+.foot .row button{min-width:0;font-size:13px;font-weight:600;padding:6px 12px;border-radius:10px}
+.foot .keys{margin:0;font-size:12px;line-height:1.6;color:#a39888}
+.foot .keys kbd{padding:0 4px;margin-right:2px;font-size:11px}
+#playBox .v{font-size:19px}#playBox .seekrow button{font-size:14px;padding:4px 10px}#seekBar{height:14px}
+@media (max-width:1100px){.seq button,.seq button.cue{font-size:12.5px;padding:3px 7px}}
+
+/* ===== 新人 12-20 二版：版面收乾淨 ===== */
+body{display:flex;flex-direction:column;min-height:100vh;padding:12px 20px 10px;background:#f8f2ea}
+.top{padding-bottom:8px;border-bottom:1px solid #eadfce}
+.now{margin-top:10px;padding:0;border:0;background:none}
+.nrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.ncol{background:#fff;border:1px solid #eadfce;border-radius:14px;padding:12px 16px;box-shadow:0 1px 3px rgba(122,90,62,.06)}
+.now .l{font-size:12px;color:#a8937d;letter-spacing:.04em;margin-bottom:2px}
+.now .v{font-size:21px}
+.now .v.sm{font-size:17px}
+#playBox{margin-top:10px;padding-top:10px;border-top:1px dashed #eadfce}
+#playBox .v{font-size:18px}
+.seekrow{margin-top:6px}
+.ncol.mus{background:#fffaf3}
+.mus .mvol{margin-top:8px}
+.mus .mctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.mus .mctl button{font-size:13.5px;padding:7px 4px;border-radius:10px;border-width:1.5px;overflow:hidden;text-overflow:ellipsis}
+.rotrow{margin-top:10px;padding:8px 16px;border:1px solid #eadfce;border-radius:14px;background:#fff}
+.qz{border:1px solid #eadfce;margin-top:0;box-shadow:0 1px 3px rgba(122,90,62,.06)}
+#qBox{margin-top:10px}
+.sh{margin:12px 2px 6px}
+.seq{flex:1 1 auto;grid-auto-rows:minmax(44px,1fr);max-height:300px;align-content:stretch}
+.seq button,.seq button.cue{height:auto;min-height:44px;font-size:14.5px;border-radius:12px;padding:4px 12px}
+.seq button.med b{font-size:12px}
+.foot{margin-top:10px;padding-top:8px;border-top:1px solid #eadfce;gap:10px}
+.foot .fl{font-size:12px;color:#a8937d}
+.foot .keys{margin-left:auto;text-align:right}
+
+.nrow>.ncol:first-child{display:flex;flex-direction:column}
+.ncol .fix{margin-top:auto;padding-top:10px;align-items:center;gap:6px}
+.ncol .fix .fl{font-size:12px;color:#a8937d;margin-right:2px}
+.ncol .fix button{min-width:0;font-size:13.5px;font-weight:500;padding:6px 12px;border-radius:10px;border-width:1.5px}
+.foot{justify-content:flex-end}
+.foot .keys{text-align:right}
+
+.nhead{display:flex;align-items:flex-start;gap:10px}.nhead .nt{flex:1 1 auto;min-width:0}
+.nhead .fix{margin:0;padding:0;flex:0 0 auto;flex-wrap:nowrap}
+.nhead .fix button{font-size:12.5px;padding:5px 9px}
 </style>
 </head>
 <body>
-<h1>🎛️ 大螢幕控制台 <small>這個視窗只在筆電上，賓客看不到</small><button class="quit mv" id="mvLap" type="button">💻 搬到筆電螢幕</button><button class="quit" id="quit" type="button">⏏ 結束投影</button></h1>
+<header class="top">
+  <h1>🎛️ 控制台<small>只在筆電上・賓客看不到</small></h1>
+  <div id="prog"></div>
+  <button class="quit mv" id="mvLap" type="button">💻 搬到筆電</button><button class="quit" id="quit" type="button">⏏ 結束投影</button>
+</header>
 <div id="lost">⚠️ 跟大螢幕斷線了：大螢幕那個分頁被關掉或重新整理了。請回到大螢幕那頁按 F，會重新打開控制台。</div>
 <div class="now">
-  <div id="prog"></div>
   <div class="nrow">
-    <div><div class="l">大螢幕畫面</div><div class="v" id="nowV">—</div></div>
-    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="seekrow"><div class="bar" id="seekBar" title="點進度條可以跳到那裡"><i id="playBar"></i></div><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button></div></div>
-    <div id="bgBox"><div class="l">背景音樂</div><div class="v" id="bgV">—</div></div>
+    <div class="ncol">
+      <div class="nhead"><div class="nt"><div class="l">📺 大螢幕現在</div><div class="v" id="nowV">—</div></div>
+<div class="row fix">
+    <button class="stop" data-k="escape">■ 停（影片／音樂）</button>
+    <button data-k=" ">⏯ 暫停／繼續</button>
+    <button data-k="m">回婚紗MV輪播</button>
+  </div>
+      </div>
+      <div id="playBox" style="display:none"><div class="l">▶ 正在放</div><div class="v red sm"><span id="playV"></span></div><div class="seekrow"><div class="bar" id="seekBar" title="點進度條可以跳到那裡"><i id="playBar"></i></div><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button></div></div>
 
-    <div class="row mctl" id="mctl">
-  <span>🎵 音樂：</span>
-  <button id="cDuck" type="button">🔉 小聲（主持人講話）</button>
-  <label class="mvol">🔊 音量 <input type="range" id="mVol" min="0" max="100" step="5" value="100"><b id="mVolV">100%</b></label>
-  <button id="cFade" type="button">🔈 慢慢淡出</button>
-  <button class="stop" id="cStop" type="button">■ 停音樂</button>
-  <button id="cSkip" type="button">⏭ 歌單下一首</button>
-</div>
+    </div>
+    <div class="ncol mus">
+      <div id="bgBox"><div class="l">🎵 背景音樂</div><div class="v sm" id="bgV">—</div></div>
+      <label class="mvol">🔊 音量 <input type="range" id="mVol" min="0" max="100" step="5" value="100"><b id="mVolV">100%</b></label>
+      <div class="mctl" id="mctl">
+      <button id="cDuck" type="button">🔉 小聲（主持人講話）</button>
+      <button id="cFade" type="button">🔈 慢慢淡出</button>
+      <button class="stop" id="cStop" type="button">■ 停音樂</button>
+      <button id="cSkip" type="button">⏭ 歌單下一首</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="rotrow" id="rotBox" style="display:none">
+    <b id="rotT">🎞️ 婚紗MV ⇄ 照片</b>
+    <span class="stp">婚紗MV 每次 <button type="button" data-rot="mv" data-d="-1">－</button><b id="rotMv">2 分</b><button type="button" data-rot="mv" data-d="1">＋</button></span>
+    <span class="stp">照片 每次 <button type="button" data-rot="ph" data-d="-1">－</button><b id="rotPh">2 分</b><button type="button" data-rot="ph" data-d="1">＋</button></span>
+    <button type="button" class="swap" id="rotSwap">⇄ 現在換到照片</button>
   </div>
 </div>
 <div id="hint"></div>
-<div id="nextBar" hidden><span>接下來：</span><b id="nextV"></b><small>（點這條兩下，或按鍵盤 → ／簡報筆翻頁鍵 兩下）</small></div>
+<div id="nextBar" hidden><span>接下來：</span><b id="nextV"></b></div>
 <button id="welcome" type="button" style="display:none">▶ 開始迎賓<small>大螢幕已經投影好了？按這裡，賓客手機和大螢幕一起換到「迎賓」</small></button>
 <div id="qBox" style="display:none">
-  <h2>皓柔知多少</h2>
   <div class="qz">
-    <div class="qjump"><p>直接出第幾題（點兩下）</p><div id="qJ"></div></div>
-    <div class="qst"><span id="qPh"></span><span id="qNum"></span></div>
-    <div class="qq" id="qQ"></div>
-    <div class="qn"><span id="qNp"></span><span id="qCnt"></span></div>
-    <div class="row" id="qOn">
-      <button class="go big" data-qa="auto" id="qA"></button>
-      <button class="qnext" data-qa="next" id="qN"></button>
+    <div class="qmain">
+      <div class="qst"><span class="qtag">皓柔知多少</span><span id="qPh"></span><span id="qNum"></span><span class="qn"><span id="qNp"></span><span id="qCnt"></span></span></div>
+      <div class="qq" id="qQ"></div>
+      <div class="row" id="qOn">
+        <button class="go big" data-qa="auto" id="qA"></button>
+        <button class="qnext" data-qa="next" id="qN"></button>
+      </div>
+      <div class="row" id="qWRow" style="display:none"><button class="big ws" id="qW" type="button"></button><span class="qoff" id="qWT"></span></div>
+      <div class="row" id="qOffRow" style="display:none">
+        <button class="big" data-qa="offP">◀ 上一步</button>
+        <button class="go big" data-qa="offN">下一步 ▶</button>
+        <span class="qoff" id="qOffAt"></span>
+      </div>
+      <div class="qtop" id="qTop"></div>
     </div>
-    <div class="row" id="qWRow" style="display:none;margin-top:10px"><button class="big ws" id="qW" type="button"></button><span class="qoff" id="qWT"></span></div>
-    <div class="row" id="qOffRow" style="display:none">
-      <button class="big" data-qa="offP">◀ 上一步</button>
-      <button class="go big" data-qa="offN">下一步 ▶</button>
-      <span class="qoff" id="qOffAt"></span>
-    </div>
-    <div class="qtop" id="qTop"></div>
-    <div class="row qsm">
-      <button data-qa="reset" id="qR">↺ 從頭來過</button>
-      <button data-qa="off" id="qO">📴 網路斷了：切離線模式</button>
+    <div class="qside">
+      <div class="qjump"><p>直接出第幾題（點兩下）</p><div id="qJ"></div></div>
+      <div class="row qsm">
+        <button data-qa="reset" id="qR">↺ 從頭來過</button>
+        <button data-qa="off" id="qO">📴 網路斷了：離線模式</button>
+      </div>
     </div>
   </div>
 </div>
-<h2>整場流程（照時間順序；畫面、影片、🎵 流程音樂都在這裡，點兩下才動；音樂音量在最上面）</h2>
+<div class="sh"><h2>整場流程</h2><small>照時間順序・點兩下才動・鍵盤 → 或簡報筆翻頁＝放閃「接下來」那格（按兩下）</small></div>
 <div class="seq" id="seq"></div>
-<h2>補救</h2>
-<div class="row">
-  <button class="stop" data-k="escape">■ 停（影片／音樂）</button>
-  <button data-k=" ">⏯ 暫停／繼續</button>
-  <button data-k="m">回婚紗MV輪播</button>
-</div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放流程裡閃「接下來」的那一格（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<footer class="foot">
+
+  <div class="keys"><kbd>←</kbd> 回上一個畫面　<kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 播影片　<kbd>空白</kbd> 暫停　<kbd>0</kbd> 停　<kbd>M</kbd> 婚紗MV　<kbd>W</kbd> 哨音<br>大螢幕跳出全螢幕：滑鼠移過去點一下，按 <kbd>F</kbd></div>
+</footer>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -224,11 +351,28 @@ button{-webkit-user-select:none;user-select:none}
     marquee($("bgV"), S.bg); $("bgBox").style.display = S.play && !S.isMv ? "none" : "";   // 正在放流程音樂／影片時，背景音樂那格不重複顯示
     $("hint").textContent = S.hint || "";
     drawCues(); markNext();
-    if (!mvDrag && S.mvol != null) { var mv = Math.round(S.mvol * 100); $("mVol").value = mv; $("mVolV").textContent = mv + "%"; }
+    // 新人 12-20：按了「小聲」，音量這裡也顯示實際的大小（例 100% → 25%）
+    if (!mvDrag && S.mvol != null) { var mv = Math.round(S.mvol * (S.duck ? 25 : 100)); $("mVol").value = mv; $("mVolV").textContent = mv + "%"; $("mVolV").title = S.duck ? "小聲中" : ""; }
     $("cDuck").textContent = S.duck ? "🔊 恢復音量" : "🔉 小聲（主持人講話）"; $("cDuck").classList.toggle("on", !!S.duck);
+    // 新人 12-20：開席／敬酒 婚紗MV ⇄ 照片 當下調分鐘
+    var r = S.rot; $("rotBox").style.display = r && r.hasMv ? "" : "none";
+    if (r) {
+      $("rotT").textContent = "🎞️ " + r.seg + "：婚紗MV ⇄ 照片";
+      $("rotMv").textContent = r.mv > 0 ? r.mv + " 分" : "不放";
+      $("rotPh").textContent = "約 " + r.ph + " 分";
+      $("rotSwap").textContent = r.sub === "mv" ? "⇄ 現在換到照片" : "⇄ 現在換到婚紗MV";
+    }
     $("qBox").style.display = S.quiz ? "" : "none";
     if (S.quiz) drawQ(S.quiz);
+    fit();
   }
+  // 新人 12-20：整場流程一頁看完，不用往下滑；視窗比較矮時整頁等比例縮一點（最小 75%）
+  var fitZ = 1;
+  function fit() {
+    var de = document.documentElement, h = de.scrollHeight * fitZ, z = Math.max(0.75, Math.min(1, (innerHeight - 4) / h));
+    if (Math.abs(z - fitZ) > 0.01) { fitZ = z; document.body.style.zoom = z; }
+  }
+  addEventListener("resize", function () { fitZ = 1; document.body.style.zoom = 1; fit(); });
   var PH = { wait: "等大家加入", q: "作答中", rev: "公布答案", board: "排行榜", end: "最終排名 🏆" }, oArm = false, oT;
   var jArm = -1, jArmT;
   function drawJ(Z) {
@@ -317,7 +461,20 @@ button{-webkit-user-select:none;user-select:none}
     cArm = ""; send({ cue: k });
   });
   var mvDrag = false;
-  $("mVol").addEventListener("input", function () { mvDrag = true; $("mVolV").textContent = this.value + "%"; send({ mvol: this.value / 100 }); });
+  [].forEach.call(document.querySelectorAll("[data-rot]"), function (b) {
+    b.addEventListener("click", function () {
+      if (!S || !S.rot) return;
+      var k = b.getAttribute("data-rot"), v = S.rot[k] + +b.getAttribute("data-d"), o = {};
+      o[k] = k === "mv" ? Math.max(0, Math.min(10, v)) : Math.max(1, Math.min(15, v));
+      S.rot[k] = o[k]; draw(); send({ rot: o });
+    });
+  });
+  $("rotSwap").addEventListener("click", function () { send({ rotSwap: 1 }); });
+  $("mVol").addEventListener("input", function () {   // 小聲中拉音量：取消小聲，直接用拉到的大小
+    mvDrag = true; $("mVolV").textContent = this.value + "%";
+    if (S && S.duck) send({ duck: 0 });
+    send({ mvol: this.value / 100 });
+  });
   $("mVol").addEventListener("change", function () { mvDrag = false; });
   $("cDuck").onclick = function () { this.blur(); send({ duck: S && S.duck ? 0 : 1 }); };   // 新人 12-20：音樂小聲不停，再按一次恢復
   $("cFade").onclick = function () { this.blur(); send({ cueFade: 1 }); };
