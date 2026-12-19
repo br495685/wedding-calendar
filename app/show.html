@@ -188,8 +188,11 @@ body.idle,body.idle *{cursor:none!important}
   function setRow(f, text) { var row = document.querySelector('.row[data-r="' + f + '"]'); row.querySelector("small").textContent = text; row.classList.add("ok"); }
   $("dir").onchange = function () {
     var all = Array.prototype.slice.call(this.files || []).filter(function (x) { return !/(^|\/)\./.test(x.webkitRelativePath || x.name); });
-    var vids = all.filter(function (x) { return /^video\//.test(x.type) || /\.(mp4|mov|m4v|webm)$/i.test(x.name); });
-    var auds = all.filter(function (x) { return /^audio\//.test(x.type) || /\.(mp3|m4a|aac|wav|flac)$/i.test(x.name); });
+    // 音樂檔也可能是 mp4／mov（新人 12-19：流程音樂8 是 mp4）：檔名或資料夾是音樂的就當音樂，不當影片
+    var isMus = function (x) { return /流程音樂|開場音樂|迎賓|用餐|送客/.test((x.webkitRelativePath || x.name).replace(/\s+/g, "")); };
+    var media = function (x) { return /^(video|audio)\//.test(x.type) || /\.(mp4|mov|m4v|webm|mp3|m4a|aac|wav|flac)$/i.test(x.name); };
+    var vids = all.filter(function (x) { return !isMus(x) && (/^video\//.test(x.type) || /\.(mp4|mov|m4v|webm)$/i.test(x.name)); });
+    var auds = all.filter(function (x) { return media(x) && (isMus(x) || /^audio\//.test(x.type) || /\.(mp3|m4a|aac|wav|flac)$/i.test(x.name)); });
     function find(re) { return vids.filter(function (x) { return re.test(x.name); })[0]; }
     var m = { mv: find(/^0|婚紗/), "1": find(/^1|愛情/), "2": find(/^2|開場/), "3": find(/^4|成長|感恩/) }, miss = [];
     ["mv", "1", "2", "3"].forEach(function (k) {
