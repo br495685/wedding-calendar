@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 <div class="wrap adm">
@@ -37,6 +37,8 @@
     </section>
 
     <!-- 幫手只看到一顆大按鈕＋現在該做什麼；上一步、跳段收在「按錯了？」（新人 12-16） -->
+    <!-- 新人 12-19：還沒開始時，先大按鈕打開大螢幕、選好資料夾投影，再按下一步：迎賓 -->
+    <div id="bigShowBox" hidden><a class="bigshow" href="show.html">🎞️ 第 1 步：打開大螢幕</a><p class="bigshowt">選資料夾「婚禮大螢幕」→ 按開始投影，好了再按下面</p></div>
     <button class="bigbtn" id="nextBtn" type="button">下一步 ▶</button>
     <p class="msg" id="msg"></p>
 
@@ -148,7 +150,8 @@
     $("now").innerHTML = '<small>目前</small>' + NAMES[step];
     $("prevBtn").disabled = busy || step <= 0;
     $("nextBtn").disabled = busy || step > N;
-    $("nextBtn").textContent = step > N ? "已結束" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶";
+    $("nextBtn").textContent = step > N ? "已結束" : (step === 0 ? "第 2 步：開始迎賓 ▶" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶");
+    $("bigShowBox").hidden = step !== 0; document.querySelector(".showlink").hidden = step === 0;
     jump.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === step); b.disabled = busy; });
     guide();
   }
