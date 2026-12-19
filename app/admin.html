@@ -502,8 +502,11 @@ setInterval(bsDraw, 1000);
 document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest('a[href^="show.html"]'); if (!a) return;
   e.preventDefault();
-  var w = (bsWin && !bsWin.closed) ? bsWin : window.open(a.getAttribute("href"), "wshow", "popup,width=1100,height=760");
+  // 新人 12-19：管理頁重新整理後找不到大螢幕視窗，用網址打開會把已經開著的大螢幕重新整理（選好的檔案就不見了）
+  // → 先用空網址找回同名視窗（不會重新整理）；是新開的空白視窗才載入大螢幕
+  var w = (bsWin && !bsWin.closed) ? bsWin : window.open("", "wshow", "popup,width=1100,height=760");
   if (!w) { location.href = a.getAttribute("href"); return; }
+  try { if (!w.__bs) w.location.href = a.getAttribute("href"); } catch (x) {}
   bsWin = w; try { w.focus(); } catch (x) {} bsDraw();
 }, true);
 </script>

@@ -103,6 +103,8 @@ body.idle,body.idle *{cursor:none!important}
 .row.ok .k{background:#a9484e;color:#fff}
 .dirbtn{display:block;text-align:center;font-size:22px;font-weight:700;padding:16px;border-radius:14px;border:2px dashed #c98a8a;color:#8a3e44;background:#fff8f6;margin:14px 0 6px;cursor:pointer}
 .dirbtn input{display:none}
+#lastDir{display:block;width:100%;margin:0 0 6px;padding:14px;border-radius:14px;border:0;background:#a9484e;color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer}
+#lastDir[hidden]{display:none}
 .dirmsg{font-size:15px;color:#8a7768;margin-bottom:6px}
 .dirmsg.warn{color:#a9484e;font-weight:700}
 #armGo{position:fixed;inset:0;z-index:9999;width:100%;height:100%;border:0;background:rgba(122,44,50,.94);color:#fff;font:inherit;font-size:64px;font-weight:700;letter-spacing:.12em;cursor:pointer;animation:armP 1.6s ease-in-out infinite}
@@ -142,9 +144,10 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19n</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19o</small></h1>
   <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
+  <button type="button" id="lastDir" hidden></button>
   <div class="dirmsg" id="dirMsg">選了資料夾，影片和音樂會照檔名自動對好；影片對不到可以在該格自己選。</div>
   <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開場時循環；開席起和賓客照片輪播；一律靜音</small></span><label>改選<input type="file" accept="video/*" data-f="mv"></label></div>
   <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>改選<input type="file" accept="video/*" data-f="1"></label></div>
@@ -195,10 +198,11 @@ body.idle,body.idle *{cursor:none!important}
 
   // ===== 選資料夾：照檔名自動對好（0／婚紗、1／愛情、2／開場、3／成長／感恩；音樂檔＝背景歌單） =====
   function setRow(f, text) { var row = document.querySelector('.row[data-r="' + f + '"]'); row.querySelector("small").textContent = text; row.classList.add("ok"); }
-  $("dir").onchange = function () {
-    var all = Array.prototype.slice.call(this.files || []).filter(function (x) { return !/(^|\/)\./.test(x.webkitRelativePath || x.name); });
+  $("dir").onchange = function () { useFiles(Array.prototype.slice.call(this.files || [])); };
+  function useFiles(arr) {
+    var all = arr.filter(function (x) { return !/(^|\/)\./.test(x._p || x.webkitRelativePath || x.name); });
     // 音樂檔也可能是 mp4／mov（新人 12-19：流程音樂8 是 mp4）：檔名或資料夾是音樂的就當音樂，不當影片
-    var isMus = function (x) { return /流程音樂|開場音樂|迎賓|用餐|送客/.test((x.webkitRelativePath || x.name).replace(/\s+/g, "")); };
+    var isMus = function (x) { return /流程音樂|開場音樂|迎賓|用餐|送客/.test((x._p || x.webkitRelativePath || x.name).replace(/\s+/g, "")); };
     var media = function (x) { return /^(video|audio)\//.test(x.type) || /\.(mp4|mov|m4v|webm|mp3|m4a|aac|wav|flac)$/i.test(x.name); };
     var vids = all.filter(function (x) { return !isMus(x) && (/^video\//.test(x.type) || /\.(mp4|mov|m4v|webm)$/i.test(x.name)); });
     var auds = all.filter(function (x) { return media(x) && (isMus(x) || /^audio\//.test(x.type) || /\.(mp3|m4a|aac|wav|flac)$/i.test(x.name)); });
@@ -210,9 +214,9 @@ body.idle,body.idle *{cursor:none!important}
     if (m.mv && !/無聲|full\.mp4$|wedding_mv_full\./i.test(m.mv.name) && /music|音樂|有聲/i.test(m.mv.name)) miss.push("婚紗MV 好像是有音樂的版本（播放時還是會靜音）");
     // 音樂照主持人流程表命名（新人 12-19）：流程音樂1～9、開場音樂、A迎賓／B用餐／D送客歌單（檔名或子資料夾名稱）
     CUE = {}; LISTS = { A: [], B: [], D: [] };
-    auds.sort(function (a, b) { return (a.webkitRelativePath || a.name).localeCompare(b.webkitRelativePath || b.name, "zh-Hant", { numeric: true }); });
+    auds.sort(function (a, b) { return (a._p || a.webkitRelativePath || a.name).localeCompare(b._p || b.webkitRelativePath || b.name, "zh-Hant", { numeric: true }); });
     auds.forEach(function (x) {
-      var p = (x.webkitRelativePath || x.name).replace(/\s+/g, ""), n = x.name, m = p.match(/流程音樂([1-9])/);
+      var p = (x._p || x.webkitRelativePath || x.name).replace(/\s+/g, ""), n = x.name, m = p.match(/流程音樂([1-9])/);
       var it = { u: URL.createObjectURL(x), n: n.replace(/\.[^.]+$/, "") };
       if (m) CUE[m[1]] = it;
       else if (/開場音樂/.test(p)) CUE.open = it;
@@ -231,7 +235,48 @@ body.idle,body.idle *{cursor:none!important}
     dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 影片和音樂都對好了，可以按開始";
     dm.className = "dirmsg" + (miss.length ? " warn" : "");
     filesOk = !!m.mv; $("readyBox").hidden = !filesOk || started;
-  };
+  }
+  // ===== 記住上次的資料夾（新人 12-19：視窗關掉、重新整理、當機後，按一下就能用回同一個資料夾）=====
+  // Chrome／Edge：showDirectoryPicker 拿到的資料夾記在這台筆電（IndexedDB）；再用時 Chrome 會問一次「允許讀取」
+  function idb(mode, val) {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("wshow", 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore("kv"); };
+        r.onsuccess = function () { try { var t = r.result.transaction("kv", mode === "get" ? "readonly" : "readwrite").objectStore("kv"); var q = mode === "get" ? t.get("dir") : t.put(val, "dir"); q.onsuccess = function () { res(q.result); }; q.onerror = function () { res(null); }; } catch (e) { res(null); } };
+        r.onerror = function () { res(null); };
+      } catch (e) { res(null); }
+    });
+  }
+  function walk(h, pre, out) {
+    var it = h.values(), ps = [];
+    return (function next() {
+      return it.next().then(function (r) {
+        if (r.done) return Promise.all(ps).then(function () { return out; });
+        var e = r.value, p = pre + "/" + e.name;
+        if (e.kind === "file") ps.push(e.getFile().then(function (f) { try { Object.defineProperty(f, "_p", { value: p }); } catch (x) { f._p = p; } out.push(f); }));
+        else ps.push(walk(e, p, out));
+        return next();
+      });
+    })();
+  }
+  function loadDir(h) { $("dirMsg").textContent = "讀取資料夾中…"; return walk(h, h.name, []).then(useFiles); }
+  if (window.showDirectoryPicker) {
+    document.querySelector(".dirbtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      window.showDirectoryPicker({ id: "wshow", mode: "read" }).then(function (h) { idb("put", h); $("lastDir").hidden = true; return loadDir(h); }).catch(function () {});
+    });
+    idb("get").then(function (h) {
+      if (!h || filesOk) return;
+      $("lastDir").textContent = "📁 用上次的資料夾「" + h.name + "」"; $("lastDir").hidden = false;
+      $("lastDir").onclick = function () {
+        (h.requestPermission ? h.requestPermission({ mode: "read" }) : Promise.resolve("granted")).then(function (ok) {
+          if (ok !== "granted") { $("dirMsg").textContent = "⚠️ 要按「允許」才能讀；或按上面重新選資料夾"; return; }
+          $("lastDir").hidden = true; return loadDir(h);
+        }).catch(function () { $("dirMsg").textContent = "⚠️ 找不到上次的資料夾（可能被移走了），請按上面重新選"; });
+      };
+    });
+  }
   var filesOk = false;
   // 管理頁讀這個狀態，顯示「大螢幕：還沒選檔案／檔案已選好／投影中」（新人 12-19：要直覺）
   window.__bs = function () { return { files: filesOk, started: started, step: step }; };
