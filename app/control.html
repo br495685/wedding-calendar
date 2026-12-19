@@ -19,7 +19,7 @@ h1 small{font-size:14px;color:#9a8270;font-weight:400}
 .now .v{font-size:22px;font-weight:700;color:#4a3426;margin-top:2px}
 .now .v.red{color:#a9484e}
 .bar{height:8px;background:#f0e4d4;border-radius:4px;margin-top:8px;overflow:hidden;width:260px}
-#seekBar{height:16px;border-radius:8px;width:420px;cursor:pointer}
+#seekBar{height:16px;border-radius:8px;width:420px;cursor:pointer;margin-top:0}
 .seekrow{display:flex;gap:8px;align-items:center;margin-top:8px}.seekrow button{font-size:14px;padding:5px 10px;border-radius:10px}.seekrow small{font-size:13px;color:#9a8270}
 .bar i{display:block;height:100%;background:#a9484e;width:0}
 #hint{min-height:30px;margin-top:12px;font-size:20px;color:#a9484e;font-weight:600}
@@ -82,9 +82,11 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .pst span{display:block;margin-top:5px;font-size:16px;color:#b7a48f;letter-spacing:.1em}
 .pst.done span{color:#7a5a3e}.pst.cur span{color:#a9484e;font-weight:700}
 .pnote{position:absolute;right:0;top:-12px;background:#fff;padding:0 8px;font-size:14px;color:#9a8270}
-.seq button.past{background:#efebe6;border-color:#e2dcd4;color:#a39888}
+.seq button.past,.seq button.cue.past,.seq button.cue.past.hot,.seq button.med.past{background:#efebe6;border-color:#e2dcd4;color:#a39888;box-shadow:none}
 .seq button.past b{background:#b9aea0}
 .seq button.past::after{content:" ✓";color:#a39888}
+.seq button.autoscr{border-style:dashed}
+.seq button.autoscr small{display:block;font-size:12px;color:#a39888;margin-top:2px}
 </style>
 </head>
 <body>
@@ -94,7 +96,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <div id="prog"></div>
   <div class="nrow">
     <div><div class="l">大螢幕畫面</div><div class="v" id="nowV">—</div></div>
-    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="bar" id="seekBar" title="點進度條跳到那裡"><i id="playBar"></i></div><div class="seekrow"><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button><small>點進度條可以跳到那裡</small></div></div>
+    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="seekrow"><div class="bar" id="seekBar" title="點進度條可以跳到那裡"><i id="playBar"></i></div><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button></div></div>
     <div id="bgBox"><div class="l">背景音樂</div><div class="v" id="bgV">—</div></div>
   </div>
 </div>
@@ -138,7 +140,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放「接下來」那一顆（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放「接下來」那一顆（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -152,6 +154,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     var cm = {}; (cues || []).forEach(function (c) { cm[c.k] = c; });
     $("seq").innerHTML = scr.map(function (x, i) {
       var h = x.k ? '<button class="med" data-k="' + x.k + '"><b>' + x.k + "</b>" + x.l + "</button>"
+        : /^新人(二次)?進場/.test(x.l) ? '<button class="autoscr" data-c="' + i + '">' + x.l + "<small>影片播完自動出現</small></button>"
         : '<button data-c="' + i + '">' + x.l + "</button>";
       if (!x.k) AFTER.forEach(function (a) {
         if (a[0].test(x.l)) a[1].forEach(function (k) { var c = cm[k]; if (c) h += '<button class="cue" data-cue="' + k + '">' + c.l + "</button>"; });
@@ -226,7 +229,8 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (S.playK) lastPos = Math.max(lastPos, pos('[data-k="' + S.playK + '"]'));
     if (S.cueOn) lastPos = Math.max(lastPos, pos('[data-cue="' + S.cueOn + '"]'));
     var nb = null;
-    for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss")) { nb = bs[i]; break; } }
+    // 「新人進場」「新人二次進場」畫面在開場影片／成長感恩MV 播完會自己出現，接下來直接跳到後面的流程音樂（新人 12-20）
+    for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss") && !bs[i].classList.contains("autoscr")) { nb = bs[i]; break; } }
     bs.forEach(function (b, i) { b.classList.toggle("nxt", b === nb); b.classList.toggle("past", i < lastPos && !b.classList.contains("cur") && !b.classList.contains("on")); });   // 已經走過的變灰（新人 12-20）
     $("nextBar").hidden = !nb || S.step === 0;
     if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ");

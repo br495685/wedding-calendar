@@ -13,7 +13,7 @@
    2026-12-19 起照主持人流程表的音樂編排（新人 21:18：音樂由這台筆電放，檔名照流程表）：
    A 迎賓歌單（迎賓）、開場音樂（進度換到開場自動放）、流程音樂1～9（控制台按兩下）、B 用餐歌單（開席、問答、敬酒）、D 送客歌單（送客、結束）
    迎賓、開場：只循環婚紗MV（一律靜音）
-   按 1／2／4（連按兩下）：愛情MV／開場影片／成長感恩MV（有聲音；先暗場再開始）
+   按 1／2／3（連按兩下）：愛情MV／開場影片／成長感恩MV（有聲音；先暗場再開始）
    新人進場、二進、捧花：大字畫面＋卡通＋整場進度條
    開席、敬酒、送客：婚紗MV ⇄ 賓客照片
    皓柔知多少：問答畫面；結束：謝謝光臨 */
@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20c</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20e</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -149,11 +149,11 @@ body.idle,body.idle *{cursor:none!important}
   <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開場時循環；開席起和賓客照片輪播；一律靜音</small></span><label>改選<input type="file" accept="video/*" data-f="mv"></label></div>
   <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>改選<input type="file" accept="video/*" data-f="1"></label></div>
   <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在最後畫面，接著一進</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
-  <div class="row" data-r="3"><span class="k">4</span><span class="t">成長感恩MV<small>開席用餐後、二進前，按 4 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
+  <div class="row" data-r="3"><span class="k">3</span><span class="t">成長感恩MV<small>開席用餐後、二進前，按 3 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
   <div class="row mus" data-r="mus"><span class="k">♪</span><span class="t">音樂（照主持人流程表命名，放在同一個資料夾）<small id="musList">檔名：A迎賓音樂_01_歌名、開場音樂_歌名、流程音樂1_歌名～流程音樂9_歌名、B用餐音樂_01_歌名、D送客音樂_01_歌名（歌單可以放子資料夾「A迎賓音樂」「B用餐音樂」「D送客音樂」，用 01、02 排順序）</small></span></div>
   <button id="go" type="button">② ▶ 開始迎賓（投影到大螢幕）</button>
   <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕，筆電螢幕會開「控制台」；第一次會問「要允許管理視窗嗎」「要允許彈出式視窗嗎」，都按允許。</div>
-  <div class="tip">鍵盤：1 愛情MV・2 開場影片・4 成長感恩MV，都要連按兩下；流程音樂1～9 在筆電「控制台」按・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
+  <div class="tip">鍵盤：1 愛情MV・2 開場影片・3 成長感恩MV，都要連按兩下；流程音樂1～9 在筆電「控制台」按・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
 </div></div>
 
 <script src="config.js?v=40"></script>
@@ -203,7 +203,7 @@ body.idle,body.idle *{cursor:none!important}
     var vids = all.filter(function (x) { return !isMus(x) && (/^video\//.test(x.type) || /\.(mp4|mov|m4v|webm)$/i.test(x.name)); });
     var auds = all.filter(function (x) { return media(x) && (isMus(x) || /^audio\//.test(x.type) || /\.(mp3|m4a|aac|wav|flac)$/i.test(x.name)); });
     function find(re) { return vids.filter(function (x) { return re.test(x.name); })[0]; }
-    var m = { mv: find(/^0|婚紗/), "1": find(/^1|愛情/), "2": find(/^2|開場/), "3": find(/^4|成長|感恩/) }, miss = [];
+    var m = { mv: find(/^0|婚紗/), "1": find(/^1|愛情/), "2": find(/^2|開場/), "3": find(/^[34]|成長|感恩/) }, miss = [];
     ["mv", "1", "2", "3"].forEach(function (k) {
       if (m[k]) { files[k] = URL.createObjectURL(m[k]); setRow(k, "✓ " + m[k].name); } else miss.push({ mv: "婚紗MV", "1": "愛情MV", "2": "開場影片", "3": "成長感恩MV" }[k]);
     });
@@ -323,7 +323,7 @@ body.idle,body.idle *{cursor:none!important}
   function cueLabel(k) { return k === "open" ? "開場音樂" : "流程音樂" + k + "・" + CUEN[k]; }
   dz.addEventListener("ended", function () { hint(""); dzK = ""; apply(); });   // 放完：這一段有歌單就接回來
   function dzFade_on() { return dz.volume < 1 && !dz.paused; }
-  function UK(k) { return { "3": "4" }[k] || k; }   // 內部編號 → 鍵盤上的數字（成長感恩MV 內部是 3、按鍵是 4）
+  function UK(k) { return k; }   // 新人 12-20：成長感恩MV 改成按 3（原本 4；一進音樂移到控制台後 3 空出來），4 仍可用
   var dzK = "", dzFade;
   // 換音樂時自動交叉淡出（新人 12-19）：上一首流程音樂或歌單先慢慢收（約 1.5 秒），新的再漸強進來
   var cueWait = null, cuePend = false;
@@ -510,6 +510,14 @@ body.idle,body.idle *{cursor:none!important}
   }
   var prevHold = null;
   function stopFilm() { clearTimeout(filmT); filmNo = ""; on("film", false); on("black", false); try { film.pause(); } catch (e) {} hold = prevHold; prevHold = null; view = ""; apply(); hint("已停止，回到原本的畫面"); }
+  function cueGo(k) {   // 放流程音樂，進度還沒到那一段就一起換過去
+    playCue(k);
+    var cst = k === "open" ? ST.open : k === "8" ? ST.enter2 : k === "9" ? ST.bouquet : ST.enter;
+    if (CUE[k] && step < cst && !sBusy) {
+      sBusy = true;
+      APP.call({ action: "setProgress", step: cst, pw: tpw }, 5).then(function (j) { sBusy = false; if (j && j.ok) { var pv = step; step = j.step; hold = null; force = null; view = ""; apply(); autoEnter(pv); } ctlPush(); }).catch(function () { sBusy = false; });
+    }
+  }
   film.addEventListener("ended", function () {
     var n = filmNo; filmNo = "";
     if (!n) return;                              // 已經停掉的影片又觸發 ended：不理
@@ -520,6 +528,8 @@ body.idle,body.idle *{cursor:none!important}
     // 開場影片 → 停在「新人進場」；成長感恩MV → 停在「新人二次進場」（管理頁換到下一段才離開）
     hold = { k: n === "2" ? "enter" : "enter2", step: step };
     on("film", false); view = ""; apply();
+    if (n === "2" && CUE["1"]) cueGo("1");   // 新人 12-20：開場影片播完接著自動放流程音樂1（男方主婚人進場），進度換到進場
+    if (n === "3" && CUE["8"]) cueGo("8");   // 新人 12-20：成長感恩MV 播完接著自動放流程音樂8（二進跳舞），進度換到二進
   });
 
   // ===== 跟著當天進度、皓柔知多少走（每 4 秒問一次） =====
@@ -605,8 +615,8 @@ body.idle,body.idle *{cursor:none!important}
       return;
     }
     // 按鍵照當天順序（新人 12-15）：1 愛情MV、2 開場、3 一進音樂、4 成長感恩MV、5 跳舞音樂；程式內部仍用 1/2/3=影片、4=跳舞、5=一進
-    if (k === "3" || k === "5") { hint("流程音樂請在筆電的「控制台」按"); return; }
-    if (k === "4") k = "3";   // 鍵盤 4＝成長感恩MV（內部編號 3）
+    if (k === "5") { hint("流程音樂請在筆電的「控制台」按"); return; }
+    if (k === "4") k = "3";   // 舊習慣：按 4 也是成長感恩MV
     if (!dz.paused || dz.currentTime > 0 && !dz.ended) {
       if (k === " ") { e.preventDefault(); dz.paused ? dz.play() : dz.pause(); return; }
       if (k === "escape") { stopCue(); return; }
@@ -632,10 +642,10 @@ body.idle,body.idle *{cursor:none!important}
     // 大螢幕上迎賓和開席一樣，合成一點（新人 12-15）；點它時進度已在迎賓或開席就不改
     // 12-19 照主持人流程表：開席（用餐）在一進後、敬酒在捧花後；音樂改成控制台的流程音樂1～9，這裡沒有 3、5
     { l: "迎賓／開場・婚紗MV", st: ST.open, lo: 0, v: "mvonly" }, "1", { l: "準備好迎接新人了嗎？", st: ST.open, hold: "ready", v: "card:ready" }, "2",
-    { l: "新人進場", st: ST.enter, v: "card:enter" }, { l: "開席・婚紗MV⇄照片", st: ST.dine, v: "rot" }, "4", { l: "新人二次進場", st: ST.enter2, v: "card:enter2" },
+    { l: "新人進場", st: ST.enter, v: "card:enter" }, { l: "開席・婚紗MV⇄照片", st: ST.dine, v: "rot" }, "3", { l: "新人二次進場", st: ST.enter2, v: "card:enter2" },
     { l: "皓柔知多少", st: ST.quiz, v: "quiz" }, { l: "捧花傳承", st: ST.bouquet, v: "card:bouquet" }, { l: "敬酒・婚紗MV⇄照片", st: idx("敬酒"), v: "rot" },
     { l: "送客・婚紗MV⇄照片", st: idx("送客"), v: "rot" }, { l: "謝謝你們（結束）", st: N + 1, v: "card:end" }];
-  var KN = { "1": "愛情", "2": "開場", "3": "一進", "4": "成長", "5": "二進" };
+  var KN = { "1": "愛情", "2": "開場", "3": "成長" };
   pad.innerHTML = SCR.map(function (x, i) {
     return typeof x === "string" ? '<button type="button" class="k" data-k="' + x + '"><b>' + x + "</b><small>" + KN[x] + "</small></button>"
       : '<button type="button" data-c="' + i + '" title="' + x.l + '"><i></i></button>';
@@ -647,7 +657,7 @@ body.idle,body.idle *{cursor:none!important}
   document.body.appendChild(pad2);
   var sArm = -1, sArmT, sBusy = false;
   var navDir = "";
-  var navTo = -1, navT, FULLN = { "1": "愛情MV", "2": "開場影片", "3": "一進音樂", "4": "成長感恩MV", "5": "二進跳舞音樂" };
+  var navTo = -1, navT, FULLN = { "1": "愛情MV", "2": "開場影片", "3": "成長感恩MV" };
   function curPos() {   // 正在播的影片／音樂也算一格
     if (filmNo) return SCR.indexOf(UK(filmNo));
     if (!dz.paused && dzK) return curScreen();
@@ -756,17 +766,7 @@ body.idle,body.idle *{cursor:none!important}
       return;
     }
     // 新人 12-19：按流程音樂時，進度還沒到那一段就一起換過去（開場音樂→開場、1～7→進場、8→二進、9→捧花）
-    if (d.cue) {
-      if (started) {
-        playCue(d.cue);
-        var cst = d.cue === "open" ? ST.open : d.cue === "8" ? ST.enter2 : d.cue === "9" ? ST.bouquet : ST.enter;
-        if (CUE[d.cue] && step < cst && !sBusy) {
-          sBusy = true;
-          APP.call({ action: "setProgress", step: cst, pw: tpw }, 5).then(function (j) { sBusy = false; if (j && j.ok) { var pv = step; step = j.step; hold = null; force = null; view = ""; apply(); autoEnter(pv); } ctlPush(); }).catch(function () { sBusy = false; });
-        }
-      }
-      ctlPush(); return;
-    }
+    if (d.cue) { if (started) cueGo(d.cue); ctlPush(); return; }
     // 慢慢淡出：在放流程音樂就收流程音樂；沒有的話收背景歌單（新人 12-19：歌單在放時按了沒反應）
     if (d.cueFade) { if (!dz.paused) fadeDz(); else if (!au.paused) { bgMuted = true; hint("🔉 背景音樂慢慢淡出（按「歌單下一首」再放）"); } ctlPush(); return; }
     if (d.cueStop) { if (!dz.paused || dzK) stopCue(); ctlPush(); return; }
