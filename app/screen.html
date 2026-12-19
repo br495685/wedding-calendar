@@ -40,6 +40,12 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
 .timer svg{width:100%;height:100%;transform:rotate(-90deg)}
 .timer b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:58px;color:var(--accent)}
 .timer.hurry b{color:#d0453a}
+/* 最後 3 秒：右上角倒數圈裡的數字放大跳出（新人 12-19：用畫面做 3、2、1，不能擋到選項） */
+.timer b.pop{animation:tpop .9s ease-out}
+@keyframes tpop{0%{transform:scale(1.9);opacity:.2}25%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.timer.final b{font-size:78px;font-weight:600}
+.timer.hurry{animation:tmb .5s ease-in-out infinite alternate}
+@keyframes tmb{to{transform:scale(1.12)}}
 /* 等待／排行榜 */
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .big{font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-weight:700;font-size:96px;color:var(--accent);letter-spacing:.12em;margin:0}
@@ -276,6 +282,9 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
         document.getElementById("tmN").textContent = s;
         document.getElementById("ring").setAttribute("stroke-dashoffset", 326.7 * (1 - ms / st.lim));
         document.getElementById("tm").classList.toggle("hurry", s <= 5);
+        var tn = document.getElementById("tmN"), fin = ms > 0 && s <= 3;
+        document.getElementById("tm").classList.toggle("final", fin);
+        if (fin && tn.getAttribute("data-s") !== String(s)) { tn.setAttribute("data-s", s); tn.classList.remove("pop"); void tn.offsetWidth; tn.classList.add("pop"); }
         if (!ms) document.getElementById("tmN").textContent = "⏰";
         if (!ms && !OFF && !qd.img && preSeq !== st.seq) { clearInterval(tick); preRev(qd); }
       };
