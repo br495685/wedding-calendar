@@ -621,11 +621,14 @@ body.idle,body.idle *{cursor:none!important}
     var el = document.documentElement, plain = function () { try { el.requestFullscreen && el.requestFullscreen().catch(function () {}); } catch (e) {} };
     if (!window.getScreenDetails) return plain();
     window.getScreenDetails().then(function (d) {
-      var ext = d.screens.filter(function (x) { return x !== d.currentScreen; });
-      var pick = ext.filter(function (x) { return x.isInternal === false; })[0] || ext[0];
+      // 大螢幕一定放外接螢幕、控制台一定放筆電螢幕（新人 12-19：瀏覽器視窗剛好在外接螢幕上按開始，結果反過來）
+      if (d.screens.length < 2) return plain();
+      var exts = d.screens.filter(function (x) { return x.isInternal === false; }), ints = d.screens.filter(function (x) { return x.isInternal === true; });
+      var pick = exts.filter(function (x) { return !x.isPrimary; })[0] || exts[0] || d.screens.filter(function (x) { return x !== d.currentScreen; })[0];
       if (!pick) return plain();
+      var cs = ints[0] || d.screens.filter(function (x) { return x !== pick; })[0];
       var p = el.requestFullscreen({ screen: pick });
-      openCtl(d.currentScreen && d.currentScreen !== pick ? d.currentScreen : d.screens.filter(function (x) { return x !== pick; })[0]);   // 筆電自己的螢幕開控制台（同一次點擊，Chrome 允許全螢幕＋開一個視窗）
+      openCtl(cs);   // 筆電自己的螢幕開控制台（同一次點擊，Chrome 允許全螢幕＋開一個視窗）
       return p.catch(function () {
         hint("請再按一次畫面任一處，放到外接螢幕"); 
         var once = function () { removeEventListener("click", once, true); el.requestFullscreen({ screen: pick }).catch(plain); };
@@ -636,7 +639,7 @@ body.idle,body.idle *{cursor:none!important}
   // ===== 筆電螢幕上的控制台（control.html；新人 12-16：外接螢幕全螢幕後，筆電上要有地方控制） =====
   var ctl = null;
   function openCtl(sc) {
-    if (ctl && !ctl.closed) return;
+    if (ctl && !ctl.closed) { try { if (sc) { ctl.moveTo(sc.availLeft, sc.availTop); ctl.resizeTo(sc.availWidth, sc.availHeight); } ctl.focus(); } catch (e) {} return; }   // 已經開著：搬回筆電螢幕
     var f = sc ? "popup,left=" + sc.availLeft + ",top=" + sc.availTop + ",width=" + sc.availWidth + ",height=" + sc.availHeight : "popup,width=1100,height=760";
     try { ctl = window.open("control.html", "wctl", f); } catch (e) { ctl = null; }
     if (!ctl) setTimeout(function () { hint("控制台被擋住了：網址列右邊按「允許彈出式視窗」，再按 F"); }, 800);
