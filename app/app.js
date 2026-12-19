@@ -67,6 +67,7 @@
     "開席前抽一張，有些卡之後會變身": "စားပွဲစရန် စောင့်နေစဉ် ဆွဲကြည့်ပါ၊ ကတ်အချို့ နောက်မှ ပြောင်းသွားပါမည်",
     "抽扭蛋 ▶": "Gacha ▶",
     "還沒找到座位？點這裡查": "စားပွဲ မတွေ့သေးပါက ဤနေရာကို နှိပ်ပါ",
+    "再看一次我的座位": "ကျွန်ုပ်၏ စားပွဲကို ထပ်ကြည့်ရန်",
     "還沒到？看怎麼去 🚇": "မရောက်သေးဘူးလား? လမ်းကြောင်း ကြည့်ရန် 🚇",
     "放大": "ချဲ့ရန်", "還原": "မူလ",
     "幫忙的親友停超過 5 小時，請找穿西裝的飯店人員": "လာရောက်ကူညီသူများ ကားရပ်ချိန် ၅ နာရီထက် ကျော်ပါက ဟိုတယ်ဝန်ထမ်းနှင့် ဆက်သွယ်ပါ",
@@ -198,7 +199,16 @@
   // ---------- 現在推薦：每個階段只推一件事（大卡片），最多一行小字 ----------
   var recQuiz = false, recPop = false, recKey = "";
   var SEAT_SWITCH = "2027-03-13T11:50:00+08:00";   // 迎賓時沒找座位的人，這時間後改推扭蛋
-  function haveSeat() { try { return !!localStorage.getItem("mySeat") || localStorage.getItem("recSeatDone") === "1"; } catch (e) { return false; } }
+  function haveSeat() { try { return !!localStorage.getItem("mySeat") || !!localStorage.getItem("recSeatDone"); } catch (e) { return false; } }
+  // 婚禮當天迎賓：要 3/13 10:00 以後（出門、到會場前後）看過座位，或按過「我已經找到座位了」才換推扭蛋
+  // （前一天、當天半夜看過的人，到了會場多半會再看一次；新人 12-19）
+  var SEAT_FRESH = "2027-03-13T10:00:00+08:00";
+  function seatToday() {
+    try {
+      var from = Date.parse(SEAT_FRESH), a = Number(localStorage.getItem("mySeatAt") || 0), d = localStorage.getItem("recSeatDone");
+      return a >= from || (!!d && d !== "1" && Number(d) >= from);
+    } catch (e) { return false; }
+  }
   function recFor(step) {
     var t = APP.now();
     if (recQuiz) return { k: "quizlive", t: "皓柔知多少進行中！", s: "快來作答", go: "quiz", b: "作答 ▶" };
@@ -209,8 +219,8 @@
     }
     var z = S[step - 1].zh;
     if (z === "迎賓") {
-      if (!haveSeat() && t < Date.parse(SEAT_SWITCH)) return { k: "seat", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶", done: "我已經找到座位了（玩小遊戲）" };
-      return { k: "gacha", t: "來抽皓柔扭蛋 🎰", s: "開席前抽一張，有些卡之後會變身", go: "gacha", b: "抽扭蛋 ▶", alt: haveSeat() && localStorage.getItem("mySeat") ? "" : "還沒找到座位？點這裡查", altGo: "seat" };
+      if (!seatToday() && t < Date.parse(SEAT_SWITCH)) return { k: "seat", t: "找您的座位 🎬", s: "輸入名字，馬上知道坐哪一桌", go: "seat", b: "找座位 ▶", done: "我已經找到座位了（玩小遊戲）" };
+      return { k: "gacha", t: "來抽皓柔扭蛋 🎰", s: "開席前抽一張，有些卡之後會變身", go: "gacha", b: "抽扭蛋 ▶", alt: seatToday() && localStorage.getItem("mySeat") ? "再看一次我的座位" : "還沒找到座位？點這裡查", altGo: "seat" };   // 推扭蛋時下面一律留一行找座位（新人 12-19）
     }
     if (z === "開席") return { k: "wish", t: "寫一句祝福給新人 ✍️", s: "會出現在祝福牆上", go: "wish", b: "寫祝福 ▶", alt: "也可以：繼續抽皓柔扭蛋", altGo: "gacha" };
     if (z === "進場") return { k: "flip", t: "小卡變身了！↻", s: "回扭蛋看看，哪幾張換了新樣子", go: "gacha", b: "看小卡 ▶", alt: "也可以：拍照傳到婚禮 LINE", altGo: "line" };
@@ -255,7 +265,7 @@
   }
   document.getElementById("recGo").onclick = function () { recGo(this.getAttribute("data-g")); };
   document.getElementById("recAlt").onclick = function (e) { e.preventDefault(); recGo(this.getAttribute("data-g")); };
-  document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", "1"); } catch (e) {} recPop = true; renderRec(); };   // 找到座位 → 推薦卡換成「來抽皓柔扭蛋」（新人 12-16）
+  document.getElementById("recDone").onclick = function () { try { localStorage.setItem("recSeatDone", String(APP.now())); } catch (e) {} recPop = true; renderRec(); };   // 找到座位 → 推薦卡換成「來抽皓柔扭蛋」（新人 12-16）
   setInterval(function () { if (!APP.view) renderRec(); }, 30000);   // 11:50 自動換卡
   APP.renderRec = function () { renderRec(); };
   APP.recNow = function () { return recFor(state.step); };   // 其他頁（例如找到座位後）也能顯示「接下來可以…」
@@ -399,6 +409,7 @@
     window.scrollTo(0, 0);
     var wasView = APP.view; APP.view = v;
     if (!v && wasView && typeof APP.progressNow === "function") APP.progressNow();   // 回到首頁馬上更新進度
+    if (!v && wasView && APP.renderRec) APP.renderRec();   // 剛看完座位回首頁：推薦卡馬上換（不用等進度回來）
     APP.viewHooks.forEach(function (f) { f(v); });
   }
   // 每個功能頁都放一排「還可以玩」，玩完一個不會以為小站只有這個（問答、菜單不放；找座位有自己的「接下來」卡）

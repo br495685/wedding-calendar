@@ -101,6 +101,7 @@
 
   // 結果：先出一張電影票，按「撕票入場」後才顯示那一桌（呼應電影院求婚、開場影片電影預告）
   function show(r, torn) {
+    try { localStorage.setItem("mySeatAt", String(APP.now())); } catch (e) {}   // 哪一天看過座位（婚禮當天迎賓時，前幾天看過的還是推找座位；新人 12-19）
     var k = tkey(r.table), t = TABLES[k], my = LANG === "my";
     var hall = my ? "ရုံ " + APP.MYNUM(k) : "第 " + k + " 廳";
     var eq = k === "1" ? (my ? "＝ အဓိကစားပွဲ" : "＝ 主桌") : (my ? "＝ စားပွဲ " + APP.MYNUM(k) : "＝ 第 " + k + " 桌");
