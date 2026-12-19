@@ -478,5 +478,14 @@
   var qdm = location.search.match(/[?&]qph=(\w+)&qq=(\d+)/); if (qdm && demo != null) setTimeout(function () { qs = { q: +qdm[2] - 1, ph: qdm[1], np: 86, cnt: 63, lim: 20000, t0: Date.now() - 8000, now: Date.now() }; qDraw(); }, 120);
 })();
 </script>
+<script>
+// 新人 12-19：大螢幕若是一般分頁，按開始全螢幕時整個 Chrome（含管理頁）會一起跳到外接螢幕 → 一律開成獨立視窗
+document.addEventListener("click", function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="show.html"]'); if (!a) return;
+  e.preventDefault();
+  var w = window.open(a.getAttribute("href"), "wshow", "popup,width=1100,height=760");
+  if (!w) location.href = a.getAttribute("href");
+}, true);
+</script>
 </body>
 </html>
