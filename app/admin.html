@@ -186,7 +186,12 @@
       render();
     }).catch(function () { busy = false; msg("網路不穩，沒有成功，請再按一次", "err"); render(); });
   }
-  $("nextBtn").onclick = function () { if (step <= N) set(step + 1); };
+  $("nextBtn").onclick = function () {
+    if (step > N) return;
+    // 新人 12-19：按「下一步：迎賓」時，大螢幕選好檔案還沒投影 → 大螢幕視窗跳到前面，點一下就投影
+    if (step === 0) { try { if (bsWin && !bsWin.closed && bsWin.__armGo && bsWin.__armGo()) bsWin.focus(); } catch (e) {} }
+    set(step + 1);
+  };
   $("prevBtn").onclick = function () { if (step > 0) twice($("prevBtn"), "再按一次退回「" + NAMES[step - 1] + "」", function () { set(step - 1); }); };
 
   function enter() {
