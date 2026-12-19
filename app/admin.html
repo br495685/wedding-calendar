@@ -506,7 +506,7 @@ document.addEventListener("click", function (e) {
   // → 先用空網址找回同名視窗（不會重新整理）；是新開的空白視窗才載入大螢幕
   var w = (bsWin && !bsWin.closed) ? bsWin : window.open("", "wshow", "popup,width=1100,height=760");
   if (!w) { location.href = a.getAttribute("href"); return; }
-  try { if (!w.__bs) w.location.href = a.getAttribute("href"); } catch (x) {}
+  try { if (!w.__bs) w.location.href = a.getAttribute("href"); else if (w.__grow) w.__grow(); } catch (x) {}
   bsWin = w; try { w.focus(); } catch (x) {} bsDraw();
 }, true);
 </script>

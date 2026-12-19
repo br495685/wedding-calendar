@@ -107,6 +107,10 @@ body.idle,body.idle *{cursor:none!important}
 #lastDir[hidden]{display:none}
 .dirmsg{font-size:15px;color:#8a7768;margin-bottom:6px}
 .dirmsg.warn{color:#a9484e;font-weight:700}
+#miniCard{display:none}
+body.mini #miniCard{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;position:fixed;inset:0;z-index:9998;background:#f3f8f0;color:#3f6b35;font-size:15px;text-align:center}
+body.mini #miniCard b{font-size:22px}
+body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-radius:10px;border:1px solid #9fc092;background:#fff;color:#3f6b35;cursor:pointer}
 #armGo{position:fixed;inset:0;z-index:9999;width:100%;height:100%;border:0;background:rgba(122,44,50,.94);color:#fff;font:inherit;font-size:64px;font-weight:700;letter-spacing:.12em;cursor:pointer;animation:armP 1.6s ease-in-out infinite}
 #armGo[hidden]{display:none}
 #armGo small{display:block;margin-top:18px;font-size:20px;font-weight:400;letter-spacing:.02em;opacity:.9}
@@ -119,6 +123,7 @@ body.idle,body.idle *{cursor:none!important}
 </style>
 </head>
 <body>
+<div id="miniCard"><b>✓ 大螢幕檔案選好了</b><span>這個小視窗放著、不要關</span><button type="button" id="miniGo">↗ 放大這個視窗</button></div>
 <button id="armGo" type="button" hidden>▶ 點一下開始投影<small>已經換到「迎賓」了；點畫面任何地方，大螢幕會放到外接螢幕，筆電出現控制台</small></button>
 <div id="stage">
   <div class="layer" id="photos">
@@ -144,7 +149,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19o</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19p</small></h1>
   <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <button type="button" id="lastDir" hidden></button>
@@ -154,7 +159,7 @@ body.idle,body.idle *{cursor:none!important}
   <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在最後畫面，接著一進</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
   <div class="row" data-r="3"><span class="k">4</span><span class="t">成長感恩MV<small>開席用餐後、二進前，按 4 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
   <div class="row mus" data-r="mus"><span class="k">♪</span><span class="t">音樂（照主持人流程表命名，放在同一個資料夾）<small id="musList">檔名：A迎賓音樂_01_歌名、開場音樂_歌名、流程音樂1_歌名～流程音樂9_歌名、B用餐音樂_01_歌名、D送客音樂_01_歌名（歌單可以放子資料夾「A迎賓音樂」「B用餐音樂」「D送客音樂」，用 01、02 排順序）</small></span></div>
-  <div id="readyBox" hidden><b>✓ 檔案選好了，可以先放著</b><span>這個視窗不要關；要投影時再回來按下面「② 開始投影」</span><button type="button" id="backAdm">↩ 先回管理頁</button></div>
+  <div id="readyBox" hidden><b>✓ 檔案選好了，可以先放著</b><span>這個視窗不要關；要投影時再回來按下面「② 開始投影」</span><button type="button" id="backAdm">↘ 縮小，先回管理頁</button></div>
   <button id="go" type="button">② ▶ 開始投影到大螢幕</button>
   <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕，筆電螢幕會開「控制台」；第一次會問「要允許管理視窗嗎」「要允許彈出式視窗嗎」，都按允許。</div>
   <div class="tip">鍵盤：1 愛情MV・2 開場影片・4 成長感恩MV，都要連按兩下；流程音樂1～9 在筆電「控制台」按・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
@@ -283,11 +288,27 @@ body.idle,body.idle *{cursor:none!important}
   // 管理頁按「下一步：迎賓」時叫這個：視窗跳到最前面，整個畫面變一顆「點一下開始投影」（全螢幕一定要在這個視窗點一下，瀏覽器規定）
   window.__armGo = function () {
     if (started || !filesOk) return false;
-    $("armGo").hidden = false; try { window.focus(); } catch (e) {}
+    growMe(); $("armGo").hidden = false; try { window.focus(); } catch (e) {}
     return true;
   };
   $("armGo").onclick = function () { $("armGo").hidden = true; $("go").click(); };
-  $("backAdm").onclick = function () { try { if (window.opener && !window.opener.closed) { window.opener.focus(); return; } } catch (e) {} hint("請切回管理頁的視窗（這個視窗不要關）"); };
+  // 新人 12-19：Chrome 不讓網頁把別的視窗叫到前面 → 這個視窗自己縮小到右下角，露出後面的管理頁
+  var bigSz = null;
+  function shrinkMe() {
+    try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {}
+    try {
+      if (!bigSz) bigSz = { w: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY };
+      var sw = screen.availWidth, sh = screen.availHeight, sl = screen.availLeft || 0, st = screen.availTop || 0;
+      window.resizeTo(440, 300); window.moveTo(sl + sw - 460, st + sh - 320);
+    } catch (e) {}
+    document.body.classList.add("mini");
+  }
+  function growMe() {
+    document.body.classList.remove("mini");
+    try { if (bigSz) { window.resizeTo(bigSz.w, bigSz.h); window.moveTo(bigSz.x, bigSz.y); } } catch (e) {}
+  }
+  $("backAdm").onclick = shrinkMe;
+  $("miniGo").onclick = growMe; window.__grow = growMe;
 
   // ===== 歌單：照段落換（迎賓 A、開席／問答／敬酒 B、送客／結束 D；其他段落安靜，等流程音樂）；換歌單時先淡出再換 =====
   var CUE = {}, LISTS = { A: [], B: [], D: [] }, LN = { A: "A 迎賓音樂", B: "B 用餐音樂", D: "D 送客音樂" };
@@ -780,7 +801,7 @@ body.idle,body.idle *{cursor:none!important}
   $("bgKeepB").onclick = function () { if (want === 1) want = 0; else music(true); bgKeepDraw(); this.blur(); };
   APP._quit = quitShow;
   $("go").onclick = function () {
-    $("armGo").hidden = true;
+    $("armGo").hidden = true; document.body.classList.remove("mini");
     started = true; $("setup").style.display = "none"; $("bgKeep").hidden = true;
     goFull();
     try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}
