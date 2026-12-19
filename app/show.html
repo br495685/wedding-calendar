@@ -105,6 +105,9 @@ body.idle,body.idle *{cursor:none!important}
 .dirbtn input{display:none}
 .dirmsg{font-size:15px;color:#8a7768;margin-bottom:6px}
 .dirmsg.warn{color:#a9484e;font-weight:700}
+#readyBox{margin-top:16px;padding:14px 16px;border-radius:14px;background:#eef5ea;border:1px solid #b9d3ae;color:#3f6b35;font-size:15px;line-height:1.6}
+#readyBox b{display:block;font-size:19px}
+#readyBox button{margin-top:8px;font:inherit;font-size:15px;padding:7px 14px;border-radius:10px;border:1px solid #9fc092;background:#fff;color:#3f6b35;cursor:pointer}
 #go{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:0;background:#a9484e;color:#fff;margin-top:16px;cursor:pointer}
 #setup .tip{font-size:15px;color:#8a7768;margin-top:14px}
 </style>
@@ -134,16 +137,17 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19i</small></h1>
-  <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
-  <label class="dirbtn">📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19m</small></h1>
+  <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
+  <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <div class="dirmsg" id="dirMsg">選了資料夾，影片和音樂會照檔名自動對好；影片對不到可以在該格自己選。</div>
   <div class="row" data-r="mv"><span class="k">MV</span><span class="t">婚紗MV（無聲版 wedding_mv_full.mp4）<small>迎賓、開場時循環；開席起和賓客照片輪播；一律靜音</small></span><label>改選<input type="file" accept="video/*" data-f="mv"></label></div>
   <div class="row" data-r="1"><span class="k">1</span><span class="t">愛情MV<small>一進前，按 1 兩下播放；播完停在「準備好迎接新人了嗎？」</small></span><label>改選<input type="file" accept="video/*" data-f="1"></label></div>
   <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在最後畫面，接著一進</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
   <div class="row" data-r="3"><span class="k">4</span><span class="t">成長感恩MV<small>開席用餐後、二進前，按 4 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
   <div class="row mus" data-r="mus"><span class="k">♪</span><span class="t">音樂（照主持人流程表命名，放在同一個資料夾）<small id="musList">檔名：A迎賓音樂_01_歌名、開場音樂_歌名、流程音樂1_歌名～流程音樂9_歌名、B用餐音樂_01_歌名、D送客音樂_01_歌名（歌單可以放子資料夾「A迎賓音樂」「B用餐音樂」「D送客音樂」，用 01、02 排順序）</small></span></div>
-  <button id="go" type="button">開始（全螢幕）</button>
+  <div id="readyBox" hidden><b>✓ 檔案選好了，可以先放著</b><span>這個視窗不要關；要投影時再回來按下面「② 開始投影」</span><button type="button" id="backAdm">↩ 先回管理頁</button></div>
+  <button id="go" type="button">② ▶ 開始投影到大螢幕</button>
   <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕，筆電螢幕會開「控制台」；第一次會問「要允許管理視窗嗎」「要允許彈出式視窗嗎」，都按允許。</div>
   <div class="tip">鍵盤：1 愛情MV・2 開場影片・4 成長感恩MV，都要連按兩下；流程音樂1～9 在筆電「控制台」按・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
 </div></div>
@@ -221,7 +225,12 @@ body.idle,body.idle *{cursor:none!important}
     var dm = $("dirMsg");
     dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 影片和音樂都對好了，可以按開始";
     dm.className = "dirmsg" + (miss.length ? " warn" : "");
+    filesOk = !!m.mv; $("readyBox").hidden = !filesOk || started;
   };
+  var filesOk = false;
+  // 管理頁讀這個狀態，顯示「大螢幕：還沒選檔案／檔案已選好／投影中」（新人 12-19：要直覺）
+  window.__bs = function () { return { files: filesOk, started: started, step: step }; };
+  $("backAdm").onclick = function () { try { if (window.opener && !window.opener.closed) { window.opener.focus(); return; } } catch (e) {} hint("請切回管理頁的視窗（這個視窗不要關）"); };
 
   // ===== 歌單：照段落換（迎賓 A、開席／問答／敬酒 B、送客／結束 D；其他段落安靜，等流程音樂）；換歌單時先淡出再換 =====
   var CUE = {}, LISTS = { A: [], B: [], D: [] }, LN = { A: "A 迎賓音樂", B: "B 用餐音樂", D: "D 送客音樂" };
@@ -659,6 +668,7 @@ body.idle,body.idle *{cursor:none!important}
     var L = LISTS[curKey] || [];
     var el = filmNo ? film : dz, h = $("hint");
     return {
+      step: step,
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
@@ -672,6 +682,11 @@ body.idle,body.idle *{cursor:none!important}
   addEventListener("message", function (e) {
     var d = e.data; if (!d || !d.wctl || !ctl || e.source !== ctl) return;
     if (d.quit) { quitShow(); return; }
+    if (d.welcome) {   // 控制台「▶ 開始迎賓」（新人 12-19：投影後筆電上就是控制台，直接在這裡開始迎賓）
+      if (step !== 0 || sBusy) return; sBusy = true; hint("更新中…");
+      APP.call({ action: "setProgress", step: 1, pw: tpw }, 5).then(function (j) { sBusy = false; if (j && j.ok) { step = j.step; apply(); hint("✓ 開始迎賓"); } else hint("沒有成功，請再按一次"); ctlPush(); }).catch(function () { sBusy = false; hint("網路不穩，請再按一次"); ctlPush(); });
+      return;
+    }
     if (d.mv) {   // 控制台「💻 搬到筆電螢幕」
       if (lapSc) moveCtl(lapSc);
       else if (window.getScreenDetails) window.getScreenDetails().then(function (sd) { var L = sd.screens.filter(function (x) { return x.isInternal === true || /built-?in|內建|retina|color lcd/i.test(x.label || ""); })[0]; if (L) { lapSc = L; moveCtl(L); } }).catch(function () {});
@@ -696,7 +711,7 @@ body.idle,body.idle *{cursor:none!important}
     var keep = bgm.length > 0;
     if (keep) { userPause = false; hush = false; music(true); } else { want = 0; }
     $("bgKeep").hidden = !keep; bgKeepDraw();
-    $("go").textContent = "繼續投影（全螢幕，接著現在的進度）";   // 新人 12-16：再投影時保留進度（進度在伺服器上，不會被清）
+    $("go").textContent = "② ▶ 繼續投影（接著現在的進度）"; $("readyBox").hidden = !filesOk;   // 新人 12-16：再投影時保留進度（進度在伺服器上，不會被清）
     userPause = false; hold = null; force = null; manualQ = null; view = "";
     pad.classList.remove("on"); pad2.classList.remove("on"); document.body.classList.remove("padon", "idle");
     try { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) {}

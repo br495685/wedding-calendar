@@ -59,6 +59,8 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .cues button.miss{opacity:.4}
 .keys{margin-top:20px;font-size:14px;color:#9a8270;line-height:1.8}
 .keys kbd{background:#fff;border:1px solid #e2c9a6;border-radius:5px;padding:0 6px;font-family:inherit}
+#welcome{display:block;width:100%;text-align:center;margin:14px 0 6px;padding:22px 16px;border:0;border-radius:18px;background:linear-gradient(#b85c63,#9e4249);color:#fff;font:inherit;font-size:30px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 6px 18px rgba(158,66,73,.3)}
+#welcome small{display:block;margin-top:6px;font-size:14px;font-weight:400;letter-spacing:0;opacity:.9}
 </style>
 </head>
 <body>
@@ -70,6 +72,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <div><div class="l">音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
 </div>
 <div id="hint"></div>
+<button id="welcome" type="button" style="display:none">▶ 開始迎賓<small>大螢幕已經投影好了？按這裡，賓客手機和大螢幕一起換到「迎賓」</small></button>
 <div id="qBox" style="display:none">
   <h2>皓柔知多少</h2>
   <div class="qz">
@@ -123,6 +126,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     }).join("");
   }
   function draw() {
+    $("welcome").style.display = S && S.step === 0 ? "block" : "none";
     if (!S) return;
     build(S.scr);
     [].forEach.call($("seq").children, function (b) {
@@ -196,13 +200,14 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     wArm = false; send({ ws: "play" });
   };
   $("mvLap").onclick = function () { send({ mv: 1 }); };
+  $("welcome").onclick = function () { send({ welcome: 1 }); this.disabled = true; var b = this; setTimeout(function () { b.disabled = false; }, 3000); };
   $("quit").onclick = function () {   // 按兩下：停掉所有影片音樂、大螢幕退出全螢幕，回到選檔案的設定頁（這個控制台會關掉）
     var b = this; b.blur();
     if (!qArm) { qArm = true; b.classList.add("arm"); b.textContent = "再按一次：結束投影（影片音樂全停）"; clearTimeout(qT); qT = setTimeout(function () { qArm = false; b.classList.remove("arm"); b.textContent = "⏏ 結束投影"; }, 3000); return; }
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
+    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }

@@ -7,7 +7,7 @@
 <title>婚禮小站 管理頁</title>
 <link rel="icon" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+TC:wght@400;500;700&family=LXGW+WenKai+TC:wght@400;700&family=Iansui&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 </head>
 <body>
 <div class="wrap adm">
@@ -38,7 +38,7 @@
 
     <!-- 幫手只看到一顆大按鈕＋現在該做什麼；上一步、跳段收在「按錯了？」（新人 12-16） -->
     <!-- 新人 12-19：還沒開始時，先大按鈕打開大螢幕、選好資料夾投影，再按下一步：迎賓 -->
-    <div id="bigShowBox" hidden><a class="bigshow" href="show.html">🎞️ 第 1 步：打開大螢幕</a><p class="bigshowt">選資料夾「婚禮大螢幕」→ 按開始投影，好了再按下面</p></div>
+    <div id="bigShowBox" hidden><a class="bigshow" id="bigShowA" href="show.html">🎞️ 先打開大螢幕</a><p class="bigshowt" id="bigShowT">打開後先選資料夾「婚禮大螢幕」（可以很早就選好放著）</p></div>
     <button class="bigbtn" id="nextBtn" type="button">下一步 ▶</button>
     <p class="msg" id="msg"></p>
 
@@ -150,7 +150,7 @@
     $("now").innerHTML = '<small>目前</small>' + NAMES[step];
     $("prevBtn").disabled = busy || step <= 0;
     $("nextBtn").disabled = busy || step > N;
-    $("nextBtn").textContent = step > N ? "已結束" : (step === 0 ? "第 2 步：開始迎賓 ▶" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶");
+    $("nextBtn").textContent = step > N ? "已結束" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶";
     $("bigShowBox").hidden = step !== 0; document.querySelector(".showlink").hidden = step === 0;
     jump.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === step); b.disabled = busy; });
     guide();
@@ -483,11 +483,23 @@
 </script>
 <script>
 // 新人 12-19：大螢幕若是一般分頁，按開始全螢幕時整個 Chrome（含管理頁）會一起跳到外接螢幕 → 一律開成獨立視窗
+// 大螢幕狀態（還沒打開／檔案選好了／投影中），顯示在「先打開大螢幕」按鈕上（新人 12-19：要直覺）
+var bsWin = null;
+function bsDraw() {
+  var A = document.getElementById("bigShowA"), T = document.getElementById("bigShowT"); if (!A) return;
+  var st = null; try { if (bsWin && !bsWin.closed && bsWin.__bs) st = bsWin.__bs(); } catch (x) {}
+  if (!st) { A.textContent = bsWin && !bsWin.closed ? "🎞️ 回到大螢幕視窗" : "🎞️ 先打開大螢幕"; T.textContent = bsWin && !bsWin.closed ? "在大螢幕視窗選資料夾「婚禮大螢幕」" : "打開後先選資料夾「婚禮大螢幕」（可以很早就選好放著）"; A.className = "bigshow"; return; }
+  if (st.started) { A.textContent = "✓ 大螢幕投影中"; T.textContent = "賓客入座時，按下面「下一步：迎賓」（或筆電控制台的「▶ 開始迎賓」）"; A.className = "bigshow ok"; }
+  else if (st.files) { A.textContent = "✓ 檔案選好了・點這裡去開始投影"; T.textContent = "要投影時，回大螢幕視窗按「② 開始投影」；投影後賓客手機還不會變"; A.className = "bigshow ok"; }
+  else { A.textContent = "🎞️ 回到大螢幕視窗"; T.textContent = "在大螢幕視窗選資料夾「婚禮大螢幕」"; A.className = "bigshow"; }
+}
+setInterval(bsDraw, 1000);
 document.addEventListener("click", function (e) {
   var a = e.target.closest && e.target.closest('a[href^="show.html"]'); if (!a) return;
   e.preventDefault();
-  var w = window.open(a.getAttribute("href"), "wshow", "popup,width=1100,height=760");
-  if (!w) location.href = a.getAttribute("href");
+  var w = (bsWin && !bsWin.closed) ? bsWin : window.open(a.getAttribute("href"), "wshow", "popup,width=1100,height=760");
+  if (!w) { location.href = a.getAttribute("href"); return; }
+  bsWin = w; try { w.focus(); } catch (x) {} bsDraw();
 }, true);
 </script>
 </body>

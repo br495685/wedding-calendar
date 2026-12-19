@@ -656,6 +656,7 @@ html.nofoot .sub{padding-bottom:36px}
 .qall{display:inline-block;margin-top:6px;color:#4f8a3c;font-weight:500}
 .qlt{display:block;text-align:center;margin:22px 0 0;font-size:15px;color:var(--soft)}
 .bigshow{display:block;margin:0 0 6px;padding:18px 14px;border:2px solid var(--accent);border-radius:18px;background:#fff;text-align:center;font-size:20px;font-weight:700;color:var(--accent);text-decoration:none;letter-spacing:.05em}
+.bigshow.ok{border-color:#7fa874;color:#3f6b35;background:#f3f8f0;font-size:18px}
 .bigshowt{margin:0 0 14px;text-align:center;font-size:13.5px;color:var(--soft)}
 .showlink[hidden]{display:none}
 .showlink{display:block;margin:10px 0 0;text-align:right;font-size:13px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}
