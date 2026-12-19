@@ -134,7 +134,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕</h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19h</small></h1>
   <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <div class="dirmsg" id="dirMsg">選了資料夾，影片和音樂會照檔名自動對好；影片對不到可以在該格自己選。</div>
@@ -623,7 +623,11 @@ body.idle,body.idle *{cursor:none!important}
     window.getScreenDetails().then(function (d) {
       // 大螢幕一定放外接螢幕、控制台一定放筆電螢幕（新人 12-19：瀏覽器視窗剛好在外接螢幕上按開始，結果反過來）
       if (d.screens.length < 2) return plain();
-      var exts = d.screens.filter(function (x) { return x.isInternal === false; }), ints = d.screens.filter(function (x) { return x.isInternal === true; });
+      // 筆電螢幕：isInternal（有些瀏覽器沒給）→ 名稱有 Built-in／內建／Retina／Color LCD → 主螢幕（Mac 通常是筆電）
+      var isLap = function (x) { return x.isInternal === true || (x.isInternal !== false && /built-?in|內建|retina|color lcd/i.test(x.label || "")); };
+      var ints = d.screens.filter(isLap);
+      if (!ints.length) ints = d.screens.filter(function (x) { return x.isPrimary; }).slice(0, 1);
+      var exts = d.screens.filter(function (x) { return ints.indexOf(x) < 0; });
       var pick = exts.filter(function (x) { return !x.isPrimary; })[0] || exts[0] || d.screens.filter(function (x) { return x !== d.currentScreen; })[0];
       if (!pick) return plain();
       var cs = ints[0] || d.screens.filter(function (x) { return x !== pick; })[0];
