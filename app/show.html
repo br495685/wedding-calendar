@@ -107,24 +107,15 @@ body.idle,body.idle *{cursor:none!important}
 #lastDir[hidden]{display:none}
 .dirmsg{font-size:15px;color:#8a7768;margin-bottom:6px}
 .dirmsg.warn{color:#a9484e;font-weight:700}
-#miniCard{display:none}
-body.mini #miniCard{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;position:fixed;inset:0;z-index:9998;background:#f3f8f0;color:#3f6b35;font-size:15px;text-align:center}
-body.mini #miniCard b{font-size:22px}
-body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-radius:10px;border:1px solid #9fc092;background:#fff;color:#3f6b35;cursor:pointer}
-#armGo{position:fixed;inset:0;z-index:9999;width:100%;height:100%;border:0;background:rgba(122,44,50,.94);color:#fff;font:inherit;font-size:64px;font-weight:700;letter-spacing:.12em;cursor:pointer;animation:armP 1.6s ease-in-out infinite}
-#armGo[hidden]{display:none}
-#armGo small{display:block;margin-top:18px;font-size:20px;font-weight:400;letter-spacing:.02em;opacity:.9}
-@keyframes armP{50%{background:rgba(150,58,65,.96)}}
-#readyBox{margin-top:16px;padding:14px 16px;border-radius:14px;background:#eef5ea;border:1px solid #b9d3ae;color:#3f6b35;font-size:15px;line-height:1.6}
-#readyBox b{display:block;font-size:19px}
-#readyBox button{margin-top:8px;font:inherit;font-size:15px;padding:7px 14px;border-radius:10px;border:1px solid #9fc092;background:#fff;color:#3f6b35;cursor:pointer}
+#tabNote{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:#fff4e0;border:1px solid #e3b45a;color:#7a5a3e;font-size:15px;line-height:1.6}
+#tabNote[hidden]{display:none}
+#tabNote button{margin:6px 8px 0 0;font:inherit;font-size:15px;font-weight:700;padding:7px 14px;border-radius:10px;border:0;background:#a9484e;color:#fff;cursor:pointer}
+#tabNote small{color:#9a8270}
 #go{display:block;width:100%;font:inherit;font-size:22px;padding:14px;border-radius:14px;border:0;background:#a9484e;color:#fff;margin-top:16px;cursor:pointer}
 #setup .tip{font-size:15px;color:#8a7768;margin-top:14px}
 </style>
 </head>
 <body>
-<div id="miniCard"><b>✓ 大螢幕檔案選好了</b><span>這個小視窗放著、不要關</span><button type="button" id="miniGo">↗ 放大這個視窗</button></div>
-<button id="armGo" type="button" hidden>▶ 點一下開始投影<small>已經換到「迎賓」了；點畫面任何地方，大螢幕會放到外接螢幕，筆電出現控制台</small></button>
 <div id="stage">
   <div class="layer" id="photos">
     <div class="frame" id="f0"><img alt=""></div>
@@ -149,8 +140,9 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19r</small></h1>
-  <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19u</small></h1>
+  <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
+  <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <button type="button" id="lastDir" hidden></button>
   <div class="dirmsg" id="dirMsg">選了資料夾，影片和音樂會照檔名自動對好；影片對不到可以在該格自己選。</div>
@@ -159,8 +151,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
   <div class="row" data-r="2"><span class="k">2</span><span class="t">開場影片<small>主持人串場完按 2 兩下；播完停在最後畫面，接著一進</small></span><label>改選<input type="file" accept="video/*" data-f="2"></label></div>
   <div class="row" data-r="3"><span class="k">4</span><span class="t">成長感恩MV<small>開席用餐後、二進前，按 4 兩下；播完停在「新人二次進場」</small></span><label>改選<input type="file" accept="video/*" data-f="3"></label></div>
   <div class="row mus" data-r="mus"><span class="k">♪</span><span class="t">音樂（照主持人流程表命名，放在同一個資料夾）<small id="musList">檔名：A迎賓音樂_01_歌名、開場音樂_歌名、流程音樂1_歌名～流程音樂9_歌名、B用餐音樂_01_歌名、D送客音樂_01_歌名（歌單可以放子資料夾「A迎賓音樂」「B用餐音樂」「D送客音樂」，用 01、02 排順序）</small></span></div>
-  <div id="readyBox" hidden><b>✓ 檔案選好了，可以先放著</b><span>這個視窗不要關；要投影時再回來按下面「② 開始投影」</span><button type="button" id="backAdm">↘ 縮小，先回管理頁</button></div>
-  <button id="go" type="button">② ▶ 開始投影到大螢幕</button>
+  <button id="go" type="button">② ▶ 開始迎賓（投影到大螢幕）</button>
   <div class="dirmsg" id="scrMsg">有接外接螢幕（投影機）的話，按開始會直接放到外接螢幕上全螢幕，筆電螢幕會開「控制台」；第一次會問「要允許管理視窗嗎」「要允許彈出式視窗嗎」，都按允許。</div>
   <div class="tip">鍵盤：1 愛情MV・2 開場影片・4 成長感恩MV，都要連按兩下；流程音樂1～9 在筆電「控制台」按・空白鍵 暫停／繼續・Esc 或 0 停掉影片（回到原畫面）・播放中再連按兩下數字＝重播／換片・Q 切到／切回皓柔知多少・F 重新全螢幕（放到外接螢幕）<br>筆電插電、關掉睡眠和通知；重新整理要重選檔案。</div>
 </div></div>
@@ -239,7 +230,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
     var dm = $("dirMsg");
     dm.textContent = miss.length ? "⚠️ 沒對到：" + miss.join("、") + "（可以在那一格自己選）" : "✓ 影片和音樂都對好了，可以按開始";
     dm.className = "dirmsg" + (miss.length ? " warn" : "");
-    filesOk = !!m.mv; $("readyBox").hidden = !filesOk || started;
+    filesOk = !!m.mv;
   }
   // ===== 記住上次的資料夾（新人 12-19：視窗關掉、重新整理、當機後，按一下就能用回同一個資料夾）=====
   // Chrome／Edge：showDirectoryPicker 拿到的資料夾記在這台筆電（IndexedDB）；再用時 Chrome 會問一次「允許讀取」
@@ -285,30 +276,6 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
   var filesOk = false;
   // 管理頁讀這個狀態，顯示「大螢幕：還沒選檔案／檔案已選好／投影中」（新人 12-19：要直覺）
   window.__bs = function () { return { files: filesOk, started: started, step: step }; };
-  // 管理頁按「下一步：迎賓」時叫這個：視窗跳到最前面，整個畫面變一顆「點一下開始投影」（全螢幕一定要在這個視窗點一下，瀏覽器規定）
-  window.__armGo = function () {
-    if (started || !filesOk) return false;
-    growMe(); $("armGo").hidden = false; try { window.focus(); } catch (e) {}
-    return true;
-  };
-  $("armGo").onclick = function () { $("armGo").hidden = true; $("go").click(); };
-  // 新人 12-19：Chrome 不讓網頁把別的視窗叫到前面 → 這個視窗自己縮小到右下角，露出後面的管理頁
-  var bigSz = null;
-  function shrinkMe() {
-    try { if (window.opener && !window.opener.closed) window.opener.focus(); } catch (e) {}
-    try {
-      if (!bigSz) bigSz = { w: window.outerWidth, h: window.outerHeight, x: window.screenX, y: window.screenY };
-      var sw = screen.availWidth, sh = screen.availHeight, sl = screen.availLeft || 0, st = screen.availTop || 0;
-      window.resizeTo(440, 300); window.moveTo(sl + sw - 460, st + sh - 320);
-    } catch (e) {}
-    document.body.classList.add("mini");
-  }
-  function growMe() {
-    document.body.classList.remove("mini");
-    try { if (bigSz) { window.resizeTo(bigSz.w, bigSz.h); window.moveTo(bigSz.x, bigSz.y); } } catch (e) {}
-  }
-  $("backAdm").onclick = shrinkMe;
-  $("miniGo").onclick = growMe; window.__grow = growMe;
 
   // ===== 歌單：照段落換（迎賓 A、開席／問答／敬酒 B、送客／結束 D；其他段落安靜，等流程音樂）；換歌單時先淡出再換 =====
   var CUE = {}, LISTS = { A: [], B: [], D: [] }, LN = { A: "A 迎賓音樂", B: "B 用餐音樂", D: "D 送客音樂" };
@@ -792,7 +759,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
     var keep = bgm.length > 0;
     if (keep) { userPause = false; hush = false; music(true); } else { want = 0; }
     $("bgKeep").hidden = !keep; bgKeepDraw();
-    $("go").textContent = "② ▶ 繼續投影（接著現在的進度）"; $("readyBox").hidden = !filesOk;   // 新人 12-16：再投影時保留進度（進度在伺服器上，不會被清）
+    $("go").textContent = "② ▶ 繼續投影（接著現在的進度）";   // 新人 12-16：再投影時保留進度（進度在伺服器上，不會被清）
     userPause = false; hold = null; force = null; manualQ = null; view = "";
     pad.classList.remove("on"); pad2.classList.remove("on"); document.body.classList.remove("padon", "idle");
     try { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); } catch (e) {}
@@ -804,8 +771,9 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
   $("bgKeepB").onclick = function () { if (want === 1) want = 0; else music(true); bgKeepDraw(); this.blur(); };
   APP._quit = quitShow;
   $("go").onclick = function () {
-    $("armGo").hidden = true; document.body.classList.remove("mini");
     started = true; $("setup").style.display = "none"; $("bgKeep").hidden = true;
+    // 新人 12-19：開始投影＝開始迎賓（還沒開始時，進度一起換到迎賓，賓客手機同時換）
+    if (step === 0) APP.call({ action: "setProgress", step: 1, pw: tpw }, 5).then(function (j) { if (j && j.ok) { step = j.step; apply(); ctlPush(); } }).catch(function () { hint("進度沒換成功：請在控制台按「▶ 開始迎賓」"); });
     goFull();
     try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {}
     document.addEventListener("visibilitychange", function () { try { if (!document.hidden && navigator.wakeLock) navigator.wakeLock.request("screen").catch(function () {}); } catch (e) {} });
