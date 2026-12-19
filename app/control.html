@@ -94,8 +94,26 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .mvol{display:flex;align-items:center;gap:6px;font-size:15px;color:#7a5a3e;margin-left:6px}.mvol input{width:140px;accent-color:#a9484e}.mvol b{min-width:42px;font-weight:600}
 #cDuck.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 .seq button.cur.both{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
-button.qnext{align-self:center;font-size:15px;padding:9px 14px;min-width:0;color:#7a5a3e}
+button.qnext{align-self:center;font-size:15px;padding:9px 14px;width:330px;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#7a5a3e}
 button.qnext.arm{border-color:#a9484e;color:#a9484e}
+/* 新人 12-20：歌名很長時不要把右邊音樂按鈕擠出畫面 */
+.nrow{flex-wrap:wrap;row-gap:12px}.nrow>div:first-child{flex:0 0 auto}
+#bgBox{flex:1 1 200px;min-width:200px}#bgV{white-space:nowrap;overflow:hidden}
+#bgV .mqi{display:inline-block}
+#bgV.mq .mqi{animation:mq var(--mqd,10s) ease-in-out infinite alternate}
+@keyframes mq{0%,15%{transform:translateX(0)}85%,100%{transform:translateX(var(--mq,0))}}
+#playBox{flex:0 0 auto}
+.mctl{flex:0 0 auto;margin-left:auto}
+.qz{position:relative}
+.qjump{position:absolute;right:20px;top:16px;width:300px}
+.qjump p{margin:0 0 6px;font-size:13px;color:#9a8270;text-align:right}
+#qJ{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#qJ button{padding:8px 0;text-align:center;font-size:17px;font-weight:600;border-radius:10px;min-width:0}
+#qJ button.cur{background:#a9484e;border-color:#a9484e;color:#fff}
+#qJ button.done{background:#efebe6;border-color:#e2dcd4;color:#a39888}
+#qJ button.arm{border-color:#a9484e;box-shadow:0 0 0 3px rgba(169,72,78,.25);animation:bl .6s ease infinite alternate}
+@media (max-width:1050px){.qjump{position:static;width:auto;margin-bottom:10px}.qjump p{text-align:left}#qJ{grid-template-columns:repeat(13,1fr)}}
+button{-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -124,6 +142,7 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
 <div id="qBox" style="display:none">
   <h2>皓柔知多少</h2>
   <div class="qz">
+    <div class="qjump"><p>直接出第幾題（點兩下）</p><div id="qJ"></div></div>
     <div class="qst"><span id="qPh"></span><span id="qNum"></span></div>
     <div class="qq" id="qQ"></div>
     <div class="qn"><span id="qNp"></span><span id="qCnt"></span></div>
@@ -152,7 +171,7 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放「接下來」那一顆（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放流程裡閃「接下來」的那一格（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
@@ -174,6 +193,19 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
       return h;
     }).join("");
   }
+  // 新人 12-20：歌名太長、位置不夠時用跑馬燈（來回慢慢捲，兩端停一下）
+  function marquee(el, t) {
+    t = t || "—";
+    if (el.getAttribute("data-t") === t) return;
+    el.setAttribute("data-t", t); el.classList.remove("mq");
+    el.innerHTML = '<span class="mqi"></span>'; el.firstChild.textContent = t;
+    requestAnimationFrame(function () {
+      var sp = el.firstChild, over = sp.scrollWidth - el.clientWidth;
+      if (over > 4) { el.style.setProperty("--mq", (-over - 8) + "px"); el.style.setProperty("--mqd", Math.max(6, over / 25 + 4) + "s"); el.classList.add("mq"); }
+    });
+  }
+  window._mq = marquee;
+  addEventListener("resize", function () { var b = $("bgV"); if (b) { var t = b.getAttribute("data-t"); b.removeAttribute("data-t"); marquee(b, t); } });
   function draw() {
     $("welcome").style.display = S && S.step === 0 ? "block" : "none";
     if (!S) return;
@@ -189,7 +221,7 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
     $("nowV").textContent = S.nowL || "—";
     $("playBox").style.display = S.play ? "" : "none";
     if (S.play) { $("playV").textContent = S.play + (S.paused ? "（暫停中）" : "") + "　" + fmt(S.t) + " / " + fmt(S.d); $("playBar").style.width = (S.d ? Math.min(100, S.t / S.d * 100) : 0) + "%"; }
-    $("bgV").textContent = S.bg; $("bgBox").style.display = S.play ? "none" : "";   // 正在放流程音樂／影片時，背景音樂那格不重複顯示
+    marquee($("bgV"), S.bg); $("bgBox").style.display = S.play && !S.isMv ? "none" : "";   // 正在放流程音樂／影片時，背景音樂那格不重複顯示
     $("hint").textContent = S.hint || "";
     drawCues(); markNext();
     if (!mvDrag && S.mvol != null) { var mv = Math.round(S.mvol * 100); $("mVol").value = mv; $("mVolV").textContent = mv + "%"; }
@@ -198,7 +230,23 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
     if (S.quiz) drawQ(S.quiz);
   }
   var PH = { wait: "等大家加入", q: "作答中", rev: "公布答案", board: "排行榜", end: "最終排名 🏆" }, oArm = false, oT;
+  var jArm = -1, jArmT;
+  function drawJ(Z) {
+    var box = $("qJ"); if (!box) return;
+    if (box.children.length !== Z.n) { var h = ""; for (var i = 0; i < Z.n; i++) h += '<button type="button" data-j="' + i + '">' + (i + 1) + "</button>"; box.innerHTML = h; }
+    [].forEach.call(box.children, function (b, i) {
+      b.classList.toggle("cur", i === Z.q); b.classList.toggle("done", Z.q >= 0 && i < Z.q); b.classList.toggle("arm", i === jArm);
+      b.disabled = !!Z.busy || !!Z.off;
+    });
+  }
+  $("qJ").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-j]"); if (!b) return; b.blur(); e.stopPropagation();
+    var i = +b.getAttribute("data-j");
+    if (jArm !== i) { jArm = i; clearTimeout(jArmT); jArmT = setTimeout(function () { jArm = -1; if (S && S.quiz) drawJ(S.quiz); }, 3000); if (S && S.quiz) drawJ(S.quiz); return; }
+    jArm = -1; send({ qa: "jump", q: i });
+  });
   function drawQ(Z) {
+    if (Z.n) drawJ(Z);
     if (!Z.ph) { $("qPh").textContent = "問答畫面載入中…"; $("qNum").textContent = ""; $("qQ").textContent = ""; $("qNp").textContent = ""; $("qCnt").textContent = ""; $("qOn").style.display = "none"; return; }
     var ph = Z.ph === "q" ? (Z.pre ? "準備出題 " + Z.pre + " 秒" : "作答中・剩 " + Z.left + " 秒") : PH[Z.ph] || Z.ph;
     if (!Z.off && Z.auto && Z.hold) ph += "（⏸ 暫停中）";
@@ -249,7 +297,7 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
     // 「新人進場」「新人二次進場」畫面在開場影片／成長感恩MV 播完會自己出現，接下來直接跳到後面的流程音樂（新人 12-20）
     for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss") && !bs[i].classList.contains("autoscr")) { nb = bs[i]; break; } }
     bs.forEach(function (b, i) { b.classList.toggle("nxt", b === nb); b.classList.toggle("past", i < lastPos && !b.classList.contains("cur") && !b.classList.contains("on")); });   // 已經走過的變灰（新人 12-20）
-    $("nextBar").hidden = !nb || S.step === 0;
+    $("nextBar").hidden = true;   // 新人 12-20：上面那條「接下來」不用了，下面流程裡閃的那格就夠
     if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ").replace(/(流程音樂\d)(?=[^\s・（])/, "$1・");
   }
   function drawCues() {
@@ -312,7 +360,7 @@ button.qnext.arm{border-color:#a9484e;color:#a9484e}
     e.preventDefault();
     if (S && S.quiz && S.quiz.off && (k === "fwd" || k === "prev" || k === " ")) { send({ qa: k === "prev" ? "offP" : "offN" }); return; }   // 離線模式：翻頁＝問答上一步／下一步
     // 新人 12-19：→／↓／翻頁鍵（簡報筆）＝「接下來」那一顆（流程音樂也算），按兩下才動；問答畫面時照舊＝問答下一步
-    if (k === "fwd" && S && !S.quiz && $("seq").querySelector(".nxt")) { $("nextBar").click(); return; }
+    if (k === "fwd" && S && !S.quiz && $("seq").querySelector(".nxt")) { $("seq").querySelector(".nxt").click(); return; }
     send({ k: k });
   }, true);
   send({ hello: 1 });

@@ -487,6 +487,12 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     auto: function () { document.getElementById("qpA").click(); },
     reset: function () { document.getElementById("qpR").click(); },
     offline: function () { goOffline(); },
+    // 新人 12-20：控制台直接選題號（出那一題；自動進行中就從那題接著自動跑）
+    jump: function (q) {
+      if (OFF || cBusy || !(q >= 0 && q < Q.length)) return;
+      cBusy = true; cDraw();
+      APP.call({ action: "qctl", op: "open", q: q, pw: cpw }, 3).then(function (j) { cBusy = false; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); } cDraw(); }).catch(function () { cBusy = false; cDraw(); });
+    },
     offStep: function (d) { if (!OFF) return; if (d > 0 && si < steps.length - 1) { si++; show(); } else if (d < 0 && si > 0) { si--; show(); } } };   // 大螢幕 show.html 的 → ／簡報筆下一頁在問答時交給這裡
   addEventListener("keydown", function (e) {
     var k = e.key;

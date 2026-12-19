@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20k</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20m</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -779,17 +779,19 @@ body.idle,body.idle *{cursor:none!important}
   }
   function ctlState() {
     var cueOn = (!dz.paused || (dz.currentTime > 0 && !dz.ended)) && dzK;
-    var cs = SCR[curScreen()], P = filmNo ? FULLN[UK(filmNo)] : cueOn ? cueLabel(dzK) : "";
+    // 新人 12-20：婚紗MV 在大螢幕上時，控制台也能看到時間、跳到想要的地方
+    var mvOn = !filmNo && !cueOn && (view === "mvonly" || (view === "rot" && sub === "mv")) && !mv.paused && !!mv.duration;
+    var cs = SCR[curScreen()], P = filmNo ? FULLN[UK(filmNo)] : cueOn ? cueLabel(dzK) : mvOn ? "婚紗MV（無聲）" : "";
     var z = step >= 1 && step <= N ? S[step - 1].zh : "", hot = z === "開場" ? ["open"] : z === "進場" ? ["1", "2", "3", "4", "5", "6", "7"] : z === "二進" ? ["8"] : z === "捧花" ? ["9"] : [];
     var L = LISTS[curKey] || [];
-    var el = filmNo ? film : dz, h = $("hint");
+    var el = filmNo ? film : mvOn ? mv : dz, h = $("hint");
     return {
       step: step, steps: S.map(function (x) { return x.zh; }),
       scr: SCR.map(function (x) { return typeof x === "string" ? { k: x, l: FULLN[x] } : { l: x.l }; }),
       cur: curScreen(), sArm: sArm, armed: armed ? UK(armed) : "", playK: filmNo ? UK(filmNo) : "",
       nowL: view === "quiz" ? "皓柔知多少" : cs && cs.l || "", play: P, paused: P ? el.paused : false, t: P ? el.currentTime : 0, d: P ? el.duration || 0 : 0,
       bg: (duck ? "🔉 小聲中・" : "") + (userPause ? "⏸ 暫停中" : bgMuted && !cueOn ? "🔉 背景音樂已淡出（按「歌單下一首」再放）" : cueOn ? "♪ " + cueLabel(dzK) : (want === 1 && !au.paused && L[bi] ? "▶ " + LN[curKey] + "：" + L[bi].n : "🔇 這段沒有歌單")),
-      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, duck: duck, mvol: MV, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
+      cues: ["open", "1", "2", "3", "4", "5", "6", "7", "8", "9"].map(function (k) { return { k: k, l: cueLabel(k), has: !!CUE[k] }; }), cueOn: cueOn ? dzK : "", cueFading: cueOn && dzFade_on() && dz.volume < 0.95, duck: duck, mvol: MV, isMv: mvOn, hot: hot, hint: h.classList.contains("on") ? h.textContent : "", quiz: view === "quiz" ? qState() : null, ws: wsOn()
     };
   }
   function qState() { try { var QC = $("quiz").contentWindow.QCTL; return QC && QC.state ? QC.state() : { ph: "" }; } catch (e) { return { ph: "" }; } }
@@ -817,12 +819,13 @@ body.idle,body.idle *{cursor:none!important}
     if (d.cueStop) { if (!dz.paused || dzK) stopCue(); ctlPush(); return; }
     if (d.skip) { if (started && dz.paused && want) { var wasMuted = bgMuted; bgMuted = false; if (wasMuted) music(true); else nextSong(); } ctlPush(); return; }
     if (d.seekTo != null || d.seekBy != null) {   // 控制台跳時間：正在播的影片，沒有就流程音樂
-      var el = filmNo ? film : (!dz.paused ? dz : null);
+      var el = filmNo ? film : (!dz.paused ? dz : (view === "mvonly" || (view === "rot" && sub === "mv")) ? mv : null);
+      if (el === mv && view === "rot") clearTimeout(mvSegT), mvSegT = setTimeout(function () { if (view !== "rot" || sub !== "mv") return; mvPos = mv.currentTime || 0; startPhotos(); }, MV_SEG);   // 跳過去後從那裡再放 2 分鐘
       if (el && el.duration) { try { el.currentTime = Math.max(0, Math.min(el.duration - 0.5, d.seekTo != null ? d.seekTo * el.duration : el.currentTime + d.seekBy)); } catch (x) {} }
       ctlPush(); return;
     }
     if (d.ws) { if (d.ws === "play") playWhistle(); else stopWhistle(); ctlPush(); return; }
-    if (d.qa) { var QC = null; try { QC = $("quiz").contentWindow.QCTL; } catch (x) {} if (QC && QC.state) { if (d.qa === "next") QC.next(); else if (d.qa === "auto") QC.auto(); else if (d.qa === "reset") QC.reset(); else if (d.qa === "off") QC.offline(); else if (d.qa === "offN") QC.offStep(1); else if (d.qa === "offP") QC.offStep(-1); } }
+    if (d.qa) { var QC = null; try { QC = $("quiz").contentWindow.QCTL; } catch (x) {} if (QC && QC.state) { if (d.qa === "next") QC.next(); else if (d.qa === "auto") QC.auto(); else if (d.qa === "reset") QC.reset(); else if (d.qa === "off") QC.offline(); else if (d.qa === "offN") QC.offStep(1); else if (d.qa === "offP") QC.offStep(-1); else if (d.qa === "jump" && QC.jump) QC.jump(+d.q); } }
     else if (d.c != null) { if (started) pickScreen(d.c); } else if (d.k) handleKey(d.k);
     ctlPush();
   });

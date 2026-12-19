@@ -760,6 +760,13 @@ html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16p
 .rec .rs{margin:4px 0 0;font-size:16px;color:var(--soft);line-height:1.5}
 .rec .rgo{display:block;width:100%;margin:14px 0 0;padding:15px 10px;border:0;border-radius:16px;background:var(--accent);color:#fff;font:inherit;font-size:20px;font-weight:700;letter-spacing:.08em;cursor:pointer;box-shadow:0 6px 14px rgba(169,72,78,.25)}
 .rec .rgo[hidden]{display:none}
+/* 新人 12-20：皓柔知多少時，手指「點」加入按鈕（不是往上滑） */
+.rec .tapf{display:none;position:absolute;right:13%;bottom:-4px;width:52px;height:52px;pointer-events:none;z-index:2}
+.rec.rec-quiz .tapf,.rec.rec-quizlive .tapf{display:block}
+.rec .tapf svg{position:absolute;left:8px;top:6px;width:44px;height:44px;filter:drop-shadow(0 3px 5px rgba(80,30,40,.35));animation:tapF 1.3s ease-in-out infinite;transform-origin:30% 20%}
+.rec .tapf i{position:absolute;left:4px;top:-2px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.75);opacity:0;animation:tapR 1.3s ease-out infinite}
+@keyframes tapF{0%,100%{transform:translate(6px,8px) scale(1)}40%{transform:translate(0,0) scale(.88)}55%{transform:translate(0,0) scale(.88)}}
+@keyframes tapR{0%,35%{opacity:0;transform:scale(.4)}45%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.8)}}
 .rec .rdone{display:block;width:100%;margin:10px 0 0;padding:11px 10px;border:1px solid var(--rose);border-radius:14px;background:#fff;color:var(--accent);font:inherit;font-size:16px;cursor:pointer}
 .rec .rdone[hidden]{display:none}
 .rec .ralt{display:inline-block;margin:12px 0 0;font-size:15px;color:var(--soft);text-decoration:underline;text-underline-offset:3px}

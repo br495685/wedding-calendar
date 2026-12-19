@@ -402,6 +402,7 @@
     function upd() {
       if (!done && window.scrollY > 40) { done = true; try { localStorage.setItem("scrollHintAt", String(Date.now())); } catch (e) {} }
       if (done) { hint.hidden = true; return; }
+      if (/rec-quiz/.test(document.getElementById("rec").className)) { hint.hidden = true; return; }   // 皓柔知多少時改成「點按鈕」的手指
       var r = tiles.getBoundingClientRect(), mo = document.getElementById("recMore"), mb = mo && !mo.hidden ? mo.getBoundingClientRect() : null;
       hint.hidden = !!APP.view || r.top < window.innerHeight - 60 || (!!mb && mb.top > 0 && mb.bottom < window.innerHeight - 10);   // 卡片裡那行「往下滑」看得到就不用
     }
