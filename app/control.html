@@ -49,6 +49,7 @@ button:disabled{opacity:.45;cursor:default}
 .qsm button.arm{color:#a9484e;border-color:#a9484e}
 .qoff{align-self:center;font-size:16px;color:#9a8270}
 h1 .quit{margin-left:auto;font-size:15px;font-weight:500;padding:8px 16px;color:#9a8270}
+h1 .quit.mv+.quit{margin-left:8px}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
 button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
 .cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
@@ -61,7 +62,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 </style>
 </head>
 <body>
-<h1>🎛️ 大螢幕控制台 <small>這個視窗只在筆電上，賓客看不到</small><button class="quit" id="quit" type="button">⏏ 結束投影</button></h1>
+<h1>🎛️ 大螢幕控制台 <small>這個視窗只在筆電上，賓客看不到</small><button class="quit mv" id="mvLap" type="button">💻 搬到筆電螢幕</button><button class="quit" id="quit" type="button">⏏ 結束投影</button></h1>
 <div id="lost">⚠️ 跟大螢幕斷線了：大螢幕那個分頁被關掉或重新整理了。請回到大螢幕那頁按 F，會重新打開控制台。</div>
 <div class="now">
   <div><div class="l">大螢幕現在</div><div class="v" id="nowV">—</div></div>
@@ -194,13 +195,14 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (!wArm) { wArm = true; clearTimeout(wT); wT = setTimeout(function () { wArm = false; draw(); }, 3000); draw(); return; }
     wArm = false; send({ ws: "play" });
   };
+  $("mvLap").onclick = function () { send({ mv: 1 }); };
   $("quit").onclick = function () {   // 按兩下：停掉所有影片音樂、大螢幕退出全螢幕，回到選檔案的設定頁（這個控制台會關掉）
     var b = this; b.blur();
     if (!qArm) { qArm = true; b.classList.add("arm"); b.textContent = "再按一次：結束投影（影片音樂全停）"; clearTimeout(qT); qT = setTimeout(function () { qArm = false; b.classList.remove("arm"); b.textContent = "⏏ 結束投影"; }, 3000); return; }
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
+    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }

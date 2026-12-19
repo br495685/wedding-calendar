@@ -134,7 +134,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19h</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19i</small></h1>
   <div>選好檔案、按開始，之後跟著管理頁的「當天進度」自動換畫面。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <div class="dirmsg" id="dirMsg">選了資料夾，影片和音樂會照檔名自動對好；影片對不到可以在該格自己選。</div>
@@ -631,6 +631,7 @@ body.idle,body.idle *{cursor:none!important}
       var pick = exts.filter(function (x) { return !x.isPrimary; })[0] || exts[0] || d.screens.filter(function (x) { return x !== d.currentScreen; })[0];
       if (!pick) return plain();
       var cs = ints[0] || d.screens.filter(function (x) { return x !== pick; })[0];
+      lapSc = cs;
       var p = el.requestFullscreen({ screen: pick });
       openCtl(cs);   // 筆電自己的螢幕開控制台（同一次點擊，Chrome 允許全螢幕＋開一個視窗）
       return p.catch(function () {
@@ -641,11 +642,14 @@ body.idle,body.idle *{cursor:none!important}
     }).catch(plain);
   }
   // ===== 筆電螢幕上的控制台（control.html；新人 12-16：外接螢幕全螢幕後，筆電上要有地方控制） =====
-  var ctl = null;
+  var ctl = null, lapSc = null;
+  function moveCtl(sc) { if (!ctl || ctl.closed || !sc) return; try { ctl.moveTo(sc.availLeft, sc.availTop); ctl.resizeTo(sc.availWidth, sc.availHeight); ctl.focus(); } catch (e) {} }
   function openCtl(sc) {
-    if (ctl && !ctl.closed) { try { if (sc) { ctl.moveTo(sc.availLeft, sc.availTop); ctl.resizeTo(sc.availWidth, sc.availHeight); } ctl.focus(); } catch (e) {} return; }   // 已經開著：搬回筆電螢幕
+    if (ctl && !ctl.closed) { moveCtl(sc); try { ctl.focus(); } catch (e) {} return; }   // 已經開著：搬回筆電螢幕
     var f = sc ? "popup,left=" + sc.availLeft + ",top=" + sc.availTop + ",width=" + sc.availWidth + ",height=" + sc.availHeight : "popup,width=1100,height=760";
     try { ctl = window.open("control.html", "wctl", f); } catch (e) { ctl = null; }
+    // 新人 12-19：重新整理大螢幕頁後，上次的控制台視窗（同名 wctl）還開在外接螢幕，Chrome 沿用舊視窗不照位置開 → 開完再搬一次
+    if (ctl && sc) { moveCtl(sc); setTimeout(function () { moveCtl(sc); }, 400); }
     if (!ctl) setTimeout(function () { hint("控制台被擋住了：網址列右邊按「允許彈出式視窗」，再按 F"); }, 800);
   }
   function ctlState() {
@@ -668,6 +672,11 @@ body.idle,body.idle *{cursor:none!important}
   addEventListener("message", function (e) {
     var d = e.data; if (!d || !d.wctl || !ctl || e.source !== ctl) return;
     if (d.quit) { quitShow(); return; }
+    if (d.mv) {   // 控制台「💻 搬到筆電螢幕」
+      if (lapSc) moveCtl(lapSc);
+      else if (window.getScreenDetails) window.getScreenDetails().then(function (sd) { var L = sd.screens.filter(function (x) { return x.isInternal === true || /built-?in|內建|retina|color lcd/i.test(x.label || ""); })[0]; if (L) { lapSc = L; moveCtl(L); } }).catch(function () {});
+      return;
+    }
     if (d.cue) { if (started) playCue(d.cue); ctlPush(); return; }
     if (d.cueFade) { if (!dz.paused) fadeDz(); ctlPush(); return; }
     if (d.cueStop) { if (!dz.paused || dzK) stopCue(); ctlPush(); return; }
