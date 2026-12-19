@@ -52,15 +52,23 @@ h1 .quit{margin-left:auto;font-size:15px;font-weight:500;padding:8px 16px;color:
 h1 .quit.mv+.quit{margin-left:8px}
 h1 .quit.arm{color:#fff;background:#a9484e;border-color:#a9484e}
 button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-color:#a9484e;animation:none}button.ws.on{background:#7a5a3e;color:#fff;border-color:#7a5a3e}
-.cues{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
-.cues button{font-size:16px;padding:10px 12px}
-.cues button.hot{border-color:#c9a57a;background:#fffaf1;box-shadow:0 0 0 2px rgba(201,165,122,.35)}
-.cues button.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
-.cues button.miss{opacity:.4}
+.seq button.cue{font-size:15px;padding:9px 10px;background:#f6f1fa;border-color:#d8c8e4;color:#4a3a5a}
+.mctl{align-items:center;margin-bottom:10px}.mctl span{font-size:16px;color:#7a5a3e}.mctl button{min-width:0;font-size:16px;font-weight:500;padding:8px 14px}
+.seq button.cue.hot{border-color:#c9a57a;background:#fffaf1;box-shadow:0 0 0 2px rgba(201,165,122,.35)}
+.seq button.cue.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
+.seq button.cue.miss{opacity:.4}
 .keys{margin-top:20px;font-size:14px;color:#9a8270;line-height:1.8}
 .keys kbd{background:#fff;border:1px solid #e2c9a6;border-radius:5px;padding:0 6px;font-family:inherit}
 #welcome{display:block;width:100%;text-align:center;margin:14px 0 6px;padding:22px 16px;border:0;border-radius:18px;background:linear-gradient(#b85c63,#9e4249);color:#fff;font:inherit;font-size:30px;font-weight:700;letter-spacing:.1em;cursor:pointer;box-shadow:0 6px 18px rgba(158,66,73,.3)}
 #welcome small{display:block;margin-top:6px;font-size:14px;font-weight:400;letter-spacing:0;opacity:.9}
+#nextBar{margin:6px 0 4px;padding:10px 16px;border-radius:14px;background:#fff6e5;border:2px solid #e3b45a;font-size:20px;color:#7a5a3e}
+#nextBar[hidden]{display:none}
+#nextBar{cursor:pointer}#nextBar:hover{background:#ffefcc}
+#nextBar b{color:#a9484e}
+#nextBar small{font-size:14px;color:#9a8270;margin-left:6px}
+.seq button.nxt{border-color:#e3b45a;box-shadow:0 0 0 3px rgba(227,180,90,.45);position:relative;animation:nx 1s ease-in-out infinite alternate}
+.seq button.nxt::before{content:"接下來";position:absolute;top:-10px;left:10px;background:#e3b45a;color:#fff;font-size:12px;padding:0 7px;border-radius:7px;line-height:18px}
+@keyframes nx{to{background:#fff3da}}
 </style>
 </head>
 <body>
@@ -72,6 +80,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <div><div class="l">音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
 </div>
 <div id="hint"></div>
+<div id="nextBar" hidden><span>接下來：</span><b id="nextV"></b><small>（點這條兩下，或按鍵盤 → ／簡報筆翻頁鍵 兩下）</small></div>
 <button id="welcome" type="button" style="display:none">▶ 開始迎賓<small>大螢幕已經投影好了？按這裡，賓客手機和大螢幕一起換到「迎賓」</small></button>
 <div id="qBox" style="display:none">
   <h2>皓柔知多少</h2>
@@ -96,14 +105,13 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     </div>
   </div>
 </div>
-<h2>🎵 流程音樂（點兩下開始播；新人走到定位按「慢慢淡出」）</h2>
-<div class="cues" id="cues"></div>
-<div class="row" style="margin-top:10px">
+<h2>整場流程（照時間順序；畫面、影片、🎵 流程音樂都在這裡，點兩下才動）</h2>
+<div class="row mctl">
+  <span>🎵 音樂：</span>
   <button id="cFade" type="button">🔉 慢慢淡出</button>
   <button class="stop" id="cStop" type="button">■ 停音樂</button>
   <button id="cSkip" type="button">⏭ 歌單下一首</button>
 </div>
-<h2>照時間順序（點兩下才換；影片點兩下就開始播）</h2>
 <div class="seq" id="seq"></div>
 <h2>補救</h2>
 <div class="row">
@@ -111,25 +119,32 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd>／翻頁鍵＝放「接下來」那一顆（按兩下）、<kbd>←</kbd> 回上一個畫面（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、流程音樂用上面的按鈕、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
   var S = null, last = 0, built = "";
   function send(m) { try { if (window.opener && !window.opener.closed) window.opener.postMessage(Object.assign({ wctl: 1 }, m), "*"); } catch (e) {} }
   function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }
-  function build(scr) {
-    var key = JSON.stringify(scr); if (key === built) return; built = key;
+  // 新人 12-19：畫面／影片和流程音樂分兩區不直覺 → 合成一條，照主持人流程表的順序（音樂插在該段畫面後面）
+  var AFTER = [[/^迎賓/, ["open"]], [/^新人進場/, ["1", "2", "3", "4", "5", "6", "7"]], [/^新人二次進場/, ["8"]], [/^捧花/, ["9"]]];
+  function build(scr, cues) {
+    var key = JSON.stringify(scr) + JSON.stringify(cues || []); if (key === built) return; built = key;
+    var cm = {}; (cues || []).forEach(function (c) { cm[c.k] = c; });
     $("seq").innerHTML = scr.map(function (x, i) {
-      return x.k ? '<button class="med" data-k="' + x.k + '"><b>' + x.k + "</b>" + x.l + "</button>"
+      var h = x.k ? '<button class="med" data-k="' + x.k + '"><b>' + x.k + "</b>" + x.l + "</button>"
         : '<button data-c="' + i + '">' + x.l + "</button>";
+      if (!x.k) AFTER.forEach(function (a) {
+        if (a[0].test(x.l)) a[1].forEach(function (k) { var c = cm[k]; if (c) h += '<button class="cue" data-cue="' + k + '">' + c.l + "</button>"; });
+      });
+      return h;
     }).join("");
   }
   function draw() {
     $("welcome").style.display = S && S.step === 0 ? "block" : "none";
     if (!S) return;
-    build(S.scr);
-    [].forEach.call($("seq").children, function (b) {
+    build(S.scr, S.cues);
+    [].forEach.call($("seq").querySelectorAll("[data-c],[data-k]"), function (b) {
       var c = b.getAttribute("data-c"), k = b.getAttribute("data-k");
       b.classList.toggle("cur", c != null ? +c === S.cur && !S.play : k === S.playK);
       b.classList.toggle("arm", c != null ? +c === S.sArm : k === S.armed);
@@ -139,7 +154,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (S.play) { $("playV").textContent = S.play + (S.paused ? "（暫停中）" : "") + "　" + fmt(S.t) + " / " + fmt(S.d); $("playBar").style.width = (S.d ? Math.min(100, S.t / S.d * 100) : 0) + "%"; }
     $("bgV").textContent = S.bg;
     $("hint").textContent = S.hint || "";
-    drawCues();
+    drawCues(); markNext();
     $("qBox").style.display = S.quiz ? "" : "none";
     if (S.quiz) drawQ(S.quiz);
   }
@@ -166,22 +181,35 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     $("qTop").innerHTML = !Z.off && Z.top && Z.top.length && Z.ph !== "wait" ? "目前前 " + Z.top.length + " 名：" + Z.top.map(function (x, i) { return (i + 1) + ". <b>" + String(x[0]).replace(/[<>&]/g, "") + "</b> " + x[1]; }).join("　") : "";
   }
   var cArm = "", cArmT;
+  // ===== 「接下來」提示（新人 12-19：馬上要接著放的要有提醒）=====
+  // 整條流程照順序；目前位置＝現在的畫面、正在放／剛放完的影片或流程音樂，取最後面的；下一顆閃
+  var lastPos = -1, lastCur = null;
+  $("nextBar").onclick = function () { var b = $("seq").querySelector(".nxt"); if (b) b.click(); };
+  function markNext() {
+    var bs = [].slice.call($("seq").querySelectorAll("button")); if (!bs.length) return;
+    var pos = function (sel) { var b = $("seq").querySelector(sel); return b ? bs.indexOf(b) : -1; };
+    var curPos = S.cur != null ? pos('[data-c="' + S.cur + '"]') : -1;
+    if (S.cur !== lastCur) { lastCur = S.cur; lastPos = curPos; }   // 換畫面（往前或往後）：從這個畫面算起
+    if (curPos > lastPos) lastPos = curPos;
+    if (S.playK) lastPos = Math.max(lastPos, pos('[data-k="' + S.playK + '"]'));
+    if (S.cueOn) lastPos = Math.max(lastPos, pos('[data-cue="' + S.cueOn + '"]'));
+    var nb = null;
+    for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss")) { nb = bs[i]; break; } }
+    bs.forEach(function (b) { b.classList.toggle("nxt", b === nb); });
+    $("nextBar").hidden = !nb || S.step === 0;
+    if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ");
+  }
   function drawCues() {
     if (!S || !S.cues) return;
-    var key = S.cues.map(function (c) { return c.k + c.has; }).join();
-    if ($("cues").getAttribute("data-k") !== key) {
-      $("cues").setAttribute("data-k", key);
-      $("cues").innerHTML = S.cues.map(function (c) { return '<button type="button" data-cue="' + c.k + '">' + c.l + (c.has ? "" : "（沒有檔案）") + "</button>"; }).join("");
-    }
-    [].forEach.call($("cues").children, function (b) {
+    [].forEach.call($("seq").querySelectorAll("[data-cue]"), function (b) {
       var k = b.getAttribute("data-cue"), c = S.cues.filter(function (x) { return x.k === k; })[0];
       b.classList.toggle("hot", S.hot.indexOf(k) >= 0); b.classList.toggle("on", S.cueOn === k); b.classList.toggle("miss", !c.has);
       b.classList.toggle("arm", cArm === k && S.cueOn !== k);
-      b.textContent = (S.cueOn === k ? "♪ " : cArm === k ? "再按一次：" : "") + c.l + (c.has ? "" : "（沒有檔案）");
+      b.textContent = (S.cueOn === k ? "♪ " : cArm === k ? "再按一次：" : "🎵 ") + c.l + (c.has ? "" : "（沒有檔案）");
     });
   }
-  $("cues").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return; b.blur();
+  $("seq").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-cue]"); if (!b) return; b.blur();
     var k = b.getAttribute("data-cue");
     if (S && S.cueOn === k) return;
     if (cArm !== k) { cArm = k; clearTimeout(cArmT); cArmT = setTimeout(function () { cArm = ""; drawCues(); }, 3000); drawCues(); return; }
@@ -207,7 +235,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.closest("#cues") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
+    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.hasAttribute("data-cue") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }
@@ -223,6 +251,8 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (!k) return;
     e.preventDefault();
     if (S && S.quiz && S.quiz.off && (k === "fwd" || k === "prev" || k === " ")) { send({ qa: k === "prev" ? "offP" : "offN" }); return; }   // 離線模式：翻頁＝問答上一步／下一步
+    // 新人 12-19：→／↓／翻頁鍵（簡報筆）＝「接下來」那一顆（流程音樂也算），按兩下才動；問答畫面時照舊＝問答下一步
+    if (k === "fwd" && S && !S.quiz && $("seq").querySelector(".nxt")) { $("nextBar").click(); return; }
     send({ k: k });
   }, true);
   send({ hello: 1 });

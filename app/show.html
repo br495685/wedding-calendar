@@ -149,7 +149,7 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19p</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-19q</small></h1>
   <div>分兩步：<b>① 先選檔案</b>（可以很早就選好放著）→ <b>② 要投影時再按「開始投影」</b>。投影後賓客手機不會變，要按「開始迎賓」才會換。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
   <button type="button" id="lastDir" hidden></button>
@@ -366,9 +366,11 @@ body.mini #miniCard button{font:inherit;font-size:15px;padding:8px 16px;border-r
     hint("♪ " + cueLabel(k) + "（控制台可淡出、停）"); setTimeout(function () { if (!dz.paused) hint(""); }, 4000);
   }
   // 進度一換到「開場」就自動放開場音樂（主持人上台）；已經在放、或正在播影片就不重來
+  // 往前換到這幾段時自動放（新人 12-19：開場→開場音樂；二進→流程音樂8 跳舞；捧花→流程音樂9；其他看主持人節奏，用控制台按）
   function autoEnter(prev) {
-    if (!started || prev >= ST.open || step !== ST.open || filmNo || !dz.paused || !CUE.open) return;
-    playCue("open");
+    var k = step === ST.open ? "open" : step === ST.enter2 ? "8" : step === ST.bouquet ? "9" : "";
+    if (!k || !started || prev >= step || filmNo || !dz.paused || !CUE[k]) return;
+    playCue(k);
   }
   function fadeDz() {   // 慢慢收掉（約 3 秒）：新人走到定位、主持人要講話時
     clearInterval(dzFade);
