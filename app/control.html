@@ -61,7 +61,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 <div class="now">
   <div><div class="l">大螢幕現在</div><div class="v" id="nowV">—</div></div>
   <div id="playBox" style="display:none"><div class="l">正在播</div><div class="v red" id="playV"></div><div class="bar"><i id="playBar"></i></div></div>
-  <div><div class="l">背景音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
+  <div><div class="l">音樂</div><div class="v" id="bgV" style="font-size:20px">—</div></div>
 </div>
 <div id="hint"></div>
 <div id="qBox" style="display:none">
@@ -87,15 +87,15 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     </div>
   </div>
 </div>
-<h2>照時間順序（點兩下才換；影片／音樂點兩下就開始播）</h2>
+<h2>照時間順序（點兩下才換；影片點兩下就開始播；音樂由音控放）</h2>
 <div class="seq" id="seq"></div>
 <h2>補救</h2>
 <div class="row">
-  <button class="stop" data-k="escape">■ 停（影片／音樂）</button>
+  <button class="stop" data-k="escape">■ 停（影片）</button>
   <button data-k=" ">⏯ 暫停／繼續</button>
   <button data-k="m">回婚紗MV輪播</button>
 </div>
-<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd>～<kbd>5</kbd> 播影片音樂（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
+<div class="keys">鍵盤、簡報筆在這個視窗一樣能用：<kbd>→</kbd><kbd>←</kbd>／翻頁鍵 照順序走（按兩下）、<kbd>1</kbd> <kbd>2</kbd> <kbd>4</kbd> 播影片（按兩下）、<kbd>空白鍵</kbd> 暫停、<kbd>0</kbd> 停、<kbd>M</kbd> 回婚紗MV、<kbd>W</kbd> 吹口哨備用錄音（按兩下）<br>大螢幕跳出全螢幕的話：把滑鼠移到大螢幕上點一下，再按 <kbd>F</kbd></div>
 <script>
 (function () {
   var $ = function (i) { return document.getElementById(i); };
