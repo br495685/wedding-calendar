@@ -19,6 +19,8 @@ h1 small{font-size:14px;color:#9a8270;font-weight:400}
 .now .v{font-size:22px;font-weight:700;color:#4a3426;margin-top:2px}
 .now .v.red{color:#a9484e}
 .bar{height:8px;background:#f0e4d4;border-radius:4px;margin-top:8px;overflow:hidden;width:260px}
+#seekBar{height:16px;border-radius:8px;width:420px;cursor:pointer}
+.seekrow{display:flex;gap:8px;align-items:center;margin-top:8px}.seekrow button{font-size:14px;padding:5px 10px;border-radius:10px}.seekrow small{font-size:13px;color:#9a8270}
 .bar i{display:block;height:100%;background:#a9484e;width:0}
 #hint{min-height:30px;margin-top:12px;font-size:20px;color:#a9484e;font-weight:600}
 h2{font-size:15px;color:#9a8270;font-weight:500;margin:18px 0 8px}
@@ -80,6 +82,9 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .pst span{display:block;margin-top:5px;font-size:16px;color:#b7a48f;letter-spacing:.1em}
 .pst.done span{color:#7a5a3e}.pst.cur span{color:#a9484e;font-weight:700}
 .pnote{position:absolute;right:0;top:-12px;background:#fff;padding:0 8px;font-size:14px;color:#9a8270}
+.seq button.past{background:#efebe6;border-color:#e2dcd4;color:#a39888}
+.seq button.past b{background:#b9aea0}
+.seq button.past::after{content:" ✓";color:#a39888}
 </style>
 </head>
 <body>
@@ -89,7 +94,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
   <div id="prog"></div>
   <div class="nrow">
     <div><div class="l">大螢幕畫面</div><div class="v" id="nowV">—</div></div>
-    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="bar"><i id="playBar"></i></div></div>
+    <div id="playBox" style="display:none"><div class="l">正在放</div><div class="v red"><span id="playV"></span></div><div class="bar" id="seekBar" title="點進度條跳到那裡"><i id="playBar"></i></div><div class="seekrow"><button type="button" data-sk="-10">⏪ 10 秒</button><button type="button" data-sk="10">10 秒 ⏩</button><small>點進度條可以跳到那裡</small></div></div>
     <div id="bgBox"><div class="l">背景音樂</div><div class="v" id="bgV">—</div></div>
   </div>
 </div>
@@ -222,7 +227,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     if (S.cueOn) lastPos = Math.max(lastPos, pos('[data-cue="' + S.cueOn + '"]'));
     var nb = null;
     for (var i = lastPos + 1; i < bs.length; i++) { if (!bs[i].classList.contains("miss")) { nb = bs[i]; break; } }
-    bs.forEach(function (b) { b.classList.toggle("nxt", b === nb); });
+    bs.forEach(function (b, i) { b.classList.toggle("nxt", b === nb); b.classList.toggle("past", i < lastPos && !b.classList.contains("cur") && !b.classList.contains("on")); });   // 已經走過的變灰（新人 12-20）
     $("nextBar").hidden = !nb || S.step === 0;
     if (nb) $("nextV").textContent = nb.textContent.replace(/^(🎵 |♪ |再按一次：)/, "").replace(/^(\d)(?=\D)/, "$1 ");
   }
@@ -255,6 +260,9 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     wArm = false; send({ ws: "play" });
   };
   $("mvLap").onclick = function () { send({ mv: 1 }); };
+  // 跳到影片／音樂的某個時間（新人 12-20）：點進度條，或 ±10 秒
+  $("seekBar").onclick = function (e) { var r = this.getBoundingClientRect(); send({ seekTo: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) }); };
+  [].forEach.call(document.querySelectorAll("[data-sk]"), function (b) { b.onclick = function () { this.blur(); send({ seekBy: +this.getAttribute("data-sk") }); }; });
   $("welcome").onclick = function () { send({ welcome: 1 }); this.disabled = true; var b = this; setTimeout(function () { b.disabled = false; }, 3000); };
   $("quit").onclick = function () {   // 按兩下：停掉所有影片音樂、大螢幕退出全螢幕，回到選檔案的設定頁（這個控制台會關掉）
     var b = this; b.blur();
@@ -262,7 +270,7 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
     send({ quit: 1 });
   };
   document.body.addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.hasAttribute("data-cue") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
+    var b = e.target.closest("button"); if (!b || b.hasAttribute("data-sk") || b.id === "quit" || b.id === "mvLap" || b.id === "welcome" || b.id === "qW" || b.hasAttribute("data-cue") || /^c(Fade|Stop|Skip)$/.test(b.id)) return;
     var qa = b.getAttribute("data-qa");
     if (qa === "off" && !oArm) { oArm = true; clearTimeout(oT); oT = setTimeout(function () { oArm = false; draw(); }, 3000); draw(); b.blur(); return; }
     if (qa) { oArm = false; send({ qa: qa }); }
