@@ -393,15 +393,19 @@
   // ---------- 換頁：#/wish …（#my 是語言，不是頁面） ----------
   var VIEWS = { wish: "wishView", capsule: "wishView", seat: "seatView", frame: "frameView", gacha: "gachaView", photo: "photoView", quiz: "quizView", menu: "menuView" };
   APP.viewHooks = [];
-  // 首頁還沒滑到下面的功能時：右下角小圓鈕「👆 往下滑」（像喜帖的手指；新人 12-19）
-  // 滑動中先藏起來，停下來 0.8 秒後、還沒看到下面的功能格才再出現；點了直接捲下去
+  // 首頁還沒滑到下面的功能時：跟喜帖網站一樣的手指往上滑動畫（新人 12-20）
   (function () {
-    var hint = document.getElementById("scrollHint"), tiles = document.getElementById("tiles"), moving = false, mvT;
+    // 新人 12-20：只是提醒「下面還有東西」，跟喜帖一樣：停在最上面才出現，滑過一次就不再出現
+    // 半小時最多提醒一次（新人 12-20）：滑過一次就記下時間，30 分鐘內重開首頁不再出現
+    var hint = document.getElementById("scrollHint"), tiles = document.getElementById("tiles"), done = false;
+    try { done = Date.now() - Number(localStorage.getItem("scrollHintAt") || 0) < 30 * 60 * 1000; } catch (e) {}
     function upd() {
+      if (!done && window.scrollY > 40) { done = true; try { localStorage.setItem("scrollHintAt", String(Date.now())); } catch (e) {} }
+      if (done) { hint.hidden = true; return; }
       var r = tiles.getBoundingClientRect(), mo = document.getElementById("recMore"), mb = mo && !mo.hidden ? mo.getBoundingClientRect() : null;
-      hint.hidden = !!APP.view || moving || r.top < window.innerHeight - 60 || (!!mb && mb.top > 0 && mb.bottom < window.innerHeight - 10);   // 卡片裡那行「往下滑」看得到就不用
+      hint.hidden = !!APP.view || r.top < window.innerHeight - 60 || (!!mb && mb.top > 0 && mb.bottom < window.innerHeight - 10);   // 卡片裡那行「往下滑」看得到就不用
     }
-    window.addEventListener("scroll", function () { moving = true; hint.hidden = true; clearTimeout(mvT); mvT = setTimeout(function () { moving = false; upd(); }, 800); }, { passive: true });
+    window.addEventListener("scroll", upd, { passive: true });
     window.addEventListener("resize", upd);
     APP.viewHooks.push(function () { setTimeout(upd, 50); });
     APP.scrollHintUpd = upd;

@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20e</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20f</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -351,6 +351,8 @@ body.idle,body.idle *{cursor:none!important}
   function autoEnter(prev) {
     if (prev !== step && bgMuted) { bgMuted = false; music(true); }   // 換段：淡出的背景音樂恢復
     var k = step === ST.open ? "open" : step === ST.enter2 ? "8" : step === ST.bouquet ? "9" : "";
+    // 新人 12-20：換到有歌單的段落（開席用餐、問答、敬酒、送客…）時，上一段的流程音樂還在放 → 慢慢淡出，歌單接著進來
+    if (!k && prev !== step && started && !dz.paused && dzK && listFor(step)) { clearTimeout(cueWait); cuePend = false; fadeDz(); }
     // 二進／捧花：前一首流程音樂還沒放完也直接換（新人站好就要跳舞音樂）
     if (!k || !started || prev >= step || filmNo || (k === "open" && !dz.paused) || !CUE[k] || dzK === k) return;
     playCue(k);
