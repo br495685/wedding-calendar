@@ -226,6 +226,8 @@ body{display:flex;flex-direction:column;min-height:100vh;padding:12px 20px 10px;
 .nhead{display:flex;align-items:flex-start;gap:10px}.nhead .nt{flex:1 1 auto;min-width:0}
 .nhead .fix{margin:0;padding:0;flex:0 0 auto;flex-wrap:nowrap}
 .nhead .fix button{font-size:12.5px;padding:5px 9px}
+#qRMsg{margin-top:6px;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700;line-height:1.4;max-width:330px}
+#qRMsg.busy{background:#f3eee7;color:#7a6a58}#qRMsg.ok{background:#e6f3e8;color:#2f7a45;border:1px solid #9fd0ab}#qRMsg.fail{background:#fbe9ea;color:#a9484e;border:1px solid #e3a9ad}
 </style>
 </head>
 <body>
@@ -293,6 +295,7 @@ body{display:flex;flex-direction:column;min-height:100vh;padding:12px 20px 10px;
         <button data-qa="reset" id="qR">↺ 從頭來過</button>
         <button data-qa="off" id="qO">📴 網路斷了：離線模式</button>
       </div>
+      <div id="qRMsg"></div>
     </div>
   </div>
 </div>
@@ -408,6 +411,8 @@ body{display:flex;flex-direction:column;min-height:100vh;padding:12px 20px 10px;
     var a = $("qA"); a.style.display = Z.a ? "" : "none"; a.textContent = Z.busy ? "處理中…" : /開始/.test(Z.a || "") ? "▶ 開始（按一下，之後自動播放）" : Z.a; a.disabled = Z.busy;
     var n = $("qN"); n.textContent = Z.busy ? "處理中…" : !Z.nx ? "問答結束" : Z.arm ? "再按一次：" + Z.nx : "⏭ " + Z.nx + "（要快轉時才按，按兩下）"; n.disabled = !Z.nx || Z.busy; n.classList.toggle("arm", Z.arm);
     var r = $("qR"); r.textContent = Z.rArm ? "再按一次：從第 1 題重來（分數名單全清）" : "↺ 從頭來過"; r.classList.toggle("arm", Z.rArm); r.style.display = Z.off ? "none" : "";
+    var rm = $("qRMsg"); rm.className = Z.rRes || ""; rm.style.display = Z.rRes && !Z.off ? "" : "none";
+    rm.textContent = Z.rRes === "busy" ? "重置中…" : Z.rRes === "ok" ? "✓ 已從頭來過：分數和名單清空，大螢幕回到「等大家加入」。請主持人請大家再加入一次" : Z.rRes === "fail" ? "✗ 沒有重置成功（可能網路不穩），請再按兩下「從頭來過」" : "";
     $("qO").style.display = Z.off ? "none" : ""; $("qO").textContent = oArm ? "再按一次：切離線模式（不計分）" : "📴 網路斷了：切離線模式"; $("qO").classList.toggle("arm", oArm);
     $("qWRow").style.display = Z.live || S.ws ? "" : "none";
     var w = $("qW"); w.classList.toggle("on", !!S.ws); w.classList.toggle("arm", wArm && !S.ws);

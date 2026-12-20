@@ -471,8 +471,19 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
     var b = this; cShow();
     if (!rArm) { rArm = true; b.classList.add("arm"); b.textContent = "再按一次：從第 1 題重來"; clearTimeout(rT); rT = setTimeout(function () { rArm = false; b.classList.remove("arm"); b.textContent = "↺ 從頭來過"; }, 3000); return; }
     rArm = false; clearTimeout(rT); b.classList.remove("arm"); b.textContent = "處理中…";
-    APP.call({ action: "qctl", op: "reset", all: "1", pw: cpw }, 3).then(function (j) { b.textContent = "↺ 從頭來過"; if (j && j.ok) { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); cDraw(); } }).catch(function () { b.textContent = "↺ 從頭來過"; });
+    // 新人 12-20：重跑常常畫面沒重置 → 確認伺服器真的回到「等大家加入」，沒成功自動再試一次，結果回報給控制台
+    rRes = "busy"; clearTimeout(rResT);
+    var tries = 0;
+    (function go() {
+      tries++;
+      APP.call({ action: "qctl", op: "reset", all: "1", pw: cpw }, 3).then(function (j) {
+        if (j && j.ok && j.ph === "wait") { st = j; shown = [j.seq, j.ph, j.q].join("|"); render(); cDraw(); done("ok"); }
+        else if (tries < 2) setTimeout(go, 800); else done("fail");
+      }).catch(function () { if (tries < 2) setTimeout(go, 800); else done("fail"); });
+    })();
+    function done(r) { b.textContent = "↺ 從頭來過"; rRes = r; clearTimeout(rResT); rResT = setTimeout(function () { rRes = ""; }, r === "ok" ? 15000 : 30000); }
   };
+  var rRes = "", rResT;
   window.QCTL = { next: function () { var r = cGo(); cShow(); return r; }, ph: function () { return OFF ? "off" : st ? st.ph : ""; },
     // 筆電控制台（control.html，新人 12-16：控制台問答能控的太少）：狀態＋開始／暫停／繼續、下一步、從頭來過、離線模式
     state: function () {
@@ -481,7 +492,7 @@ h1 small{display:block;font-family:'Noto Sans Myanmar',sans-serif;font-weight:40
       return { ph: st.ph, q: q, n: Q.length, zh: qd ? qd.zh : "", np: st.np || 0, cnt: st.cnt || 0,
         pre: st.ph === "q" && now() < st.t0 ? Math.ceil((st.t0 - now()) / 1000) : 0,
         left: st.ph === "q" && now() >= st.t0 ? Math.max(0, Math.ceil((st.t0 + st.lim - now()) / 1000)) : 0,
-        live: !!(st.ph === "rev" && qd && qd.rev && qd.rev.live), auto: !!st.auto, hold: !!st.hold, a: A ? A.t : "", nx: nx ? nx.t.replace(" ▶", "") : "", arm: !!cArm, busy: cBusy, rArm: rArm, off: OFF, offAt: OFF ? si + 1 : 0, offN: OFF ? steps.length : 0,
+        live: !!(st.ph === "rev" && qd && qd.rev && qd.rev.live), auto: !!st.auto, hold: !!st.hold, a: A ? A.t : "", nx: nx ? nx.t.replace(" ▶", "") : "", arm: !!cArm, busy: cBusy, rArm: rArm, rRes: rRes, off: OFF, offAt: OFF ? si + 1 : 0, offN: OFF ? steps.length : 0,
         top: (st.top || []).slice(0, 5).map(function (x) { return [x[0], x[1]]; }) };
     },
     auto: function () { document.getElementById("qpA").click(); },
