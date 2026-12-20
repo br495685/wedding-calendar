@@ -89,8 +89,11 @@ button.ws{background:#fbf3e6}button.ws.arm{background:#a9484e;color:#fff;border-
 .seq button.past,.seq button.cue.past,.seq button.cue.past.hot,.seq button.med.past{background:#efebe6;border-color:#e2dcd4;color:#a39888;box-shadow:none}
 .seq button.past b{background:#b9aea0}
 .seq button.past::after{content:none}
-.seq button.autoscr{border-style:dashed}
-.seq button.autoscr small{display:inline;font-size:11px;color:#a39888;margin-left:4px}
+.seq button.autoscr{border:2.5px dashed #b98a4e;background:repeating-linear-gradient(135deg,#fff 0 10px,#fbf3e6 10px 20px)}   /* 新人 12-20：虛線看不出來 → 加粗、加斜紋、字變清楚 */
+.seq button.autoscr small{display:block;margin:2px 0 0;font-size:12px;font-weight:700;color:#8a5a2e}
+.seq button.autoscr.past{background:#efebe6;border-color:#d8cfc4}.seq button.autoscr.past small{color:#b9aea0}
+.seq button.autoscr.cur{background:#a9484e}
+.seq button.autoscr.cur small{color:#fff}
 .mvol{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-size:15px;color:#7a5a3e;margin-right:10px}.mvol input{width:180px;accent-color:#a9484e}.mvol b{min-width:42px;font-weight:600}
 #cDuck.on{background:#7a5a3e;border-color:#7a5a3e;color:#fff}
 .seq button.cur.both{background:#a9484e;border-color:#a9484e;color:#fff}   /* 新人 12-20：同時在跑也一樣酒紅 */
@@ -312,7 +315,7 @@ body{display:flex;flex-direction:column;min-height:100vh;padding:12px 20px 10px;
     var cm = {}; (cues || []).forEach(function (c) { cm[c.k] = c; });
     $("seq").innerHTML = scr.map(function (x, i) {
       var h = x.k ? '<button class="med" data-k="' + x.k + '"><b>' + x.k + "</b>" + x.l + "</button>"
-        : /^新人(二次)?進場/.test(x.l) ? '<button class="autoscr" data-c="' + i + '">' + x.l + "<small>影片播完自動出現</small></button>"
+        : /^新人(二次)?進場/.test(x.l) ? '<button class="autoscr" data-c="' + i + '">' + x.l + "<small>⏬ 影片播完自動出現，不用按</small></button>"
         : '<button data-c="' + i + '">' + x.l + "</button>";
       if (!x.k) AFTER.forEach(function (a) {
         if (a[0].test(x.l)) a[1].forEach(function (k) { var c = cm[k]; if (c) h += '<button class="cue" data-cue="' + k + '">' + String(c.l).replace("・", "<br>") + "</button>"; });
