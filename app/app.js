@@ -166,7 +166,7 @@
     if (!qt.classList.contains("live")) qt.querySelector(".s").textContent = T(after ? "題目回顧" : "婚禮當天現場玩");
     if (after && !memoFetched) { memoFetched = true; memoCount(); }
     var la = document.getElementById("lineAdd"); if (la) la.hidden = /\bLine\//i.test(navigator.userAgent);   // 在 LINE 裡打開的，多半已經是好友
-    document.querySelector(".mbooth").hidden = !(APP.MENU && (isDay() || APP.tester()));
+    document.querySelector(".mbooth").hidden = !(APP.MENU && (new Date(APP.now() + 288e5).toISOString().slice(0, 10) >= (APP.MENU_FROM || APP.WEDDING_DAY) || APP.tester()));   // 12-21 新人：3 月起就出現
   }
   function memoCount() {
     var el = document.getElementById("memoCnt"), w = null, p = null;
@@ -226,7 +226,7 @@
     }
     if (z === "開場") return { k: "wish", t: "寫一句祝福給新人 ✍️", s: "會出現在祝福牆上", go: "wish", b: "寫祝福 ▶", alt: "也可以：繼續抽皓柔扭蛋", altGo: "gacha" };
     if (z === "進場") return { k: "enter", t: "請大家看入口 ✨", s: "新人進場囉！手機先放一邊 ♡" };
-    if (z === "開席") return { k: "flip", t: "小卡變身了！↻", s: "回扭蛋看看，哪幾張換了新樣子", go: "gacha", b: "看小卡 ▶", alt: "也可以：拍照傳到婚禮 LINE", altGo: "line" };
+    if (z === "開席") return { k: "flip", t: "小卡變身了！↻", s: "回扭蛋看看，哪幾張換了新樣子", go: "gacha", b: "看小卡 ▶", alt: APP.MENU ? "也可以：看今天的菜單 🍽️" : "也可以：拍照傳到婚禮 LINE", altGo: APP.MENU ? "menu" : "line" };   // 12-21 新人：開席順便提示菜單
     if (z === "敬酒") return { k: "frame", t: "拍張新人合照 📸", s: "新人來敬酒時，跟新人一起拍", go: "frame", b: "拍合照 ▶", alt: "也可以：看照片牆", altGo: "photo" };
     if (z === "二進") return { k: "dance", t: "請大家看入口 ✨", s: "新人要二次進場囉！手機先放一邊 ♡" };
     if (z === "捧花") return { k: "bouquet", t: "捧花傳承 💐", s: "請看台上，看看誰接到幸福 ♡" };

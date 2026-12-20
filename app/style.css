@@ -726,12 +726,19 @@ html.my .qrvh,html.my .qrvrev p{font-family:'Noto Sans Myanmar',sans-serif;lette
 html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;font-size:15px;line-height:1.7}
 /* 婚宴菜單 */
 .menucard{padding:22px 18px 18px;text-align:center}
-.menucard .msec{margin:18px 0 6px;font-size:13px;letter-spacing:.3em;color:var(--gold);font-family:'Cinzel',serif}
+.menucard .mimg{display:block;margin:-6px -6px 6px;border-radius:10px;overflow:hidden;box-shadow:0 4px 14px rgba(110,40,45,.18)}
+.menucard .mimg img{display:block;width:100%;height:auto}
+.menucard .mtxt{margin:16px 0 0;font-size:13px;color:var(--soft);letter-spacing:.2em}
+.menucard .msec{display:flex;align-items:center;gap:10px;margin:20px 0 4px;font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:17px;font-weight:700;letter-spacing:.35em;color:#a9484e}
+.menucard .msec i{flex:1;height:1px;background:#c9a86a}
+.menucard .msec span{padding-left:.35em}
+.menucard .mtxt+.msec{margin-top:8px}
 .menucard .msec:first-child{margin-top:0}
-.menucard .dish{margin:0;padding:9px 0;border-bottom:1px dashed var(--line);font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;color:var(--ink);line-height:1.5}
-.menucard .dish small{display:block;font-family:'Noto Serif TC',serif;font-size:13px;color:var(--soft);margin-top:2px}
-.menucard .mnote{margin:16px 0 0;font-size:12px;color:var(--soft)}
+.menucard .dish{margin:0;padding:10px 0;border-bottom:1px dashed var(--line);font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:20px;color:#5a2a2e;line-height:1.5}
+.menucard .dish:last-child{border-bottom:0}
+.menucard .dish small{display:block;font-family:'Noto Serif TC',serif;font-size:15px;color:var(--soft);margin-top:3px;line-height:1.6}
 .menucard .mwait{margin:10px 0;font-size:17px;color:var(--soft);line-height:1.7}
+html.my .menucard .msec{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-size:16px}html.my .menucard .msec span{padding-left:0}html.my .menucard .dish small{font-family:'Noto Sans Myanmar',sans-serif;font-size:14px}html.my .menucard .dish small.zh{font-family:'Noto Serif TC',serif;font-size:13px;opacity:.75}
 html.my .menucard .dish{font-family:'Noto Sans Myanmar',sans-serif;font-size:16px;line-height:1.8}
 .qres .qrvrev{margin-top:16px}
 .qpick.sm{max-width:150px}
