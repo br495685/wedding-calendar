@@ -140,7 +140,7 @@ body.idle,body.idle *{cursor:none!important}
 
 <div id="setup"><div class="box">
   <div id="bgKeep" hidden><span id="bgKeepT">🎵 背景音樂還在播</span><button type="button" id="bgKeepB">⏸ 停止背景音樂</button></div>
-  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20p</small></h1>
+  <h1>婚禮當天大螢幕 <small style="font-size:13px;color:#b9a08a;font-weight:400">版本 12-20q</small></h1>
   <div id="tabNote" hidden>⚠️ 這頁現在是 Chrome 的一個<b>分頁</b>：投影時整個 Chrome 視窗（管理頁也在裡面）會一起跳到大螢幕。<button type="button" id="toPop">↗ 用獨立視窗打開大螢幕</button><small>（打開後這個分頁關掉）</small></div>
   <div>① 選資料夾 → ② 時間到按「開始迎賓」：大螢幕投影、迎賓音樂開始，賓客手機同時換到「迎賓」。檔案都在這台筆電上，不用網路。</div>
   <label class="dirbtn">① 📁 選資料夾「婚禮大螢幕」<input type="file" id="dir" webkitdirectory directory multiple></label>
@@ -890,6 +890,23 @@ body.idle,body.idle *{cursor:none!important}
   function bgKeepDraw() { var on = want === 1; $("bgKeepT").textContent = on ? "🎵 背景音樂還在播" : "🔇 背景音樂已停止"; $("bgKeepB").textContent = on ? "⏸ 停止背景音樂" : "▶ 再播背景音樂"; }
   $("bgKeepB").onclick = function () { if (want === 1) want = 0; else music(true); bgKeepDraw(); this.blur(); };
   APP._quit = quitShow;
+  // 新人 12-20：管理頁不小心關掉，大螢幕視窗還在放音樂 → 重新打開管理頁就看得到它，可以從管理頁停掉或關掉（同一台電腦的 Chrome，BroadcastChannel）
+  try {
+    var bsc = new BroadcastChannel("wedding-show");
+    var bsSay = function () {
+      var snd = false; try { snd = (want === 1 && !au.paused && !bgMuted) || !dz.paused || !film.paused; } catch (e) {}
+      try { bsc.postMessage({ bs: 1, started: started, sound: snd }); } catch (e) {}
+    };
+    var bsStop = function () { quitShow(); want = 0; userPause = true; try { au.pause(); } catch (e) {} bgKeepDraw(); bsSay(); };
+    bsc.onmessage = function (e) {
+      var d = e.data || {};
+      if (d.ask) bsSay();
+      if (d.stop) bsStop();
+      if (d.close) { bsStop(); try { bsc.postMessage({ bs: 0 }); } catch (x) {} try { window.close(); } catch (x) {} }
+    };
+    setInterval(bsSay, 3000); bsSay();
+    addEventListener("pagehide", function () { try { bsc.postMessage({ bs: 0 }); } catch (e) {} });
+  } catch (e) {}
   $("go").onclick = function () {
     if (asTab) { openPop(); return; }   // 分頁：不在這裡投影
     started = true; $("setup").style.display = "none"; $("bgKeep").hidden = true;

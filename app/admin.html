@@ -24,6 +24,12 @@
 
   <div id="panel" hidden>
     <div class="pcwarn" id="pcWarn" hidden></div>
+    <div id="bsAlive" hidden style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 12px;padding:8px 12px;border:1px solid #e2cfb4;border-radius:12px;background:#fffaf3;color:#7a5a3e;font-size:13px">
+      <span id="bsAliveT" style="flex:1 1 180px">🎞️ 這台電腦的大螢幕視窗還開著</span>
+      <button type="button" id="bsStopB" style="padding:5px 10px;border-radius:8px;border:1px solid #a9484e;background:#fff;color:#a9484e;font-size:13px">⏏ 停止投影和音樂</button>
+      <button type="button" id="bsCloseB" style="padding:5px 10px;border-radius:8px;border:1px solid #c9b9a6;background:#fff;color:#7a5a3e;font-size:13px">✕ 關掉大螢幕</button>
+    </div>
+    </div>
     <div class="tabs" id="tabs">
       <button type="button" data-tab="prog" class="on">當天進度</button>
       <button type="button" data-tab="quiz">皓柔知多少</button>
@@ -133,6 +139,23 @@
     b._orig = b._orig || b.textContent; b._armed = true; b.classList.add("arm"); b.textContent = label;
     b._t = setTimeout(function () { b._armed = false; b.classList.remove("arm"); b.textContent = b._orig; }, 3000);
   }
+  // 新人 12-20：管理頁關掉又打開，大螢幕視窗還在放音樂 → 這裡出現提示，可以停掉或關掉（同一台電腦、同一個 Chrome）
+  (function () {
+    var seen = 0, info = {};
+    try {
+      var bsc = new BroadcastChannel("wedding-show");
+      bsc.onmessage = function (e) { var d = e.data || {}; if (d.bs === 1) { seen = Date.now(); info = d; } else if (d.bs === 0) seen = 0; draw(); };
+      bsc.postMessage({ ask: 1 });
+      $("bsStopB").onclick = function () { twice(this, "再按一次：停止投影和音樂", function () { bsc.postMessage({ stop: 1 }); }); };
+      $("bsCloseB").onclick = function () { twice(this, "再按一次：關掉大螢幕", function () { bsc.postMessage({ close: 1 }); seen = 0; draw(); }); };
+      setInterval(draw, 2000);
+    } catch (e) {}
+    function draw() {
+      var on = seen && Date.now() - seen < 8000;
+      $("bsAlive").hidden = !on; $("bsAlive").style.display = on ? "flex" : "none";
+      if (on) $("bsAliveT").textContent = "🎞️ 這台電腦的大螢幕視窗還開著" + (info.started ? "（投影中" : "（沒在投影") + (info.sound ? "，有聲音在播）" : "）");
+    }
+  })();
   var jump = $("jump");
   NAMES.forEach(function (n, k) {
     var b = document.createElement("button"); b.type = "button"; b.textContent = k === 0 ? "未開始" : k > N ? "結束" : S[k - 1].zh;
@@ -152,6 +175,7 @@
     $("prevBtn").disabled = busy || step <= 0;
     $("nextBtn").disabled = busy || step > N;
     $("nextBtn").textContent = step > N ? "已結束" : "下一步：" + (step === N ? "結束" : S[step].zh) + " ▶";
+    $("nextBtn").hidden = step === 0;   // 新人 12-20：還沒開始時只要「先打開大螢幕」，迎賓由大螢幕「② 開始迎賓」一起換（手機要換可用下面「按錯了」的迎賓）
     $("bigShowBox").hidden = step !== 0; document.querySelector(".showlink").hidden = step === 0;
     jump.querySelectorAll("button").forEach(function (b, k) { b.classList.toggle("on", k === step); b.disabled = busy; });
     guide();
