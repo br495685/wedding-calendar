@@ -34,7 +34,10 @@ h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(-
 .d p{margin:0;font-weight:700;font-size:38px;line-height:1.35;-webkit-text-stroke:.4px var(--ink)}
 .d small{display:block;font-size:26px;line-height:1.6;color:#64403B;margin-top:6px}
 .d em{font-style:normal;font-size:24px;color:#A26E3C;font-weight:700;margin-left:10px;-webkit-text-stroke:0;letter-spacing:.02em}
+.d.plat>p:first-child{font-size:30px;color:var(--accent);letter-spacing:.12em;-webkit-text-stroke:0;margin-bottom:4px}
+.d .it{font-size:34px;line-height:1.45;margin:0}
 .d .z{display:block;font-size:22px;color:#b9a09c;margin-top:2px}
+.nw{white-space:nowrap}
 .sk{color:var(--rose);font-family:'LXGW WenKai TC',serif}
 .share{display:inline-block;width:0;white-space:nowrap;text-indent:10px;vertical-align:middle;margin-top:-6px;color:var(--rose);font-size:.78em;font-weight:400;-webkit-text-stroke:0;font-family:'LXGW WenKai TC',serif}
 .alt{display:inline-block;margin-top:8px;font-size:22px;color:#6E4A3A;background:#F4EADF;border:1px solid #E7D5C2;border-radius:99px;padding:4px 18px}
@@ -75,12 +78,12 @@ var D = [
   ["main", "海南黃椒醬蒸龍虎斑", "", "ငါးပေါင်း", "", ""],
   ["main", "黑胡椒爐烤紐西蘭小牛肋排", "", "အမဲနံရိုး ကင်", "", "牛：紐西蘭"],
   ["main", "蟹肉櫻花蝦台式糯米飯", "", "ဂဏန်းသား ကောက်ညှင်းထမင်း", "", "豬：台灣"],
-  ["end", "茉莉花奶霜", "荔枝果醬・覆盆子餅乾", "စံပယ်ပန်း ခရင်မ် အချို", "လိုင်ချီး ယို・ဘီစကွတ်", ""],
+  ["end", "茉莉花奶霜、\n荔枝果醬、覆盆子餅乾", "", "စံပယ်ပန်း ခရင်မ် အချို", "လိုင်ချီး ယို・ဘီစကွတ်", ""],
   ["end", "精緻小點", "", "မုန့်လေးများ", "", "", 1]
 ];
 var SHARE = ["✿", "✿"];   // 2026-12-24 新人：轉盤共享、不能換的 4 道菜名旁加小櫻花
 var ALT = ["不吃牛的賓客：陳皮宮廷醬烤骨（豬肉）", "အမဲသား မစားသူ：ဝက်နံရိုးကင် ဖြင့် ပြောင်းပေးပါမည်"];
-var NOTE = [["特殊餐飲安排", "若您已事先填寫飲食禁忌，個人餐點如含忌口食材，<br>將為您更換為素食餐點。<br>標示 <span class=\"sk\">✿</span> 為桌上轉盤共享菜色，恕無法個別更換，敬請見諒 ♡"],
+var NOTE = [["特殊餐飲安排", "若您已事先填寫飲食禁忌，個人餐點如含忌口食材，<br>將為您更換為素食餐點。<br>標示 <span class=\"sk\">✿</span> 為桌上轉盤共享菜色，<span class=\"nw\">恕無法個別更換，敬請見諒 ♡</span>"],
             ["အထူး အစားအစာ စီစဉ်ပေးခြင်း", "ကြိုတင် ပြောထားသူများ၏ တစ်ယောက်တစ်ပွဲ ဟင်းတွင် မစားနိုင်သော ပစ္စည်း ပါလျှင် သက်သတ်လွတ်ဖြင့် ပြောင်းပေးပါမည်။ <span class=\"sk\">✿</span> ပြထားသော စားပွဲလုံး မျှဝေ ဟင်းများကို သီးသန့် မပြောင်းနိုင်ပါ၍ ခွင့်လွှတ်ပါ ♡"]];
 var my = /[?&]l=my\b/.test(location.search);
 if (my) { document.documentElement.lang = "my"; document.body.className = "my";
@@ -95,10 +98,12 @@ D.forEach(function (d) {
   var sh = d[6] ? '<span class="share" aria-label="全桌共享">' + SHARE[my ? 1 : 0] + "</span>" : "";
   h += '<div class="d">';
   if (my) {
-    h += "<p>" + d[3] + sh + "</p>" + (d[4] ? "<small>" + d[4] + "</small>" : "") + '<span class="z">' + d[1] + "</span>";
+    if (d[0] === "pre") { h = h.replace(/<div class="d">$/, '<div class="d plat">'); h += "<p>" + d[3] + sh + "</p>" + d[4].split("・").map(function (x) { return '<p class="it">' + x + "</p>"; }).join("") + '<span class="z">' + d[1] + "</span>"; }
+    else h += "<p>" + d[3] + sh + "</p>" + (d[4] ? "<small>" + d[4] + "</small>" : "") + '<span class="z">' + d[1].replace(/\n/g, "") + "</span>";
     if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[1] + "</span>";
   } else {
-    h += "<p>" + d[1] + sh + tag + "</p>" + (d[2] ? "<small>" + d[2].replace(/\n/g, "<br>") + "</small>" : "");
+    if (d[0] === "pre") { h = h.replace(/<div class="d">$/, '<div class="d plat">'); h += "<p>" + d[1] + sh + "</p>" + d[2].split(/\n|・/).map(function (x) { return '<p class="it">' + x + "</p>"; }).join(""); }
+    else h += "<p>" + d[1].replace(/\n/g, "<br>") + sh + tag + "</p>" + (d[2] ? '<p class="it">' + d[2].replace(/\n/g, "<br>") + "</p>" : "");
     if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[0] + "</span>";
   }
   h += "</div>";
