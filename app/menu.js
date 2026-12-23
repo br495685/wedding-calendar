@@ -11,15 +11,29 @@
   // 段落：[中文, 緬文]
   var SEC = { pre: ["預告片", "အမြည်း"], main: ["正片", "ဟင်းလျာများ"], end: ["甜蜜片尾", "အချိုပွဲ"] };
   // 每道菜：[段落, 中文菜名, 中文小字, 緬文, 緬文小字]
+  // 12-23 新人：緬文版用英文菜名（跟緬文桌 1、2、4 廳桌上三角柱的英文面一樣，新人 12/21 給的英文照抄），下面一行緬文說明
+  var SEC_EN = { pre: "Prologue", main: "Feature Presentation", end: "Sweet Ending" };
+  var EN_B = [
+    ["Welcome Appetizers", "Truffle-marinated Snow Fungus & Winged Beans\nCandied Sesame Walnuts\nCrispy Whitebait with Barbecue Sauce"],
+    ["Mandarin Oriental Platter", "Honey-glazed Char Siu (Pork: Denmark)\nFruitwood-roasted Cherry Duck\nPoached Free-range Chicken with Sand Ginger & Scallion Sauce"],
+    ["Double-boiled Chicken Consommé with Abalone, Morel, Yam & Conpoy", ""],
+    ["Deep-fried Glutinous Rice Balls with Peanut Powder", ""],
+    ["Steamed Rock Lobster with Golden Garlic Sauce", ""],
+    ["Steamed Dragon Tiger Grouper with Hainan Yellow Chili Sauce", ""],
+    ["Grilled New Zealand Veal Rack with Black Pepper Jus & Radish Cake", "Beef: New Zealand"],
+    ["Taiwanese Sticky Rice with Crab Meat, Sakura Shrimp & Mushrooms", "Pork: Taiwan"],
+    ["Jasmine Cream with Lychee Confit & Raspberry Sablé", ""],
+    ["Petits Fours", ""]
+  ];
   var M = {
-    B: { img: "", dishes: [
+    B: { img: "", note: ["事先填寫飲食禁忌的賓客，若個人餐點含有忌口食材，將為您更換為素食餐點；桌上轉盤的共享菜色則恕無法個別更換，敬請見諒♡", "ကြိုတင် ပြောထားသူများ၏ တစ်ယောက်တစ်ပွဲ ဟင်းတွင် မစားနိုင်သော ပစ္စည်း ပါလျှင် သက်သတ်လွတ်ဖြင့် ပြောင်းပေးပါမည်။ စားပွဲလယ် မျှဝေဟင်းများကို သီးသန့် မပြောင်းနိုင်ပါ၍ ခွင့်လွှတ်ပါ ♡"], dishes: [   // 12-23 新人：飯店飲食禁忌規則
       ["pre", "迎賓風味小碟", "松露雪耳鴛鴦豆・糖漬芝麻核桃・燒烤醬銀魚", "အမြည်း သုံးမျိုး", "ပဲ・နှမ်းနှင့် သစ်ကြားသီး・ငါးလေး"],
       ["pre", "文華東方拼盤", "蜜汁叉燒皇（豬：丹麥）\n果木燒櫻桃鴨・沙薑蔥茸醬鹿野雞", "အအေး ပေါင်းစပ်ပွဲ", "ဝက်သားကင်・ဘဲကင်・ကြက်သား"],
       ["main", "羊肚菌鮑魚山藥瑤柱燉雞湯", "", "ကြက်စွပ်ပြုတ်", ""],
-      ["main", "花好月又圓", "", "ကောက်ညှင်းလုံး ကြော် (အချို)", ""],
+      ["main", "花好月又圓", "", "ကောက်ညှင်းလုံး ကြော်", "မြေပဲမှုန့် ဆမ်း (အချို)"],
       ["main", "金蒜醬蒸海岩龍蝦", "", "ပုစွန်ထုပ် ပေါင်း", "ကြက်သွန်ဖြူ"],
       ["main", "海南黃椒醬蒸龍虎斑", "", "ငါးပေါင်း", ""],
-      ["main", "黑胡椒爐烤紐西蘭小牛肋排", "牛：紐西蘭", "အမဲနံရိုး ကင်", "နယူးဇီလန် အမဲသား"],
+      ["main", "黑胡椒爐烤紐西蘭小牛肋排", "牛：紐西蘭\n不吃牛的賓客：陳皮宮廷醬烤骨（豬肉）", "အမဲနံရိုး ကင်", "အမဲသား မစားသူ：ဝက်နံရိုးကင် ဖြင့် ပြောင်းပေးပါမည်"],
       ["main", "蟹肉櫻花蝦台式糯米飯", "豬：台灣", "ဂဏန်းသား ကောက်ညှင်းထမင်း", ""],
       ["end", "茉莉花奶霜", "荔枝果醬・覆盆子餅乾", "စံပယ်ပန်း ခရင်မ် အချို", "လိုင်ချီး ယို・ဘီစကွတ်"],
       ["end", "精緻小點", "", "မုန့်လေးများ", ""]
@@ -45,12 +59,17 @@
     var h = "", last = "";
     if (!my && m.img) h += '<a class="mimg" href="' + m.img + '" target="_blank" rel="noopener"><img src="' + m.img + '" alt="婚宴菜單" loading="lazy"></a>' +
       '<p class="mtxt">↓ 下面是文字版，字比較大</p>';
-    m.dishes.forEach(function (d) {
-      if (d[0] !== last) { h += '<p class="msec"><i></i><span>' + esc(SEC[d[0]][my ? 1 : 0]) + "</span><i></i></p>"; last = d[0]; }
-      h += my
-        ? '<p class="dish">' + esc(d[3]) + (d[4] ? '<small>' + esc(d[4]) + "</small>" : "") + '<small class="zh">' + esc(d[1]) + "</small></p>"
+    var en = null;   // 12-23 新人最後定：緬文版只放緬文＋中文（英文在現場三角柱）；EN_B 留著備用
+    m.dishes.forEach(function (d, i) {
+      if (d[0] !== last) { h += '<p class="msec"><i></i><span>' + (en ? '<b class="en">' + SEC_EN[d[0]] + "</b> " : "") + esc(SEC[d[0]][my ? 1 : 0]) + "</span><i></i></p>"; last = d[0]; }
+      h += en
+        ? '<p class="dish"><span class="en">' + esc(en[i][0]) + "</span>" + (en[i][1] ? '<small class="en">' + esc(en[i][1]).replace(/\n/g, "<br>") + "</small>" : "") +
+          '<small>' + esc(d[3]) + (d[4] ? "<br>" + esc(d[4]).replace(/\n/g, "<br>") : "") + "</small>" + '<small class="zh">' + esc(d[1]) + "</small></p>"   // 12-23 新人：要留中文
+        : my
+        ? '<p class="dish">' + esc(d[3]) + (d[4] ? '<small>' + esc(d[4]).replace(/\n/g, "<br>") + "</small>" : "") + '<small class="zh">' + esc(d[1]) + "</small></p>"
         : '<p class="dish">' + esc(d[1]) + (d[2] ? "<small>" + esc(d[2]).replace(/\n/g, "<br>") + "</small>" : "") + "</p>";
     });
+    if (m.note) h += '<p class="mnote">' + esc(m.note[my ? 1 : 0]) + "</p>";
     box.innerHTML = h;
   }
   APP.viewHooks.push(function (v) { if (v === "menu") render(); });
