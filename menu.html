@@ -35,6 +35,8 @@ h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(-
 .d small{display:block;font-size:26px;line-height:1.6;color:#64403B;margin-top:6px}
 .d em{font-style:normal;font-size:24px;color:#8E6326;font-weight:700;margin-left:10px;-webkit-text-stroke:0;letter-spacing:.02em}
 .d .z{display:block;font-size:22px;color:#b9a09c;margin-top:2px}
+.share{display:inline-block;vertical-align:middle;margin:-4px 0 0 12px;padding:2px 12px;border:1.5px solid var(--rose);border-radius:99px;color:var(--accent);font-size:20px;font-weight:400;line-height:1.5;-webkit-text-stroke:0;letter-spacing:.04em;font-family:'LXGW WenKai TC',serif}
+.my .share{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0}
 .alt{display:inline-block;margin-top:8px;font-size:22px;color:var(--accent);background:#f8e6e5;border-radius:99px;padding:4px 18px}
 .note{margin:48px auto 0;max-width:720px;text-align:center;font-size:26px;line-height:1.9;color:#64403B;background:#f8e6e5;border-radius:24px;padding:26px 34px}
 .note b{display:block;color:var(--accent);font-weight:700;font-size:28px;margin-bottom:6px}
@@ -62,23 +64,24 @@ h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(-
 <div class="foot"><span class="l"></span><p id="place">台北文華東方酒店 8F 文華閣</p><div class="dt">2027 · 03 · 13</div></div>
 </div>
 <script>
-// [段落, 中文菜名, 中文小字（\n 換行）, 緬文, 緬文小字, 產地標註]
+// [段落, 中文菜名, 中文小字（\n 換行）, 緬文, 緬文小字, 產地標註, 全桌共享(1)]
 var SEC = { pre: ["Appetizers", "前菜", "အမြည်း"], main: ["Main Courses", "主菜", "ဟင်းလျာများ"], end: ["Desserts", "甜點", "အချိုပွဲ"] };
 var D = [
-  ["pre", "迎賓風味小碟", "松露雪耳鴛鴦豆・糖漬芝麻核桃・燒烤醬銀魚", "အမြည်း သုံးမျိုး", "ပဲ・နှမ်းနှင့် သစ်ကြားသီး・ငါးလေး", ""],
-  ["pre", "文華東方拼盤", "蜜汁叉燒皇 <em>豬：丹麥</em>\n果木燒櫻桃鴨・沙薑蔥茸醬鹿野雞", "အအေး ပေါင်းစပ်ပွဲ", "ဝက်သားကင်・ဘဲကင်・ကြက်သား", ""],
+  ["pre", "迎賓風味小碟", "松露雪耳鴛鴦豆・糖漬芝麻核桃・燒烤醬銀魚", "အမြည်း သုံးမျိုး", "ပဲ・နှမ်းနှင့် သစ်ကြားသီး・ငါးလေး", "", 1],
+  ["pre", "文華東方拼盤", "蜜汁叉燒皇 <em>豬：丹麥</em>\n果木燒櫻桃鴨・沙薑蔥茸醬鹿野雞", "အအေး ပေါင်းစပ်ပွဲ", "ဝက်သားကင်・ဘဲကင်・ကြက်သား", "", 1],
   ["main", "羊肚菌鮑魚山藥瑤柱燉雞湯", "", "ကြက်စွပ်ပြုတ်", "", ""],
-  ["main", "花好月又圓", "", "ကောက်ညှင်းလုံး ကြော်", "မြေပဲမှုန့် ဆမ်း (အချို)", ""],
+  ["main", "花好月又圓", "", "ကောက်ညှင်းလုံး ကြော်", "မြေပဲမှုန့် ဆမ်း (အချို)", "", 1],
   ["main", "金蒜醬蒸海岩龍蝦", "", "ပုစွန်ထုပ် ပေါင်း", "ကြက်သွန်ဖြူ", ""],
   ["main", "海南黃椒醬蒸龍虎斑", "", "ငါးပေါင်း", "", ""],
   ["main", "黑胡椒爐烤紐西蘭小牛肋排", "", "အမဲနံရိုး ကင်", "", "牛：紐西蘭"],
   ["main", "蟹肉櫻花蝦台式糯米飯", "", "ဂဏန်းသား ကောက်ညှင်းထမင်း", "", "豬：台灣"],
   ["end", "茉莉花奶霜", "荔枝果醬・覆盆子餅乾", "စံပယ်ပန်း ခရင်မ် အချို", "လိုင်ချီး ယို・ဘီစကွတ်", ""],
-  ["end", "精緻小點", "", "မုန့်လေးများ", "", ""]
+  ["end", "精緻小點", "", "မုန့်လေးများ", "", "", 1]
 ];
+var SHARE = ["全桌共享", "စားပွဲလုံး မျှဝေ"];   // 2026-12-24 新人：放轉盤、不能換的 4 道標出來
 var ALT = ["不吃牛的賓客：陳皮宮廷醬烤骨（豬肉）", "အမဲသား မစားသူ：ဝက်နံရိုးကင် ဖြင့် ပြောင်းပေးပါမည်"];
-var NOTE = [["特殊餐飲安排", "若您已事先填寫飲食禁忌，個人餐點如含忌口食材，<br>將為您更換為素食餐點。<br>桌上轉盤的共享菜色恕無法個別更換，敬請見諒 ♡"],
-            ["အထူး အစားအစာ စီစဉ်ပေးခြင်း", "ကြိုတင် ပြောထားသူများ၏ တစ်ယောက်တစ်ပွဲ ဟင်းတွင် မစားနိုင်သော ပစ္စည်း ပါလျှင် သက်သတ်လွတ်ဖြင့် ပြောင်းပေးပါမည်။ စားပွဲလယ် မျှဝေဟင်းများကို သီးသန့် မပြောင်းနိုင်ပါ၍ ခွင့်လွှတ်ပါ ♡"]];
+var NOTE = [["特殊餐飲安排", "若您已事先填寫飲食禁忌，個人餐點如含忌口食材，<br>將為您更換為素食餐點。<br>標示「全桌共享」的菜色恕無法個別更換，敬請見諒 ♡"],
+            ["အထူး အစားအစာ စီစဉ်ပေးခြင်း", "ကြိုတင် ပြောထားသူများ၏ တစ်ယောက်တစ်ပွဲ ဟင်းတွင် မစားနိုင်သော ပစ္စည်း ပါလျှင် သက်သတ်လွတ်ဖြင့် ပြောင်းပေးပါမည်။ 「စားပွဲလုံး မျှဝေ」 ဟု ပြထားသော ဟင်းများကို သီးသန့် မပြောင်းနိုင်ပါ၍ ခွင့်လွှတ်ပါ ♡"]];
 var my = /[?&]l=my\b/.test(location.search);
 if (my) { document.documentElement.lang = "my"; document.body.className = "my";
   document.getElementById("ttl").textContent = "မင်္ဂလာ ဟင်းလျာစာရင်း"; document.getElementById("ttl").style.letterSpacing = "0";
@@ -89,12 +92,13 @@ var h = "", last = "";
 D.forEach(function (d) {
   if (d[0] !== last) { h += '<div class="sec"><span>' + SEC[d[0]][0] + "</span><b>" + SEC[d[0]][my ? 2 : 1] + "</b></div>"; last = d[0]; }
   var tag = d[5] ? "<em>" + d[5] + "</em>" : "";
+  var sh = d[6] ? '<span class="share">' + SHARE[my ? 1 : 0] + "</span>" : "";
   h += '<div class="d">';
   if (my) {
-    h += "<p>" + d[3] + "</p>" + (d[4] ? "<small>" + d[4] + "</small>" : "") + '<span class="z">' + d[1] + "</span>";
+    h += "<p>" + d[3] + sh + "</p>" + (d[4] ? "<small>" + d[4] + "</small>" : "") + '<span class="z">' + d[1] + "</span>";
     if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[1] + "</span>";
   } else {
-    h += "<p>" + d[1] + tag + "</p>" + (d[2] ? "<small>" + d[2].replace(/\n/g, "<br>") + "</small>" : "");
+    h += "<p>" + d[1] + tag + sh + "</p>" + (d[2] ? "<small>" + d[2].replace(/\n/g, "<br>") + "</small>" : "");
     if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[0] + "</span>";
   }
   h += "</div>";
