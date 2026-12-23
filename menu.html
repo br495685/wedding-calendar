@@ -20,7 +20,7 @@ body{width:900px;margin:0 auto;color:var(--ink);font-family:'LXGW WenKai TC','No
 .frame:after{content:"";position:absolute;inset:8px;border:1px solid #efdcd8;border-radius:22px}
 .c{position:absolute;width:250px;z-index:2;pointer-events:none}
 .tl{top:0;left:0;transform:scale(-1,-1)}.br{bottom:0;right:0}
-.top{text-align:center;position:relative;margin-top:60px}
+.top{text-align:center;position:relative;margin-top:44px}
 .eye{font-family:'Cinzel',serif;font-weight:400;letter-spacing:.3em;font-size:21px;color:var(--soft)}
 .eye i{display:inline-block;width:46px;height:1.5px;background:var(--soft);vertical-align:middle;margin:0 16px;opacity:.7}
 h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(--accent);margin:14px 0 0;line-height:1.05}
@@ -44,13 +44,14 @@ h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(-
 .foot .dt{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;letter-spacing:.4em;color:var(--accent);margin-top:8px}
 .my .d p,.my .sec b,.my .note,.my .alt,.my .d small{font-family:'Noto Sans Myanmar',sans-serif;-webkit-text-stroke:0;letter-spacing:0;padding-left:0}
 .my .d p{font-size:34px;line-height:1.7}.my .d small{line-height:1.8}.my .note{line-height:1.9}
-.back{display:block;width:fit-content;margin:34px auto 0;padding:16px 44px;border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;font-size:28px;font-weight:700;letter-spacing:.12em;box-shadow:0 6px 16px rgba(169,72,78,.25)}
-.backhint{text-align:center;font-size:20px;color:var(--rose);margin-top:10px}
-.my .back,.my .backhint{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0}
+.topbar{position:relative;z-index:3;display:flex;justify-content:center;margin:14px 0 -6px}
+.back{display:inline-flex;align-items:center;gap:18px;min-height:110px;padding:22px 52px;border-radius:999px;border:3.5px solid var(--rose);background:#fff;color:var(--accent);font-family:'Noto Serif TC','Noto Serif CJK TC',serif;font-size:37px;font-weight:700;text-decoration:none;box-shadow:0 5px 23px rgba(169,72,78,.12)}
+.my .back{font-family:'Noto Sans Myanmar',sans-serif;font-size:32px}
 </style></head>
 <body><div class="card" id="card">
 <div class="frame"></div>
 <img class="c tl" src="line/sakura-corner.png" alt=""><img class="c br" src="line/sakura-corner.png" alt="">
+<div class="topbar"><a class="back" id="back" href="index.html#invite">‹ 回到完整喜帖</a></div>
 <div class="top">
  <div class="eye"><i></i>CHUN-HAO &amp; LIANG-JOU<i></i></div>
  <h1>Wedding Menu</h1>
@@ -59,8 +60,6 @@ h1{font-family:'Great Vibes',cursive;font-weight:400;font-size:122px;color:var(-
 </div>
 <div id="list"></div>
 <div class="foot"><span class="l"></span><p id="place">台北文華東方酒店 8F 文華閣</p><div class="dt">2027 · 03 · 13</div></div>
-<a class="back" id="back" href="index.html#invite">💌 看婚禮喜帖</a>
-<p class="backhint" id="backhint">👆 點這裡回到喜帖（時間、地點、交通、回覆出席）</p>
 </div>
 <script>
 // [段落, 中文菜名, 中文小字（\n 換行）, 緬文, 緬文小字, 產地標註]
@@ -85,8 +84,7 @@ if (my) { document.documentElement.lang = "my"; document.body.className = "my";
   document.getElementById("ttl").textContent = "မင်္ဂလာ ဟင်းလျာစာရင်း"; document.getElementById("ttl").style.letterSpacing = "0";
   document.getElementById("ttl").style.fontFamily = "'Noto Sans Myanmar',sans-serif";
   document.getElementById("place").textContent = "Mandarin Oriental Taipei 8F Grand Salon";
-  var bk = document.getElementById("back"); bk.href = "index.html#my-invite"; bk.textContent = "💌 မင်္ဂလာ ဖိတ်စာ ကြည့်ရန်";
-  document.getElementById("backhint").textContent = "👆 ဖိတ်စာသို့ ပြန်သွားရန် (ရက်စွဲ・နေရာ・သွားရောက်ပုံ・အကြောင်းပြန်ရန်)"; document.title = "မင်္ဂလာ ဟင်းလျာစာရင်း"; }
+  var bk = document.getElementById("back"); bk.href = "index.html#my-invite"; bk.textContent = "‹ ဖိတ်စာ အပြည့်အစုံသို့ ပြန်သွားရန်"; document.title = "မင်္ဂလာ ဟင်းလျာစာရင်း"; }
 var h = "", last = "";
 D.forEach(function (d) {
   if (d[0] !== last) { h += '<div class="sec"><span>' + SEC[d[0]][0] + "</span><b>" + SEC[d[0]][my ? 2 : 1] + "</b></div>"; last = d[0]; }
