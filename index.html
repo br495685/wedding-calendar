@@ -307,19 +307,21 @@ html.my .chip.zh,html:not(.my) .chip.en{display:none}
 #sendOverlay p{margin:0;font-size:17px;line-height:1.8;color:var(--ink)}
 #sentToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:150;background:#fff;border:1px solid #E3C1C8;border-radius:16px;padding:12px 18px;box-shadow:0 6px 20px rgba(120,40,50,.18);color:var(--accent);font-size:15px;text-align:center;max-width:86vw}
 .thxBow{display:block;width:180px;height:auto;margin:0 auto 4px}
+#pkBack{position:absolute;top:calc(22px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 22px;margin:0;border-radius:999px;border:1.5px solid var(--rose);background:#fff;color:var(--accent);font-family:'Noto Serif TC',serif;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 2px 10px rgba(169,72,78,.12)}
+html.my #pkBack{font-family:'Noto Sans Myanmar',sans-serif;font-size:14px}
 </style>
 <link rel="preload" as="image" href="seal.webp">
 </head>
 <body>
 <div id="env" hidden><div class="ev"><div class="eback"></div><div class="epocket"><div class="eletter"><img src="hero.jpg" alt=""></div></div><div class="efront"></div><div class="eflap"></div><div class="eseal"></div></div></div>
 <div id="introPick" hidden><div class="pk">
+<button type="button" id="pkBack">‹ 回到完整喜帖</button>
 <p class="pkt">選一個開場來看 ♡</p>
 <p class="pks">三個開場都可以看，看完會回到這裡</p>
 <button type="button" class="pkc" data-k="swap"><img src="intro/swap/right.jpg" alt=""><span class="pkn">嫁了娶了</span><span class="pkd" hidden>✓ 看過了</span><span class="pkp" aria-hidden="true">▶</span></button>
 <button type="button" class="pkc" data-k="door"><img src="intro/door/cover.jpg" alt=""><span class="pkn">窗簾</span><span class="pkd" hidden>✓ 看過了</span><span class="pkp" aria-hidden="true">▶</span></button>
 <button type="button" class="pkc" data-k="rope"><img src="intro/rope/p1.jpg" alt=""><span class="pkn">拉愛心</span><span class="pkd" hidden>✓ 看過了</span><span class="pkp" aria-hidden="true">▶</span></button>
 <button type="button" class="btn" id="pkAll">▶ 三個輪流看</button>
-<button type="button" class="btn ghost" id="pkBack">回到喜帖</button>
 </div></div>
 <div id="sendOverlay" hidden role="alert"><div class="spin"></div><b>正在送出您的回覆…</b><p>大約需要幾秒鐘<br>請先不要關閉畫面喔 🙏</p></div>
 <div id="sentToast" hidden></div>
