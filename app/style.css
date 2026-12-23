@@ -286,6 +286,18 @@ html.my .eggbox p{font-family:'Noto Sans Myanmar',sans-serif;font-size:18px;line
 .booth b{display:block;font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:19px;letter-spacing:.08em;color:var(--ink)}
 .booth small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
 .booth .arr{margin-left:auto;font-size:24px;color:var(--accent)}
+/* 12-23 新人：下面四列太容易被略過 → 加段落標題、圖示圓框、右邊紅色按鈕（跟上面大卡同款） */
+.morehd{text-align:center;margin:26px 0 2px;position:relative;z-index:1}
+.morehd .script{font-size:30px}
+.morehd .moret{margin:0;font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:17px;letter-spacing:.2em;color:var(--ink)}
+.morehd::before,.morehd::after{content:"";position:absolute;top:52%;width:22%;height:1px;background:var(--goldl)}
+.morehd::before{left:4%}.morehd::after{right:4%}
+.booth:not(.lbooth){background:#fff;border:1px solid var(--goldl);box-shadow:0 0 0 4px #FFF6F4,0 0 0 5px var(--line),0 8px 20px rgba(169,72,78,.10);margin-top:18px;padding:14px 14px 14px 12px}
+.booth:not(.lbooth) .cam{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#FFF6F4,#F6DEDA);box-shadow:0 0 0 1px var(--goldl),0 3px 8px rgba(169,72,78,.10)}
+.booth .go{margin-left:auto;flex:none;background:linear-gradient(180deg,#C0646A,#A9484E);color:#fff;font-size:15px;letter-spacing:.1em;border-radius:999px;padding:8px 14px;white-space:nowrap;box-shadow:0 3px 8px rgba(169,72,78,.25)}
+html.my .booth .go{font-family:'Noto Sans Myanmar',sans-serif;font-size:13px;letter-spacing:0}
+html.my .morehd .moret{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0;font-size:15px}
+.gbooth.soon .go{background:#C9B8B3;box-shadow:none}
 html.my .booth b{font-family:'Noto Sans Myanmar',sans-serif;font-size:16px;letter-spacing:0}
 html.my .booth small{font-size:12px;line-height:1.6}
 .booth:active{transform:scale(.98)}
@@ -737,6 +749,8 @@ html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;fon
 .menucard .dish{margin:0;padding:10px 0;border-bottom:1px dashed var(--line);font-family:'LXGW Liang','LXGW WenKai TC','Noto Serif TC',serif;font-size:20px;color:#5a2a2e;line-height:1.5}
 .menucard .dish:last-child{border-bottom:0}
 .menucard .dish small{display:block;font-family:'Noto Serif TC',serif;font-size:15px;color:var(--soft);margin-top:3px;line-height:1.6}
+.menucard .morig{font-style:normal;font-weight:700;color:#8E6326}
+.menucard .malt{display:inline-block;margin-top:6px;font-size:14px;color:var(--accent);background:#f8e6e5;border-radius:14px;padding:3px 12px;line-height:1.6}
 .menucard .mnote{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#f8f0e6;font-size:14px;color:#6b5048;line-height:1.7;text-align:left}
 .menucard .en{font-family:'Cormorant Garamond','Noto Serif TC',serif;letter-spacing:.01em}
 .menucard .dish span.en{display:block;font-size:20px;font-weight:600;line-height:1.3}

@@ -53,6 +53,14 @@
     ] }
   };
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  // 12-23 新人：配色比照喜帖菜單頁 —— 產地金棕色粗體、不吃牛替代＝粉紅膠囊
+  function sm(t) {
+    return esc(t).split("\n").map(function (l) {
+      if (/^(不吃牛|အမဲသား မစားသူ)/.test(l)) return '<span class="malt">' + l + "</span>";
+      if (/^(牛|豬|雞|鴨|羊)：/.test(l)) return '<em class="morig">' + l + "</em>";
+      return l.replace(/（((?:牛|豬|雞|鴨|羊)：[^）]+)）/g, '<em class="morig">（$1）</em>');
+    }).join("<br>").replace(/<br>(<span class="malt">)/g, "$1");
+  }
   function render() {
     var box = document.getElementById("menuBox"), m = M[APP.MENU], my = LANG === "my";
     if (!m) { box.innerHTML = '<p class="mwait">' + T("菜單確定後，會放在這裡 ♡") + "</p>"; return; }
@@ -66,8 +74,8 @@
         ? '<p class="dish"><span class="en">' + esc(en[i][0]) + "</span>" + (en[i][1] ? '<small class="en">' + esc(en[i][1]).replace(/\n/g, "<br>") + "</small>" : "") +
           '<small>' + esc(d[3]) + (d[4] ? "<br>" + esc(d[4]).replace(/\n/g, "<br>") : "") + "</small>" + '<small class="zh">' + esc(d[1]) + "</small></p>"   // 12-23 新人：要留中文
         : my
-        ? '<p class="dish">' + esc(d[3]) + (d[4] ? '<small>' + esc(d[4]).replace(/\n/g, "<br>") + "</small>" : "") + '<small class="zh">' + esc(d[1]) + "</small></p>"
-        : '<p class="dish">' + esc(d[1]) + (d[2] ? "<small>" + esc(d[2]).replace(/\n/g, "<br>") + "</small>" : "") + "</p>";
+        ? '<p class="dish">' + esc(d[3]) + (d[4] ? '<small>' + sm(d[4]) + "</small>" : "") + '<small class="zh">' + esc(d[1]) + "</small></p>"
+        : '<p class="dish">' + esc(d[1]) + (d[2] ? "<small>" + sm(d[2]) + "</small>" : "") + "</p>";
     });
     if (m.note) h += '<p class="mnote">' + esc(m.note[my ? 1 : 0]) + "</p>";
     box.innerHTML = h;
