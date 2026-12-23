@@ -127,6 +127,7 @@
         '</div>' +
       '</div>' +
       '<button class="bigbtn tearbtn" type="button" id="sTear"' + (torn ? " hidden" : "") + '>✂ ' + esc(T("撕票入場")) + '</button>' +
+      '<button class="retear" type="button" id="sRetear"' + (torn ? "" : " hidden") + '>✂ ' + esc(T("再撕一次")) + '</button>' +   // 12-23 新人：剪票只能玩一次好可惜
       '<div class="afterTear" id="sAfter"' + (torn ? "" : " hidden") + '>' +
         (t ? '<p class="dir">' + esc(my ? t.my : t.zh) + "</p>" : "") +
         (r.family ? '<p class="fam">♡ ' + esc(T("同行的家人也在這一桌")) + "</p>" : "") +
@@ -140,16 +141,22 @@
     if (nh) nh.onclick = function () { location.hash = "#/"; };
     var nw = $("sNextWish"); if (nw) nw.onclick = function () { APP.recGo("wish"); };
     $("sAgain").onclick = function () { res.hidden = true; form.hidden = false; nameEl.focus(); };
-    $("sTear").onclick = function () {
+    function tear(first) {
       var tk = $("tk"); tk.classList.add("tearing");
       try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
-      this.hidden = true;
+      $("sTear").hidden = true; $("sRetear").hidden = true;
       setTimeout(function () {
-        tk.classList.add("torn");
+        tk.classList.add("torn"); $("sRetear").hidden = false;
+        if (!first) return;
         var af = $("sAfter"); af.hidden = false; af.classList.add("show");
         try { var m = JSON.parse(localStorage.getItem("mySeat") || "null"); if (m) { m.torn = 1; localStorage.setItem("mySeat", JSON.stringify(m)); } } catch (e) {}
         setTimeout(function () { af.scrollIntoView({ behavior: "smooth", block: "start" }); }, 250);
       }, 900);
+    }
+    $("sTear").onclick = function () { tear(true); };
+    $("sRetear").onclick = function () {   // 票根接回去 → 再撕一次（座位說明不收起來）
+      var tk = $("tk"); tk.classList.remove("torn", "tearing"); tk.classList.add("mend"); this.hidden = true;
+      setTimeout(function () { tk.classList.remove("mend"); tear(false); }, 700);
     };
   }
 
