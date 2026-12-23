@@ -762,9 +762,11 @@ html.my .memo h3,html.my .mbtns b{font-family:'Noto Sans Myanmar',sans-serif;fon
 .menucard .mshare{display:inline-block;width:0;white-space:nowrap;text-indent:6px;vertical-align:middle;margin-top:-3px;color:var(--rose);font-size:.78em;font-weight:400;font-family:'LXGW WenKai TC',serif;letter-spacing:0}
 .menucard .msk{color:var(--rose);font-family:'LXGW WenKai TC',serif}
 .menucard .morig{font-style:normal;font-weight:700;color:#A26E3C;font-size:14px;margin-left:6px;letter-spacing:.02em;white-space:nowrap}
+.menucard .morig.below{display:block;margin:2px 0 0}
 .menucard .morig.hang{display:inline-block;width:0;text-indent:6px;margin-left:0}
 .menucard .malt{display:inline-block;margin-top:8px;font-size:14px;color:#6E4A3A;background:#F4EADF;border:1px solid #E7D5C2;border-radius:14px;padding:3px 12px;line-height:1.6}
 .menucard .mnote{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:#f8e6e5;font-size:14px;color:#64403B;line-height:1.8;text-align:center;text-wrap:pretty}
+.menucard .mnote .nw{display:inline-block;white-space:nowrap}   /* 12-24 中文備註照語意斷行、♡ 不單獨一行 */
 .menucard .mnote b{display:block;color:var(--accent);font-size:16px;margin-bottom:4px;letter-spacing:.1em}
 html.my .menucard .mnote,html.my .menucard .malt,html.my .menucard .mplat{font-family:'Noto Sans Myanmar',sans-serif;letter-spacing:0}
 html.my .menucard .mit{font-size:16px}
