@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<!-- 婚宴菜單頁（2026-12-23 新人：LINE「婚宴菜單」連這頁，不連婚禮小站；喜帖網站風格、不用電影院字眼）
+     中文：menu.html　緬文：menu.html?l=my（緬文＋淡色中文菜名；中文版不出現緬文）
+     菜名同 app/menu.js 的 B 案；改菜單兩邊都要改，LINE 圖 line/menu.jpg 也要重出 -->
+<meta name="viewport" content="width=900">
+<title>婚宴菜單 · Chun-Hao &amp; Liang-Jou</title>
+<meta property="og:title" content="婚宴菜單｜俊皓 &amp; 良柔 2027.3.13">
+<meta property="og:image" content="https://br495685.github.io/wedding-calendar/og.jpg?v=6">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FDF7F5;--ink:#5A3530;--soft:#7A5550;--accent:#A9484E;--rose:#C9727A;--line:#E6CFCB;--gold:#C08A4A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{width:900px;margin:0 auto;color:var(--ink);font-family:'LXGW WenKai TC','Noto Serif TC',serif;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
+.card{position:relative;padding:70px 70px 150px;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#fbe9e8 0%,rgba(253,247,245,0) 60%),var(--bg)}
+.frame{position:absolute;inset:26px;border:1.5px solid var(--line);border-radius:28px}
+.frame:after{content:"";position:absolute;inset:8px;border:1px solid #efdcd8;border-radius:22px}
+.c{position:absolute;width:250px;z-index:2;pointer-events:none}
+.tl{top:0;left:0;transform:scale(-1,-1)}.br{bottom:0;right:0}
+.top{text-align:center;position:relative;margin-top:60px}
+.eye{font-family:'Cormorant Garamond',serif;font-weight:600;letter-spacing:.38em;font-size:22px;color:var(--soft)}
+.eye i{display:inline-block;width:46px;height:1.5px;background:var(--soft);vertical-align:middle;margin:0 16px;opacity:.7}
+h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-size:104px;color:var(--accent);margin:6px 0 0;line-height:1.05}
+.zh{font-size:36px;letter-spacing:.45em;margin:8px 0 0;padding-left:.45em}
+.rings{color:var(--gold);font-size:30px;margin:22px 0 10px}
+.rings:before,.rings:after{content:"";display:inline-block;width:120px;height:1.5px;background:var(--line);vertical-align:middle;margin:0 18px}
+.sec{text-align:center;margin:44px 0 18px}
+.sec span{display:block;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:30px;color:var(--rose);letter-spacing:.06em}
+.sec b{display:block;font-weight:700;font-size:30px;letter-spacing:.5em;padding-left:.5em;color:var(--accent);margin-top:2px}
+.d{text-align:center;margin:0 0 22px}
+.d p{margin:0;font-weight:700;font-size:38px;line-height:1.35;-webkit-text-stroke:.4px var(--ink)}
+.d small{display:block;font-size:25px;line-height:1.55;color:var(--soft);margin-top:4px}
+.d em{font-style:normal;font-size:22px;color:var(--gold);font-weight:400;margin-left:8px;-webkit-text-stroke:0}
+.d .z{display:block;font-size:22px;color:#b9a09c;margin-top:2px}
+.alt{display:inline-block;margin-top:8px;font-size:22px;color:var(--accent);background:#f8e6e5;border-radius:99px;padding:4px 18px}
+.note{margin:40px auto 0;max-width:680px;text-align:center;font-size:23px;line-height:1.65;color:var(--soft);background:#f8e6e5;border-radius:22px;padding:18px 28px}
+.note b{display:block;color:var(--accent);font-weight:700}
+.foot{text-align:center;margin-top:46px;color:var(--soft)}
+.foot .l{display:block;width:420px;height:1.5px;background:var(--line);margin:0 auto 22px}
+.foot p{margin:0;font-size:26px;letter-spacing:.12em}
+.foot .dt{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:28px;letter-spacing:.4em;color:var(--accent);margin-top:8px}
+.my .d p,.my .sec b,.my .note,.my .alt,.my .d small{font-family:'Noto Sans Myanmar',sans-serif;-webkit-text-stroke:0;letter-spacing:0;padding-left:0}
+.my .d p{font-size:34px;line-height:1.7}.my .d small{line-height:1.8}.my .note{line-height:1.9}
+</style></head>
+<body><div class="card" id="card">
+<div class="frame"></div>
+<img class="c tl" src="line/sakura-corner.png" alt=""><img class="c br" src="line/sakura-corner.png" alt="">
+<div class="top">
+ <div class="eye"><i></i>CHUN-HAO &amp; LIANG-JOU<i></i></div>
+ <h1>Wedding Menu</h1>
+ <p class="zh" id="ttl">婚宴菜單</p>
+ <div class="rings">∞</div>
+</div>
+<div id="list"></div>
+<div class="foot"><span class="l"></span><p id="place">台北文華東方酒店 8F 文華閣</p><div class="dt">2027 · 03 · 13</div></div>
+</div>
+<script>
+// [段落, 中文菜名, 中文小字（\n 換行）, 緬文, 緬文小字, 產地標註]
+var SEC = { pre: ["Appetizers", "前菜", "အမြည်း"], main: ["Main Courses", "主菜", "ဟင်းလျာများ"], end: ["Desserts", "甜點", "အချိုပွဲ"] };
+var D = [
+  ["pre", "迎賓風味小碟", "松露雪耳鴛鴦豆・糖漬芝麻核桃・燒烤醬銀魚", "အမြည်း သုံးမျိုး", "ပဲ・နှမ်းနှင့် သစ်ကြားသီး・ငါးလေး", ""],
+  ["pre", "文華東方拼盤", "蜜汁叉燒皇 <em>豬：丹麥</em>\n果木燒櫻桃鴨・沙薑蔥茸醬鹿野雞", "အအေး ပေါင်းစပ်ပွဲ", "ဝက်သားကင်・ဘဲကင်・ကြက်သား", ""],
+  ["main", "羊肚菌鮑魚山藥瑤柱燉雞湯", "", "ကြက်စွပ်ပြုတ်", "", ""],
+  ["main", "花好月又圓", "", "ကောက်ညှင်းလုံး ကြော်", "မြေပဲမှုန့် ဆမ်း (အချို)", ""],
+  ["main", "金蒜醬蒸海岩龍蝦", "", "ပုစွန်ထုပ် ပေါင်း", "ကြက်သွန်ဖြူ", ""],
+  ["main", "海南黃椒醬蒸龍虎斑", "", "ငါးပေါင်း", "", ""],
+  ["main", "黑胡椒爐烤紐西蘭小牛肋排", "", "အမဲနံရိုး ကင်", "", "牛：紐西蘭"],
+  ["main", "蟹肉櫻花蝦台式糯米飯", "", "ဂဏန်းသား ကောက်ညှင်းထမင်း", "", "豬：台灣"],
+  ["end", "茉莉花奶霜", "荔枝果醬・覆盆子餅乾", "စံပယ်ပန်း ခရင်မ် အချို", "လိုင်ချီး ယို・ဘီစကွတ်", ""],
+  ["end", "精緻小點", "", "မုန့်လေးများ", "", ""]
+];
+var ALT = ["不吃牛的賓客：陳皮宮廷醬烤骨（豬肉）", "အမဲသား မစားသူ：ဝက်နံရိုးကင် ဖြင့် ပြောင်းပေးပါမည်"];
+var NOTE = [["飲食禁忌", "事先填寫飲食禁忌的賓客，若個人餐點含有忌口食材，<br>將為您更換為素食餐點；<br>桌上轉盤的共享菜色則恕無法個別更換，敬請見諒 ♡"],
+            ["ရှောင်ရန် အစားအစာ", "ကြိုတင် ပြောထားသူများ၏ တစ်ယောက်တစ်ပွဲ ဟင်းတွင် မစားနိုင်သော ပစ္စည်း ပါလျှင် သက်သတ်လွတ်ဖြင့် ပြောင်းပေးပါမည်။ စားပွဲလယ် မျှဝေဟင်းများကို သီးသန့် မပြောင်းနိုင်ပါ၍ ခွင့်လွှတ်ပါ ♡"]];
+var my = /[?&]l=my\b/.test(location.search);
+if (my) { document.documentElement.lang = "my"; document.body.className = "my";
+  document.getElementById("ttl").textContent = "မင်္ဂလာ ဟင်းလျာစာရင်း"; document.getElementById("ttl").style.letterSpacing = "0";
+  document.getElementById("ttl").style.fontFamily = "'Noto Sans Myanmar',sans-serif";
+  document.getElementById("place").textContent = "Mandarin Oriental Taipei 8F Grand Salon"; document.title = "မင်္ဂလာ ဟင်းလျာစာရင်း"; }
+var h = "", last = "";
+D.forEach(function (d) {
+  if (d[0] !== last) { h += '<div class="sec"><span>' + SEC[d[0]][0] + "</span><b>" + SEC[d[0]][my ? 2 : 1] + "</b></div>"; last = d[0]; }
+  var tag = d[5] ? "<em>" + d[5] + "</em>" : "";
+  h += '<div class="d">';
+  if (my) {
+    h += "<p>" + d[3] + "</p>" + (d[4] ? "<small>" + d[4] + "</small>" : "") + '<span class="z">' + d[1] + "</span>";
+    if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[1] + "</span>";
+  } else {
+    h += "<p>" + d[1] + tag + "</p>" + (d[2] ? "<small>" + d[2].replace(/\n/g, "<br>") + "</small>" : "");
+    if (d[1].indexOf("牛肋排") >= 0) h += '<span class="alt">' + ALT[0] + "</span>";
+  }
+  h += "</div>";
+});
+h += '<div class="note"><b>' + NOTE[my ? 1 : 0][0] + "</b>" + NOTE[my ? 1 : 0][1] + "</div>";
+document.getElementById("list").innerHTML = h;
+</script>
+</body></html>
