@@ -99,7 +99,7 @@
     var chain = Promise.resolve();
     order.forEach(function (i) {
       var cv = cvs[i], f = FRAMES[i];
-      chain = chain.then(function () { return assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL, keepT = TH; NAMEL = nameDef(f); TH = thDef(f); paint(g, sample, a, f, true); NAMEL = keep; TH = keepT; cv.closest("button").classList.add("ld"); }).catch(function () {}); });   // 縮圖顯示各款預設的名字
+      chain = chain.then(function () { return assets(f, true).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL, keepT = TH; NAMEL = nameDef(f); TH = thDef(f); paint(g, sample, a, f, true); NAMEL = keep; TH = keepT; cv.closest("button").classList.add("ld"); }).catch(function () {}); });   // 縮圖顯示各款預設的名字
     });
   }
   APP.unlockHooks.push(function () {});
@@ -111,9 +111,10 @@
     document.fonts.load("80px 'Great Vibes'"), document.fonts.load("44px Iansui"), document.fonts.load("34px Cinzel")
   ]).catch(function () {}) : Promise.resolve();
   fontsReady = Promise.race([fontsReady, new Promise(function (ok) { setTimeout(ok, 2500); })]);   // 字型慢就先用系統字畫，不等
-  function assets(f) {
+  function tn(p) { return p.replace(/^img\/(?:pose\/)?/, "img/pose/t/"); }   // 縮圖用小張圖（img/pose/t/，約 90 KB 全部），大圖、存檔才用原圖
+  function assets(f, small) {
     var L = f.arts || (f.art ? [f.art] : []);
-    return Promise.all([Promise.all(L.map(function (x) { return load(x.img); })), load("img/logo.webp"), fontsReady]).then(function (r) { return { arts: r[0], art: r[0][0], logo: r[1] }; });
+    return Promise.all([Promise.all(L.map(function (x) { return load(small ? tn(x.img) : x.img); })), load(small ? tn("img/logo.webp") : "img/logo.webp"), fontsReady]).then(function (r) { return { arts: r[0], art: r[0][0], logo: r[1] }; });
   }
 
   $("fFile").addEventListener("change", function () {

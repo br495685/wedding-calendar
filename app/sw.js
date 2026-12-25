@@ -1,13 +1,14 @@
 // 婚禮 App service worker：外殼（網頁、圖示、字型）存在手機，會場網路差也能開；
 // 進度、照片、祝福等資料一律走網路（不存），由 app.js 自己快取上一次的結果。
-var V = "app-v225";
-var SHELL = ["./", "index.html", "style.css?v=61", "config.js?v=41", "app.js?v=58", "wish.js?v=38", "seat.js?v=38", "frame.js?v=39", "gacha.js?v=39", "photo.js?v=39", "quiz-data.js?v=45", "quiz.js?v=42", "menu.js?v=39", "img/logo.webp", "img/icon-192.png", "img/favicon.png", "img/bl.jpg", "img/br.jpg", "img/stk/deal.webp", "img/stk/cheek.webp", "img/stk/shy.webp", "img/stk/cool.webp", "img/stk/ring.webp", "img/stk/selfie.webp", "img/stk/sleepy.webp", "img/stk/eat.webp"];
+var V = "app-v226";
+var IMG_CACHE = "img-v2";   // 換同名圖檔時改號碼
+var SHELL = ["./", "index.html", "style.css?v=67", "config.js?v=41", "app.js?v=60", "wish.js?v=38", "seat.js?v=39", "frame.js?v=41", "gacha.js?v=39", "photo.js?v=39", "quiz-data.js?v=45", "quiz.js?v=42", "menu.js?v=42", "img/logo.webp", "img/icon-192.png", "img/favicon.png", "img/bl.jpg", "img/br.jpg", "img/stk/deal.webp", "img/stk/cheek.webp", "img/stk/shy.webp", "img/stk/cool.webp", "img/stk/ring.webp", "img/stk/selfie.webp", "img/stk/sleepy.webp", "img/stk/eat.webp"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(V).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== V && k.indexOf("app-") === 0; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return (k !== V && k.indexOf("app-") === 0) || (k !== IMG_CACHE && k.indexOf("img-") === 0); }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener("fetch", function (e) {
@@ -25,6 +26,16 @@ self.addEventListener("fetch", function (e) {
     return;
   }
   if (u.origin !== location.origin) return;
+  // 12-25 新人：合照框很慢 → 圖片（img/、圖檔副檔名）先用手機裡存的，不再每次重抓。
+  // 換了同名圖檔時，要把 IMG_CACHE 改一個號碼（img-v2 → img-v3），手機才會重抓。
+  if (/\/img\//.test(u.pathname) && /\.(webp|png|jpe?g|gif|svg)$/i.test(u.pathname)) {
+    e.respondWith(caches.open(IMG_CACHE).then(function (c) {
+      return c.match(e.request).then(function (r) {
+        return r || fetch(e.request).then(function (res) { if (res.ok) c.put(e.request, res.clone()); return res; });
+      });
+    }));
+    return;
+  }
   // 外殼：有網路就拿最新版（同時更新手機裡的），沒網路才用手機裡的
   e.respondWith(fetch(e.request).then(function (res) {
     if (res.ok) { var cp = res.clone(); caches.open(V).then(function (c) { c.put(e.request, cp); }); }
