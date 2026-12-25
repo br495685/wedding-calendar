@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>皓柔知多少｜壓力測試</title>
+<title>婚禮小站｜壓力測試</title>
 <link rel="icon" href="img/favicon.png">
 <style>
 body{margin:0;background:#FDF7F5;color:#5A3530;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;font-size:17px;line-height:1.6}
@@ -33,9 +33,16 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
   <label for="nq">跑幾題</label><select id="nq"><option value="1">1 題（約 1 分鐘）</option><option value="13">整場 13 題（約 7 分鐘，會核對分數和排名）</option><option value="auto" selected>整場・自動進行（跟婚禮當天一樣，約 7 分鐘）</option></select>
   <button id="go" type="button">開始測試</button>
   <div id="res"></div>
+  <h1 style="margin-top:34px">整天一般使用｜壓力測試</h1>
+  <p class="warn">模擬很多支手機同時開著婚禮小站：大多數停在首頁看進度，有人看祝福牆、照片牆、查座位。<b>不會動到問答，也不會寫入任何資料</b>（不用密碼）。<br>
+  約 5 分鐘，跑的時候不要關掉這頁、不要鎖螢幕。請用家裡的電腦，不要用醫院電腦（防火牆）。</p>
+  <label for="dn">模擬幾支手機</label><input id="dn" type="number" value="50" min="5" max="150">
+  <label for="drate">更新頻率</label><select id="drate"><option value="new" selected>現在的頻率（首頁 12–15 秒、祝福牆 15–20 秒、照片牆 60 秒）</option><option value="old">舊的頻率（首頁 3–4 秒、祝福牆 8–10 秒、照片牆 30 秒），比較用</option></select>
+  <button id="dgo" type="button">開始一般使用測試</button>
+  <div id="dres"></div>
   <div id="log">按「開始測試」後，進度會出現在這裡</div>
 </div>
-<script src="config.js?v=38"></script>
+<script src="config.js?v=42"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -245,6 +252,50 @@ td,th{padding:6px 4px;border-bottom:1px dashed #EBD6D2;text-align:right}td:first
     if (bad) mism.push("有 " + bad + " 處總分或名次對不上");
     log("　" + (bad || ids2.length < N ? "✗ 總分／名次有問題" : "✓ " + ids2.length + " 人的總分和名次都對（含最後一題分數加倍）"));
   }
+  // ---------- 整天一般使用（12-25）：不碰問答、不寫資料 ----------
+  $("dgo").onclick = function () {
+    var M = Math.max(5, Math.min(150, +$("dn").value || 50)), old = $("drate").value === "old", btn = this;
+    var R = old ? { home: [3000, 1000], wish: [8000, 2000], photo: [30000, 5000] } : { home: [12000, 3000], wish: [15000, 5000], photo: [60000, 10000] };
+    var DUR = 5 * 60000, t00 = Date.now(), until = t00 + DUR;
+    stats = {}; $("dres").innerHTML = ""; logEl.textContent = "一般使用測試開始：" + M + " 支手機、" + (old ? "舊" : "現在的") + "頻率、5 分鐘"; btn.disabled = true;
+    // 每支手機：60% 首頁、20% 祝福牆、15% 照片牆、5% 查座位後回首頁；每 90 秒有一半機率換頁（跟真人一樣逛來逛去）
+    function pickPage() { var r = Math.random(); return r < .6 ? "home" : r < .8 ? "wish" : r < .95 ? "photo" : "seat"; }
+    function phone(i) {
+      var page = pickPage(), nextSwitch = Date.now() + 60000 + Math.random() * 60000;
+      function step() {
+        if (Date.now() > until) return Promise.resolve();
+        if (Date.now() > nextSwitch) { page = Math.random() < .5 ? pickPage() : page; nextSwitch = Date.now() + 60000 + Math.random() * 60000; }
+        var p, r;
+        if (page === "seat") { p = hit("查座位", { action: "seat", name: "測試手機" + i }); page = "home"; r = R.home; }
+        else if (page === "wish") { p = hit("祝福牆", { action: "wishes" }); r = R.wish; }
+        else if (page === "photo") { p = hit("照片牆", { action: "photos" }); r = R.photo; }
+        else { p = hit("首頁進度", { action: "progress" }); r = R.home; }
+        return p.then(function () { return wait(Math.max(0, Math.min(r[0] + Math.random() * r[1], until - Date.now()))); }).then(step);
+      }
+      return wait(Math.random() * 15000).then(step);   // 15 秒內陸續打開
+    }
+    var tick = setInterval(function () {
+      var tot = 0, fail = 0; Object.keys(stats).forEach(function (k) { tot += stats[k].ok + stats[k].fail; fail += stats[k].fail; });
+      log("　" + Math.round((Date.now() - t00) / 1000) + " 秒：已送 " + tot + " 次，失敗 " + fail + " 次");
+    }, 30000);
+    var ps = []; for (var i = 0; i < M; i++) ps.push(phone(i));
+    Promise.all(ps).then(function () {
+      clearInterval(tick);
+      var rows = "", tot = 0, fail = 0, all = [];
+      Object.keys(stats).forEach(function (k) {
+        var s = stats[k]; tot += s.ok + s.fail; fail += s.fail; all = all.concat(s.ms);
+        rows += "<tr><td>" + k + "</td><td>" + s.ok + "</td><td>" + s.fail + "</td><td>" + (pct(s.ms, .5) / 1000).toFixed(1) + "</td><td>" + (pct(s.ms, .95) / 1000).toFixed(1) + "</td></tr>";
+      });
+      var p95 = pct(all, .95) / 1000, rate = tot ? fail / tot : 1, perMin = Math.round(tot / 5);
+      var good = rate < 0.01 && p95 < 5;
+      $("dres").innerHTML = '<div class="res ' + (good ? "ok" : "bad") + '">' +
+        (good ? "✓ 通過：" + M + " 支手機同時用 5 分鐘，失敗 " + fail + " 次，最慢 5% 等 " + p95.toFixed(1) + " 秒" : "⚠️ 有點吃力：失敗 " + (rate * 100).toFixed(1) + "%（" + fail + "／" + tot + "），最慢 5% 要等 " + p95.toFixed(1) + " 秒。請把這張截圖傳給 Claude") +
+        "<p style='margin:8px 0 0;font-size:14px'>每分鐘約 " + perMin + " 次請求</p>" +
+        "<table><tr><th>動作</th><th>成功</th><th>失敗</th><th>一般(秒)</th><th>最慢5%(秒)</th></tr>" + rows + "</table>" + errBox() + "</div>";
+      log("完成：共 " + tot + " 次，失敗 " + fail + " 次");
+      btn.disabled = false;
+    });
+  };
   var mism = [];
   var delivered = 0;
   function errBox() {

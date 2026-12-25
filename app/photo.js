@@ -118,7 +118,7 @@
   function schedule() {
     clearTimeout(timer);
     if (APP.view !== "photo" || document.hidden) return;
-    timer = setTimeout(load, 30000 + Math.random() * 5000);   // 照片牆 30 秒更新一次就好
+    timer = setTimeout(load, 60000 + Math.random() * 10000);   // 照片牆 60 秒更新一次就好（12-25 減量，原 30 秒；自己上傳的照片會馬上出現）
   }
   $("pNew").onclick = function () {
     list = pending; list.forEach(function (p) { shown[p.id] = 1; }); pending = [];

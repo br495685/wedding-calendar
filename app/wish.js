@@ -207,7 +207,7 @@
       }
     }).catch(function () {}).then(function () { busy = false; sched(); });
   }
-  function sched() { clearTimeout(timer); if (APP.view === "wish" && !document.hidden) timer = setTimeout(load, 8000 + Math.random() * 2000); }   // 祝福牆在這頁時每 8–10 秒更新（有人新寫會馬上清快取）
+  function sched() { clearTimeout(timer); if (APP.view === "wish" && !document.hidden) timer = setTimeout(load, 15000 + Math.random() * 5000); }   // 祝福牆在這頁時每 15–20 秒更新（12-25 減量，原 8–10 秒）（有人新寫會馬上清快取）
   document.addEventListener("visibilitychange", function () { if (!document.hidden && APP.view === "wish") { clearTimeout(timer); load(); } });
 
   // 時光膠囊獨立一頁（新人 2026-12-15）：同一個表單，但只寫信、不放祝福牆

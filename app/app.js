@@ -361,7 +361,7 @@
   }
 
   // 讀進度：在首頁每 3–4 秒一次、在別頁 30 秒（隨機錯開 90 人）；畫面在背景時暫停，回來馬上更新
-  var timer = null, busy = false;
+  var timer = null, busy = false, fails = 0;
   function load() {
     if (DEMO != null || busy) return;
     busy = true;
@@ -376,16 +376,20 @@
         quizLive(!!j.qz && (j.step === APP.stepOf("二進") || j.step === APP.stepOf("問答")));   // 只在二進、問答兩段才喊「進行中」（新人 12-15：開席放愛情MV時首頁卻推皓柔知多少）
         if (prev !== null && prev !== j.step && APP.view) stageBar(j.step);   // 正在別頁（例如拍合照）：上方跳一條提醒
         try { localStorage.setItem("appProgress", JSON.stringify(state)); } catch (e) {}
-        render();
-      }
-    }).catch(function () { /* 失敗就保留上一次的畫面，下一輪再試 */ })
+        render(); fails = 0;
+      } else fails++;   // 伺服器忙碌（回 busy／沒有 step）也算失敗，下一輪拉長
+    }).catch(function () { fails++; /* 失敗就保留上一次的畫面，下一輪拉長再試，不要一直擠伺服器 */ })
       .then(function () { busy = false; schedule(); });
   }
   function schedule() {
     clearTimeout(timer);
     if (document.hidden) return;
-    // 在首頁看進度：每 3–4 秒；在別頁（作答、照片牆…）只要 30 秒，省下伺服器給皓柔知多少用
-    timer = setTimeout(load, APP.view ? 30000 + Math.random() * 5000 : APP.POLL_MS + Math.random() * 1000);
+    // 12-25 減量：首頁 12–15 秒；二進、問答（要馬上看到「點這裡加入」）5–6 秒；婚禮前一般賓客進度一定是「還沒開始」→ 60 秒；
+    // 別頁（作答、照片牆…）30 秒，省下伺服器給皓柔知多少用；連續失敗就 ×2 拉長，最多 60 秒
+    var st = state.step, quick = st === APP.stepOf("二進") || st === APP.stepOf("問答");
+    var base = APP.view ? 30000 : (!APP.testerPw() && APP.beforeDay()) ? 60000 : quick ? 5000 : APP.POLL_MS;
+    var wait = Math.min(60000, base * Math.pow(2, Math.min(fails, 4)));
+    timer = setTimeout(load, wait + Math.random() * Math.max(1000, base * 0.25));
   }
   document.addEventListener("visibilitychange", function () { if (!document.hidden) { clearTimeout(timer); load(); } });
   APP.progressNow = function () { clearTimeout(timer); load(); };
