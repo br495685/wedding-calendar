@@ -1060,3 +1060,10 @@ html.bigtxt .bigt{zoom:1}
 .pcwarn{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fbeaea;border:1px solid #e3b3b0;color:#8a3a3a;font-size:14px;line-height:1.5;text-align:left}.pcwarn b{display:block;font-size:15px;margin-bottom:4px}.pcwarn p{margin:2px 0}.pcwarn button{margin-top:8px;font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1px solid #c98a86;background:#fff;color:#a9484e;cursor:pointer}
 .pcbox{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:#fff}.pch{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;color:var(--accent);font-weight:600;cursor:pointer}.pch::-webkit-details-marker{display:none}.pcsum{font-size:14px;font-weight:500;color:#9a8a80}.pcsum.ok{color:#5f9a6b}.pcsum.bad{color:#a9484e}.pcsum::after{content:" ▸";color:#c9a9a4}.pcbox[open] .pcsum::after{content:" ▾"}.pcre{display:block;margin:10px auto 0;font:inherit;font-size:13px;padding:6px 16px;border-radius:999px;border:1px solid var(--rose);background:#fff;color:var(--accent);cursor:pointer}
 .oops{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:#fff}.oopsh{margin:0 0 10px;font-size:15px;color:var(--accent);font-weight:600;text-align:center}
+/* 12-25 新人：網路慢時合照框空白很久 → 顯示「相框載入中…」與縮圖淡色閃動 */
+#frameView .fex:not(.ld){min-height:44vh;display:flex;align-items:center;justify-content:center}
+#frameView .fex:not(.ld)::after{content:"相框載入中…";font-size:16px;letter-spacing:.15em;color:var(--soft);animation:fxLd 1.2s ease-in-out infinite alternate}
+html.my #frameView .fex:not(.ld)::after{content:"ဘောင် ဖွင့်နေသည်…";letter-spacing:0;font-family:'Noto Sans Myanmar',sans-serif}
+#frameView .fex:not(.ld) img{display:none}
+.fpick button:not(.ld) canvas{animation:fxLd 1.2s ease-in-out infinite alternate;background:#f6e9e6}
+@keyframes fxLd{from{opacity:.45}to{opacity:1}}

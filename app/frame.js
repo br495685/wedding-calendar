@@ -93,8 +93,13 @@
   drawPick();
   function thumbs() {
     if (!sample) return;
-    pick.querySelectorAll("canvas").forEach(function (cv, i) {
-      var f = FRAMES[i]; assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL, keepT = TH; NAMEL = nameDef(f); TH = thDef(f); paint(g, sample, a, f, true); NAMEL = keep; TH = keepT; });   // 縮圖顯示各款預設的名字
+    // 12-25 新人：網路慢時很久都空白 → 先畫大圖那款，縮圖照順序一張一張載（不同時搶網路）
+    var cvs = pick.querySelectorAll("canvas"), order = [];
+    for (var k = 0; k < cvs.length; k++) order.push((cur + k) % cvs.length);
+    var chain = Promise.resolve();
+    order.forEach(function (i) {
+      var cv = cvs[i], f = FRAMES[i];
+      chain = chain.then(function () { return assets(f).then(function (a) { var g = cv.getContext("2d"); g.setTransform(1 / 6, 0, 0, 1 / 6, 0, 0); var keep = NAMEL, keepT = TH; NAMEL = nameDef(f); TH = thDef(f); paint(g, sample, a, f, true); NAMEL = keep; TH = keepT; cv.closest("button").classList.add("ld"); }).catch(function () {}); });   // 縮圖顯示各款預設的名字
     });
   }
   APP.unlockHooks.push(function () {});
@@ -105,6 +110,7 @@
   var fontsReady = document.fonts && document.fonts.load ? Promise.all([
     document.fonts.load("80px 'Great Vibes'"), document.fonts.load("44px Iansui"), document.fonts.load("34px Cinzel")
   ]).catch(function () {}) : Promise.resolve();
+  fontsReady = Promise.race([fontsReady, new Promise(function (ok) { setTimeout(ok, 2500); })]);   // 字型慢就先用系統字畫，不等
   function assets(f) {
     var L = f.arts || (f.art ? [f.art] : []);
     return Promise.all([Promise.all(L.map(function (x) { return load(x.img); })), load("img/logo.webp"), fontsReady]).then(function (r) { return { arts: r[0], art: r[0][0], logo: r[1] }; });
@@ -135,7 +141,7 @@
     x.font = "bold 58px sans-serif"; var tw = x.measureText(T("點這裡選照片")).width + 70;
     x.fillStyle = "rgba(169,72,78,.9)"; x.beginPath(); x.roundRect ? x.roundRect(450 - tw / 2, 615, tw, 96, 48) : x.rect(450 - tw / 2, 615, tw, 96); x.fill();
     x.fillStyle = "#fff"; x.fillText(T("點這裡選照片"), 450, 665);
-    var im = new Image(); im.onload = function () { sample = im; thumbs(); if (!photo) compose(true); }; im.src = cv.toDataURL();
+    var im = new Image(); im.onload = function () { sample = im; if (!photo) compose(true); assets(FRAMES[cur]).then(thumbs, thumbs); }; im.src = cv.toDataURL();
   }
 
   // 照片可以拖動、縮放（新人 2026-12-15）
@@ -147,7 +153,7 @@
     assets(f).then(function (a) {
       if (!ex) { ready = { a: a, f: f }; paint(g, photo0, a, f); uploaded = false; out(c); return; }
       paint(g, photo0, a, f, true);
-      $("fEx").src = c.toDataURL("image/jpeg", 0.8);
+      $("fEx").src = c.toDataURL("image/jpeg", 0.8); $("fEx").parentNode.classList.add("ld");
     }).catch(function () { $("fMsg").textContent = ""; });
   }
   // 名字：有的相框用英文草寫、有的用中文（新人 2026-12-15：不要中英重複），下面一行小小的日期
